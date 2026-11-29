@@ -113,8 +113,8 @@
     <string name="book_detail_view_all_reviews">Xem tất cả</string>
     <string name="book_detail_write_review">Viết đánh giá</string>
     <string name="book_detail_write_review_button">✎  Viết đánh giá</string>
-    <string name="book_detail_read_book">▱  Đọc sách</string>
-    <string name="book_detail_listen_book">♧  Nghe sách</string>
+    <string name="book_detail_read_book">Đọc sách</string>
+    <string name="book_detail_listen_book">Nghe sách</string>
     <string name="reader_loading">Đang mở sách…</string>
     <string name="reader_error_title">Chưa mở được sách</string>
     <string name="reader_error_message">Kiểm tra kết nối rồi thử lại nhé.</string>

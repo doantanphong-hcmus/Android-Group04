@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -292,12 +293,13 @@
             android:layout_width="match_parent"
             android:layout_height="72dp"
             android:background="@color/library_background"
+            android:baselineAligned="false"
             android:gravity="center"
             android:orientation="horizontal"
             android:paddingHorizontal="14dp"
             android:paddingVertical="10dp">
 
-            <TextView
+            <LinearLayout
                 android:id="@+id/book_detail_read"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
@@ -305,15 +307,31 @@
                 android:layout_weight="1"
                 android:background="@drawable/bg_library_primary_button"
                 android:clickable="true"
+                android:contentDescription="@string/book_detail_read_book"
                 android:focusable="true"
-                android:fontFamily="serif"
                 android:gravity="center"
-                android:text="@string/book_detail_read_book"
-                android:textColor="@android:color/white"
-                android:textSize="17sp"
-                android:textStyle="bold" />
+                android:orientation="horizontal">
 
-            <TextView
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_marginEnd="6dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_community_book"
+                    app:tint="@android:color/white" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="serif"
+                    android:importantForAccessibility="no"
+                    android:text="@string/book_detail_read_book"
+                    android:textColor="@android:color/white"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
                 android:id="@+id/book_detail_listen"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
@@ -321,12 +339,27 @@
                 android:layout_weight="1"
                 android:background="@drawable/bg_library_outline_button"
                 android:clickable="true"
+                android:contentDescription="@string/book_detail_listen_book"
                 android:focusable="true"
-                android:fontFamily="serif"
                 android:gravity="center"
-                android:text="@string/book_detail_listen_book"
-                android:textColor="@color/library_text_primary"
-                android:textSize="17sp"
-                android:textStyle="bold" />
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_marginEnd="6dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_book_headphones" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="serif"
+                    android:importantForAccessibility="no"
+                    android:text="@string/book_detail_listen_book"
+                    android:textColor="@color/library_text_primary"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
         </LinearLayout>
 </LinearLayout>

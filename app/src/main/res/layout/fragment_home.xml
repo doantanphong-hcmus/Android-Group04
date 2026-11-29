@@ -12,7 +12,7 @@
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:background="@android:color/white"
-        app:layout_constraintBottom_toTopOf="@id/bottom_navigation"
+        app:layout_constraintBottom_toTopOf="@id/audiobook_mini_player"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
@@ -36,6 +36,90 @@
         app:layout_constraintStart_toStartOf="@id/main_content_container"
         app:layout_constraintTop_toTopOf="@id/main_content_container"
         tools:visibility="visible" />
+
+    <LinearLayout
+        android:id="@+id/audiobook_mini_player"
+        android:layout_width="0dp"
+        android:layout_height="66dp"
+        android:background="@drawable/bg_audiobook_mini"
+        android:clickable="true"
+        android:contentDescription="@string/audiobook_open_player"
+        android:focusable="true"
+        android:orientation="vertical"
+        android:visibility="gone"
+        app:layout_constraintBottom_toTopOf="@id/bottom_navigation"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="62dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="12dp">
+
+            <ImageView
+                android:id="@+id/audiobook_mini_cover"
+                android:layout_width="42dp"
+                android:layout_height="48dp"
+                android:background="@drawable/bg_book_detail_cover"
+                android:contentDescription="@null"
+                android:scaleType="centerCrop" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/audiobook_mini_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:fontFamily="serif"
+                    android:maxLines="1"
+                    android:textColor="@android:color/white"
+                    android:textSize="16sp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:fontFamily="serif"
+                    android:maxLines="1"
+                    android:text="@string/audiobook_mock_chapter"
+                    android:textColor="@color/audiobook_mini_secondary"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <ImageView
+                android:layout_width="40dp"
+                android:layout_height="48dp"
+                android:contentDescription="@string/audiobook_pause"
+                android:padding="11dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_audiobook_pause_dark" />
+
+            <ImageView
+                android:layout_width="36dp"
+                android:layout_height="48dp"
+                android:contentDescription="@string/audiobook_next_chapter"
+                android:padding="9dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_audiobook_next_dark" />
+        </LinearLayout>
+
+        <ProgressBar
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="4dp"
+            android:max="100"
+            android:progress="22"
+            android:progressBackgroundTint="@color/audiobook_mini_track"
+            android:progressTint="@color/audiobook_accent" />
+    </LinearLayout>
 
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottom_navigation"

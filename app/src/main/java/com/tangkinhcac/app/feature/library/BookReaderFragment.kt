@@ -27,6 +27,7 @@ import com.tangkinhcac.app.R
 import com.tangkinhcac.app.TangKinhCacApplication
 import com.tangkinhcac.app.data.repository.ReaderChapter
 import com.tangkinhcac.app.data.repository.ReaderFailure
+import com.tangkinhcac.app.feature.home.HomeFragment
 import com.tangkinhcac.app.ui.applySystemBarPadding
 import kotlinx.coroutines.launch
 
@@ -68,7 +69,7 @@ class BookReaderFragment : Fragment(R.layout.fragment_book_reader) {
         view.findViewById<View>(R.id.reader_settings).setOnClickListener { showSettings() }
         view.findViewById<View>(R.id.reader_contents).setOnClickListener { showContents() }
         view.findViewById<View>(R.id.reader_listen).setOnClickListener {
-            Toast.makeText(requireContext(), R.string.book_detail_content_unavailable, Toast.LENGTH_SHORT).show()
+            (parentFragment as? HomeFragment)?.openAudiobook(bookId)
         }
         view.findViewById<View>(R.id.reader_book_details).setOnClickListener { parentFragmentManager.popBackStack() }
         view.findViewById<View>(R.id.reader_rate_book).setOnClickListener {

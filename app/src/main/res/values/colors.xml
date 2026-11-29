@@ -41,4 +41,12 @@
     <color name="rankings_accent">#B63829</color>
     <color name="rankings_border">#E7D7C2</color>
     <color name="home_rankings_test_button">#1976D2</color>
+    <color name="audiobook_light_background">#F7F1E8</color>
+    <color name="audiobook_dark_background">#252321</color>
+    <color name="audiobook_light_text">#2F2924</color>
+    <color name="audiobook_dark_text">#FFF9F0</color>
+    <color name="audiobook_accent">#963A37</color>
+    <color name="audiobook_mini_background">#2A2826</color>
+    <color name="audiobook_mini_secondary">#D2C7BB</color>
+    <color name="audiobook_mini_track">#5B5752</color>
 </resources>

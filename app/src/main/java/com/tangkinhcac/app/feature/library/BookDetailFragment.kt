@@ -5,11 +5,11 @@ import android.view.View
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.TextView
-import android.widget.Toast
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.tangkinhcac.app.R
+import com.tangkinhcac.app.feature.home.HomeFragment
 
 class BookDetailFragment : Fragment(R.layout.fragment_book_detail) {
     override fun onViewCreated(
@@ -111,7 +111,7 @@ class BookDetailFragment : Fragment(R.layout.fragment_book_detail) {
                 .commit()
         }
         root.findViewById<View>(R.id.book_detail_listen).setOnClickListener {
-            Toast.makeText(requireContext(), R.string.book_detail_content_unavailable, Toast.LENGTH_SHORT).show()
+            (parentFragment as? HomeFragment)?.openAudiobook(book.id)
         }
     }
 

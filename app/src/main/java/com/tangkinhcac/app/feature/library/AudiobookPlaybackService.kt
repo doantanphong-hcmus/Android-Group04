@@ -1,0 +1,141 @@
+package com.tangkinhcac.app.feature.library
+
+import android.content.ComponentName
+import androidx.annotation.OptIn
+import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
+import androidx.fragment.app.Fragment
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
+import androidx.media3.common.AudioAttributes
+import androidx.media3.common.C
+import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.datasource.HttpDataSource
+import androidx.media3.datasource.ResolvingDataSource
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.session.MediaController
+import androidx.media3.session.MediaSession
+import androidx.media3.session.MediaSessionService
+import androidx.media3.session.SessionToken
+import com.google.common.util.concurrent.Futures
+import com.google.common.util.concurrent.ListenableFuture
+import com.tangkinhcac.app.TangKinhCacApplication
+import java.io.IOException
+
+@OptIn(UnstableApi::class)
+class AudiobookPlaybackService : MediaSessionService() {
+    private var session: MediaSession? = null
+
+    override fun onCreate() {
+        super.onCreate()
+        val repository = (application as TangKinhCacApplication).audiobookRepository
+        // Media items carry only audiobook://<book>/<track>; the signed URL is resolved per request,
+        // so seeks and track changes after the ~5 minute expiry fetch a fresh signature first.
+        val dataSource =
+            ResolvingDataSource.Factory(DefaultHttpDataSource.Factory()) { spec ->
+                val uri = spec.uri
+                val trackId = uri.lastPathSegment?.toLongOrNull()
+                if (uri.scheme != SCHEME || trackId == null) throw IOException("Unsupported audiobook URI")
+                spec.withUri(repository.streamUrl(uri.host.orEmpty(), trackId).toUri())
+            }
+        val player =
+            ExoPlayer
+                .Builder(this)
+                .setMediaSourceFactory(DefaultMediaSourceFactory(dataSource))
+                .setAudioAttributes(
+                    AudioAttributes
+                        .Builder()
+                        .setUsage(C.USAGE_MEDIA)
+                        .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
+                        .build(),
+                    true,
+                ).setHandleAudioBecomingNoisy(true)
+                .setWakeMode(C.WAKE_MODE_NETWORK)
+                .setSeekBackIncrementMs(SEEK_INCREMENT_MS)
+                .setSeekForwardIncrementMs(SEEK_INCREMENT_MS)
+                .build()
+        player.addListener(
+            object : Player.Listener {
+                private var refreshed = false
+
+                override fun onPlaybackStateChanged(playbackState: Int) {
+                    if (playbackState == Player.STATE_READY) refreshed = false
+                }
+
+                override fun onPlayerError(error: PlaybackException) {
+                    // INVALID_MEDIA_SIGNATURE: drop cached signatures and resume at the same position once.
+                    val code = (error.cause as? HttpDataSource.InvalidResponseCodeException)?.responseCode
+                    if (code == 403 && !refreshed) {
+                        refreshed = true
+                        repository.forgetStreamUrls()
+                        player.prepare()
+                    }
+                }
+            },
+        )
+        session =
+            MediaSession
+                .Builder(this, player)
+                .setCallback(
+                    object : MediaSession.Callback {
+                        // Rebuild the URI from the media id so items work whether or not the
+                        // controller's local configuration crosses the session boundary.
+                        override fun onAddMediaItems(
+                            mediaSession: MediaSession,
+                            controller: MediaSession.ControllerInfo,
+                            mediaItems: MutableList<MediaItem>,
+                        ): ListenableFuture<MutableList<MediaItem>> =
+                            Futures.immediateFuture(
+                                mediaItems.mapTo(mutableListOf()) { it.buildUpon().setUri(it.mediaId).build() },
+                            )
+                    },
+                ).build()
+    }
+
+    override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
+
+    override fun onDestroy() {
+        session?.run {
+            player.release()
+            release()
+        }
+        session = null
+        super.onDestroy()
+    }
+
+    companion object {
+        private const val SCHEME = "audiobook"
+        private const val SEEK_INCREMENT_MS = 15_000L
+
+        fun mediaId(
+            bookSlug: String,
+            trackId: Long,
+        ) = "$SCHEME://$bookSlug/$trackId"
+
+        fun isPlayingBook(
+            player: Player,
+            bookSlug: String,
+        ) = player.mediaItemCount > 0 && player.getMediaItemAt(0).mediaId.startsWith("$SCHEME://$bookSlug/")
+    }
+}
+
+/** Connects a controller for this fragment's view lifetime; [onConnected] runs on the main thread. */
+internal fun Fragment.connectAudiobookController(onConnected: (MediaController) -> Unit) {
+    val context = requireContext()
+    val token = SessionToken(context, ComponentName(context, AudiobookPlaybackService::class.java))
+    val future = MediaController.Builder(context, token).buildAsync()
+    future.addListener(
+        { runCatching { future.get() }.getOrNull()?.let(onConnected) },
+        ContextCompat.getMainExecutor(context),
+    )
+    viewLifecycleOwner.lifecycle.addObserver(
+        object : DefaultLifecycleObserver {
+            override fun onDestroy(owner: LifecycleOwner) = MediaController.releaseFuture(future)
+        },
+    )
+}

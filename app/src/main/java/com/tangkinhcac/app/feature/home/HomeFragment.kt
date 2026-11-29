@@ -5,12 +5,22 @@ import android.os.Bundle
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
+import android.widget.ProgressBar
 import android.widget.TextView
+import androidx.annotation.OptIn
 import androidx.appcompat.widget.AppCompatButton
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.media3.common.C
+import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.common.util.Util
+import androidx.media3.session.MediaController
 import androidx.navigation.NavOptions
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.bottomnavigation.BottomNavigationView
@@ -18,14 +28,20 @@ import com.tangkinhcac.app.R
 import com.tangkinhcac.app.TangKinhCacApplication
 import com.tangkinhcac.app.feature.community.CommunityFragment
 import com.tangkinhcac.app.feature.library.AudiobookFragment
+import com.tangkinhcac.app.feature.library.AudiobookPlaybackService
 import com.tangkinhcac.app.feature.library.LibraryFragment
 import com.tangkinhcac.app.feature.library.LibrarySearchCatalog
+import com.tangkinhcac.app.feature.library.connectAudiobookController
 import com.tangkinhcac.app.feature.rankings.RankingsActivity
 import com.tangkinhcac.app.ui.applySystemBarPadding
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
+@OptIn(UnstableApi::class)
 class HomeFragment : Fragment(R.layout.fragment_home) {
     private var selectedTabId = R.id.navigation_home
     private var audiobookId: String? = null
+    private var controller: MediaController? = null
 
     override fun onViewCreated(
         view: View,
@@ -43,6 +59,11 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         val logoutButton = view.findViewById<AppCompatButton>(R.id.profile_logout_button)
         logoutButton.setOnClickListener {
             logoutButton.isEnabled = false
+            // The next account must not inherit this account's audiobook queue.
+            controller?.run {
+                stop()
+                clearMediaItems()
+            }
             val repository = (requireActivity().application as TangKinhCacApplication).authRepository
             repository.signOut {
                 activity?.runOnUiThread {
@@ -73,6 +94,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         view.findViewById<View>(R.id.audiobook_mini_player).setOnClickListener {
             audiobookId?.let(::openAudiobook)
         }
+        bindMiniPlayback(view)
         renderMiniPlayer()
     }
 
@@ -114,6 +136,64 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             }
             root.findViewById<TextView>(R.id.audiobook_mini_title).text = book.title
         }
+        renderMiniPlayback()
+    }
+
+    private fun bindMiniPlayback(root: View) {
+        root.findViewById<View>(R.id.audiobook_mini_play).setOnClickListener {
+            miniPlayer()?.let(Util::handlePlayPauseButtonAction)
+            renderMiniPlayback()
+        }
+        root.findViewById<View>(R.id.audiobook_mini_next).setOnClickListener {
+            miniPlayer()?.seekToNextMediaItem()
+            renderMiniPlayback()
+        }
+        connectAudiobookController { connected ->
+            controller = connected
+            connected.addListener(
+                object : Player.Listener {
+                    override fun onEvents(
+                        player: Player,
+                        events: Player.Events,
+                    ) = renderMiniPlayback()
+                },
+            )
+            renderMiniPlayback()
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                while (true) {
+                    renderMiniPlayback()
+                    delay(MINI_PROGRESS_REFRESH_MS)
+                }
+            }
+        }
+    }
+
+    /** The shared player, only while it holds the book this mini player represents. */
+    private fun miniPlayer(): Player? {
+        val bookId = audiobookId ?: return null
+        return controller?.takeIf { AudiobookPlaybackService.isPlayingBook(it, bookId) }
+    }
+
+    private fun renderMiniPlayback() {
+        val root = view ?: return
+        if (!root.findViewById<View>(R.id.audiobook_mini_player).isVisible) return
+        val player = miniPlayer()
+        root.findViewById<TextView>(R.id.audiobook_mini_chapter).text =
+            player?.currentMediaItem?.mediaMetadata?.title
+        val showPlay = player == null || Util.shouldShowPlayButton(player)
+        root.findViewById<ImageView>(R.id.audiobook_mini_play).apply {
+            setImageResource(if (showPlay) R.drawable.ic_audiobook_play_dark else R.drawable.ic_audiobook_pause_dark)
+            contentDescription = getString(if (showPlay) R.string.audiobook_play else R.string.audiobook_pause)
+        }
+        root.findViewById<View>(R.id.audiobook_mini_next).apply {
+            isEnabled = player?.hasNextMediaItem() == true
+            alpha = if (isEnabled) 1f else MINI_DISABLED_ALPHA
+        }
+        val duration = player?.duration?.takeIf { it != C.TIME_UNSET && it > 0 }
+        root.findViewById<ProgressBar>(R.id.audiobook_mini_progress).progress =
+            if (duration == null) 0 else (player.currentPosition * MINI_PROGRESS_MAX / duration).toInt()
     }
 
     private fun showTab(itemId: Int) {
@@ -146,5 +226,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     companion object {
         private const val KEY_SELECTED_TAB_ID = "selected_tab_id"
         private const val KEY_AUDIOBOOK_ID = "audiobook_id"
+        private const val MINI_PROGRESS_REFRESH_MS = 500L
+        private const val MINI_PROGRESS_MAX = 1000L
+        private const val MINI_DISABLED_ALPHA = 0.35f
     }
 }

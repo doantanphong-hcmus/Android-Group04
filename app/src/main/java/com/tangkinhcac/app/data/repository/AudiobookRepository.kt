@@ -1,0 +1,111 @@
+package com.tangkinhcac.app.data.repository
+
+import com.google.gson.annotations.SerializedName
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import retrofit2.Call
+import retrofit2.Retrofit
+import retrofit2.http.GET
+import retrofit2.http.Path
+import java.io.IOException
+import java.time.Instant
+import java.util.concurrent.ConcurrentHashMap
+
+data class AudioTrack(
+    val id: Long,
+    val title: String,
+    val durationSeconds: Long,
+    val mimeType: String,
+)
+
+class AudiobookRepository(
+    retrofit: Retrofit,
+) {
+    private val api = retrofit.create(AudiobookApi::class.java)
+
+    // Signed stream URLs are credentials: they stay in memory only and never reach MediaItems or logs.
+    private val streamUrls = ConcurrentHashMap<Long, SignedUrl>()
+
+    suspend fun tracks(bookSlug: String): List<AudioTrack> = withContext(Dispatchers.IO) { fetch(bookSlug) }
+
+    /** Blocking; called on the player's loading thread before every stream request. */
+    fun streamUrl(
+        bookSlug: String,
+        trackId: Long,
+    ): String {
+        streamUrls[trackId]?.takeIf { it.validUntil > System.currentTimeMillis() }?.let { return it.url }
+        fetch(bookSlug)
+        return streamUrls[trackId]?.url ?: throw ReaderLoadException(ReaderFailure.UNAVAILABLE)
+    }
+
+    fun forgetStreamUrls() = streamUrls.clear()
+
+    private fun fetch(bookSlug: String): List<AudioTrack> {
+        require(bookSlug.matches(Regex("[a-z0-9-]+")))
+        val response =
+            try {
+                api.tracks(bookSlug).execute()
+            } catch (error: IOException) {
+                throw ReaderLoadException(ReaderFailure.NETWORK, error)
+            }
+        if (!response.isSuccessful) {
+            throw ReaderLoadException(
+                when (response.code()) {
+                    401 -> ReaderFailure.SIGN_IN
+                    403 -> ReaderFailure.ACCESS_DENIED
+                    404 -> ReaderFailure.UNAVAILABLE
+                    else -> ReaderFailure.SERVER
+                },
+            )
+        }
+        val tracks = response.body()?.data.orEmpty()
+        if (tracks.isEmpty()) throw ReaderLoadException(ReaderFailure.UNAVAILABLE)
+        val fetchedAt = System.currentTimeMillis()
+        // The server order is the playback order; never re-sort.
+        return tracks.map { track ->
+            streamUrls[track.id] = SignedUrl(track.streamUrl, validUntil(track.expiresAt, fetchedAt))
+            AudioTrack(track.id, track.title, track.durationSeconds, track.mimeType)
+        }
+    }
+
+    private class SignedUrl(
+        val url: String,
+        val validUntil: Long,
+    )
+
+    companion object {
+        private const val SERVER_EXPIRY_MARGIN_MS = 30_000L
+        private const val LOCAL_LIFETIME_MS = 4 * 60_000L
+
+        // The local cap keeps refreshes working when the device clock lags the server's expires_at.
+        internal fun validUntil(
+            expiresAt: String?,
+            fetchedAt: Long,
+        ): Long {
+            val serverExpiry =
+                runCatching { Instant.parse(expiresAt).toEpochMilli() }.getOrDefault(fetchedAt) -
+                    SERVER_EXPIRY_MARGIN_MS
+            return minOf(serverExpiry, fetchedAt + LOCAL_LIFETIME_MS)
+        }
+    }
+}
+
+private interface AudiobookApi {
+    @GET("books/{book}/audio-tracks")
+    fun tracks(
+        @Path("book") book: String,
+    ): Call<AudioTracksEnvelope>
+}
+
+private data class AudioTracksEnvelope(
+    val data: List<AudioTrackResponse>?,
+)
+
+private data class AudioTrackResponse(
+    val id: Long,
+    val title: String,
+    @SerializedName("duration_seconds") val durationSeconds: Long,
+    @SerializedName("mime_type") val mimeType: String,
+    @SerializedName("stream_url") val streamUrl: String,
+    @SerializedName("expires_at") val expiresAt: String?,
+)

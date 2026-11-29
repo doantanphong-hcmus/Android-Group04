@@ -37,6 +37,23 @@
         app:layout_constraintTop_toTopOf="@id/main_content_container"
         tools:visibility="visible" />
 
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/profile_logout_button"
+        android:layout_width="wrap_content"
+        android:layout_height="52dp"
+        android:backgroundTint="@color/home_rankings_test_button"
+        android:paddingHorizontal="24dp"
+        android:text="@string/profile_logout"
+        android:textAllCaps="false"
+        android:textColor="@android:color/white"
+        android:textSize="16sp"
+        android:visibility="gone"
+        app:cornerRadius="14dp"
+        app:layout_constraintBottom_toBottomOf="@id/main_content_container"
+        app:layout_constraintEnd_toEndOf="@id/main_content_container"
+        app:layout_constraintStart_toStartOf="@id/main_content_container"
+        app:layout_constraintTop_toTopOf="@id/main_content_container" />
+
     <LinearLayout
         android:id="@+id/audiobook_mini_player"
         android:layout_width="0dp"

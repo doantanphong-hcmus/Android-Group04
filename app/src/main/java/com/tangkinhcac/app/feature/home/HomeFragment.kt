@@ -11,8 +11,11 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
+import androidx.navigation.NavOptions
+import androidx.navigation.fragment.findNavController
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.tangkinhcac.app.R
+import com.tangkinhcac.app.TangKinhCacApplication
 import com.tangkinhcac.app.feature.community.CommunityFragment
 import com.tangkinhcac.app.feature.library.AudiobookFragment
 import com.tangkinhcac.app.feature.library.LibraryFragment
@@ -36,6 +39,19 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         // shortcut: temporary prototype entry point, remove when Rankings joins the production navigation flow.
         view.findViewById<AppCompatButton>(R.id.open_rankings_test_button).setOnClickListener {
             startActivity(Intent(requireContext(), RankingsActivity::class.java))
+        }
+        val logoutButton = view.findViewById<AppCompatButton>(R.id.profile_logout_button)
+        logoutButton.setOnClickListener {
+            logoutButton.isEnabled = false
+            val repository = (requireActivity().application as TangKinhCacApplication).authRepository
+            repository.signOut {
+                activity?.runOnUiThread {
+                    if (isAdded && findNavController().currentDestination?.id == R.id.homeFragment) {
+                        val options = NavOptions.Builder().setPopUpTo(R.id.homeFragment, true).build()
+                        findNavController().navigate(R.id.loginFragment, null, options)
+                    }
+                }
+            }
         }
 
         selectedTabId = savedInstanceState?.getInt(KEY_SELECTED_TAB_ID) ?: selectedTabId
@@ -104,6 +120,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         childFragmentManager.popBackStackImmediate(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
         requireView().findViewById<View>(R.id.open_rankings_test_button).isVisible =
             itemId == R.id.navigation_home
+        requireView().findViewById<View>(R.id.profile_logout_button).isVisible =
+            itemId == R.id.navigation_profile
         val content = requireView().findViewById<FrameLayout>(R.id.main_content_container)
         content.setBackgroundColor(
             ContextCompat.getColor(

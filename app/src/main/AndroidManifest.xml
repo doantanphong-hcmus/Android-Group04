@@ -4,6 +4,10 @@
 
     <!-- Backend authentication and remote content require network access. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Audiobooks keep playing with the screen off or the app in the background. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
 
     <application
         android:name=".TangKinhCacApplication"
@@ -16,6 +20,15 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.TangKinhCac">
+        <!-- Not exported: only this app's controllers bind; system media controls use the platform session. -->
+        <service
+            android:name=".feature.library.AudiobookPlaybackService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback">
+            <intent-filter>
+                <action android:name="androidx.media3.session.MediaSessionService" />
+            </intent-filter>
+        </service>
         <activity
             android:name=".feature.rankings.RankingsActivity"
             android:exported="false" />

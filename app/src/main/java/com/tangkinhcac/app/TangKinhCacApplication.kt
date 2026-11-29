@@ -9,6 +9,7 @@ import com.tangkinhcac.app.data.local.auth.KeystoreAuthTokenStore
 import com.tangkinhcac.app.data.remote.auth.AuthApi
 import com.tangkinhcac.app.data.remote.auth.AuthRequestInterceptor
 import com.tangkinhcac.app.data.remote.auth.RetrofitAuthGateway
+import com.tangkinhcac.app.data.repository.AudiobookRepository
 import com.tangkinhcac.app.data.repository.AuthRepository
 import com.tangkinhcac.app.data.repository.BackendAuthRepository
 import com.tangkinhcac.app.data.repository.BookReaderRepository
@@ -46,6 +47,8 @@ class TangKinhCacApplication : Application() {
     val bookReaderRepository: BookReaderRepository by lazy {
         BookReaderRepository(applicationContext, retrofit, OkHttpClient())
     }
+
+    val audiobookRepository: AudiobookRepository by lazy { AudiobookRepository(retrofit) }
 
     // A single repository owns token lifecycle and keeps HTTP details outside the UI layer.
     val authRepository: AuthRepository by lazy {

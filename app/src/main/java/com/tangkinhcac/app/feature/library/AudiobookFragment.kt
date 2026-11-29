@@ -9,7 +9,9 @@ import android.widget.TextView
 import androidx.activity.addCallback
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.core.view.doOnLayout
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.Fragment
 import com.tangkinhcac.app.R
 import com.tangkinhcac.app.feature.home.HomeFragment
@@ -67,6 +69,9 @@ class AudiobookFragment : Fragment(R.layout.fragment_audiobook) {
             }
         }
         render(view)
+        view.findViewById<View>(R.id.audiobook_normal_screen).doOnLayout {
+            expandCoverIntoAvailableSpace(view)
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -82,6 +87,30 @@ class AudiobookFragment : Fragment(R.layout.fragment_audiobook) {
 
     private fun minimize() {
         (parentFragment as? HomeFragment)?.minimizeAudiobook()
+    }
+
+    private fun expandCoverIntoAvailableSpace(root: View) {
+        val cover = root.findViewById<ImageView>(R.id.audiobook_cover)
+        val controls = root.findViewById<View>(R.id.audiobook_playback_controls)
+        val footer = root.findViewById<View>(R.id.audiobook_footer)
+        val screen = root.findViewById<View>(R.id.audiobook_normal_screen)
+        val controlsPosition = IntArray(2)
+        val footerPosition = IntArray(2)
+        controls.getLocationInWindow(controlsPosition)
+        footer.getLocationInWindow(footerPosition)
+
+        val density = resources.displayMetrics.density
+        val gap = footerPosition[1] - (controlsPosition[1] + controls.height)
+        val extraHeight = (gap - (24 * density).toInt()).coerceAtLeast(0)
+        // Grow the cover into spare vertical space while keeping its 2:3 frame.
+        val maxWidth = (screen.width - (48 * density).toInt()).coerceAtLeast(cover.width)
+        val height = (cover.height + extraHeight).coerceAtMost(maxWidth * 3 / 2)
+        if (height > cover.height) {
+            cover.updateLayoutParams {
+                width = height * 2 / 3
+                this.height = height
+            }
+        }
     }
 
     private fun render(root: View) {

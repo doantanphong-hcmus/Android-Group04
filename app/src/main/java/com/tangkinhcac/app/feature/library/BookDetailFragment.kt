@@ -5,11 +5,11 @@ import android.view.View
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.TextView
-import android.widget.Toast
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.tangkinhcac.app.R
+import com.tangkinhcac.app.feature.home.HomeFragment
 
 class BookDetailFragment : Fragment(R.layout.fragment_book_detail) {
     override fun onViewCreated(
@@ -101,12 +101,18 @@ class BookDetailFragment : Fragment(R.layout.fragment_book_detail) {
             openReviews(book.id, openComposer = true)
         }
 
-        val unavailableAction =
-            View.OnClickListener {
-                Toast.makeText(requireContext(), R.string.book_detail_content_unavailable, Toast.LENGTH_SHORT).show()
-            }
-        root.findViewById<View>(R.id.book_detail_read).setOnClickListener(unavailableAction)
-        root.findViewById<View>(R.id.book_detail_listen).setOnClickListener(unavailableAction)
+        root.findViewById<View>(R.id.book_detail_read).setOnClickListener {
+            val fragment = BookReaderFragment.newInstance(book.id, book.title)
+            parentFragmentManager
+                .beginTransaction()
+                .replace(R.id.main_content_container, fragment)
+                .setPrimaryNavigationFragment(fragment)
+                .addToBackStack(null)
+                .commit()
+        }
+        root.findViewById<View>(R.id.book_detail_listen).setOnClickListener {
+            (parentFragment as? HomeFragment)?.openAudiobook(book.id)
+        }
     }
 
     private fun openReviews(

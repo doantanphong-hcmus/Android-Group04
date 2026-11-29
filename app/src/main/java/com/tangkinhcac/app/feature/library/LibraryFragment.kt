@@ -137,9 +137,7 @@ class LibraryFragment : Fragment(R.layout.fragment_library) {
                     },
                 )
             }
-            if (book.id == TRUYEN_KIEU_ID) {
-                bookView.setOnClickListener { openBookDetail(book.id) }
-            }
+            bookView.setOnClickListener { openBookDetail(book.id) }
             booksContainer.addView(bookView)
         }
     }
@@ -165,7 +163,6 @@ class LibraryFragment : Fragment(R.layout.fragment_library) {
     }
 
     companion object {
-        private const val TRUYEN_KIEU_ID = "truyen-kieu"
         private const val UNSELECTED_FILTER_ALPHA = 0.45f
     }
 }

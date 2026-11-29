@@ -54,6 +54,9 @@ class BookDetailFragment : Fragment(R.layout.fragment_book_detail) {
             )
         root.findViewById<TextView>(R.id.book_detail_rating).text =
             getString(R.string.book_detail_rating_format, book.rating, book.reviewCount)
+        root.findViewById<TextView>(R.id.book_detail_rating_summary).text =
+            getString(R.string.book_detail_rating_summary_format, book.rating.replace('.', ','), book.reviewCount)
+        root.findViewById<TextView>(R.id.book_detail_preview_comment).setText(MockBookReviews.first(book.id))
         root.findViewById<TextView>(R.id.book_detail_synopsis).text = book.synopsis
     }
 

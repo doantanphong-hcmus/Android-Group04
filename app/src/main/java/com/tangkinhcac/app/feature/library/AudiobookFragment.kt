@@ -49,6 +49,11 @@ class AudiobookFragment : Fragment(R.layout.fragment_audiobook) {
     private var playbackError: Snackbar? = null
     private var seeking = false
     private var tracks: List<AudioTrack> = emptyList()
+    private var mockTrackIndex = 0
+    private var mockPositionSeconds = 0
+    private var mockFraction = 0f
+    private var mockPlaying = false
+    private var mockSpeed = 1f
 
     override fun onViewCreated(
         view: View,
@@ -60,6 +65,9 @@ class AudiobookFragment : Fragment(R.layout.fragment_audiobook) {
                 isDark = savedInstanceState?.getBoolean(KEY_DARK) ?: false,
                 isDriving = savedInstanceState?.getBoolean(KEY_DRIVING) ?: false,
             )
+        mockTrackIndex = savedInstanceState?.getInt(KEY_MOCK_TRACK) ?: 0
+        mockPositionSeconds = savedInstanceState?.getInt(KEY_MOCK_POSITION) ?: 0
+        mockPlaying = savedInstanceState?.getBoolean(KEY_MOCK_PLAYING) ?: false
 
         val book = LibrarySearchCatalog.books.firstOrNull { it.id == bookId }
         if (book == null) {
@@ -76,7 +84,12 @@ class AudiobookFragment : Fragment(R.layout.fragment_audiobook) {
         view.findViewById<TextView>(R.id.audiobook_book_title).text = book.title
         view.findViewById<TextView>(R.id.audiobook_author).text = book.author
         view.findViewById<TextView>(R.id.audiobook_drive_book_title).text = book.title
-        bindPlayback(view, book)
+        if (book.id == "truyen-kieu") {
+            bindPlayback(view, book)
+        } else {
+            view.findViewById<TextView>(R.id.audiobook_header_title).setText(R.string.audiobook_mock_title)
+            bindMockPlayback(view)
+        }
 
         view.findViewById<View>(R.id.audiobook_minimize).setOnClickListener { minimize() }
         view.findViewById<View>(R.id.audiobook_theme_toggle).setOnClickListener {
@@ -108,6 +121,9 @@ class AudiobookFragment : Fragment(R.layout.fragment_audiobook) {
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putBoolean(KEY_DARK, displayState.isDark)
         outState.putBoolean(KEY_DRIVING, displayState.isDriving)
+        outState.putInt(KEY_MOCK_TRACK, mockTrackIndex)
+        outState.putInt(KEY_MOCK_POSITION, mockPositionSeconds)
+        outState.putBoolean(KEY_MOCK_PLAYING, mockPlaying)
         super.onSaveInstanceState(outState)
     }
 
@@ -194,6 +210,148 @@ class AudiobookFragment : Fragment(R.layout.fragment_audiobook) {
                 }
             }
         }
+    }
+
+    // shortcut: simulate controls and timing until these books have recorded audio on the backend.
+    private fun bindMockPlayback(root: View) {
+        val durations = intArrayOf(600, 720, 840)
+
+        fun update() {
+            val title = getString(R.string.audiobook_mock_part, mockTrackIndex + 1)
+            listOf(R.id.audiobook_chapter, R.id.audiobook_drive_chapter).forEach {
+                root.findViewById<TextView>(it).text = title
+            }
+            listOf(
+                Triple(R.id.audiobook_seek, R.id.audiobook_elapsed, R.id.audiobook_duration),
+                Triple(R.id.audiobook_drive_seek, R.id.audiobook_drive_elapsed, R.id.audiobook_drive_duration),
+            ).forEach { (seekId, elapsedId, durationId) ->
+                root.findViewById<SeekBar>(seekId).apply {
+                    max = durations[mockTrackIndex]
+                    progress = mockPositionSeconds
+                }
+                root.findViewById<TextView>(elapsedId).text = DateUtils.formatElapsedTime(mockPositionSeconds.toLong())
+                root.findViewById<TextView>(durationId).text =
+                    DateUtils.formatElapsedTime(durations[mockTrackIndex].toLong())
+            }
+            val icon = if (mockPlaying) R.drawable.ic_audiobook_pause_dark else R.drawable.ic_audiobook_play_dark
+            val label = if (mockPlaying) R.string.audiobook_pause else R.string.audiobook_play
+            root.findViewById<ImageView>(R.id.audiobook_pause_icon).apply {
+                setImageResource(icon)
+                contentDescription = getString(label)
+            }
+            root.findViewById<ImageView>(R.id.audiobook_drive_play_icon).setImageResource(icon)
+            root.findViewById<TextView>(R.id.audiobook_drive_play_label).setText(label)
+            listOf(R.id.audiobook_previous, R.id.audiobook_drive_previous).forEach {
+                root.findViewById<View>(it).setAvailable(mockTrackIndex > 0)
+            }
+            listOf(R.id.audiobook_next, R.id.audiobook_drive_next).forEach {
+                root.findViewById<View>(it).setAvailable(mockTrackIndex < durations.lastIndex)
+            }
+            root.findViewById<TextView>(R.id.audiobook_speed).text = speedLabel(mockSpeed)
+        }
+
+        fun changeTrack(index: Int) {
+            mockTrackIndex = index.coerceIn(durations.indices)
+            mockPositionSeconds = 0
+            mockFraction = 0f
+            update()
+        }
+        listOf(R.id.audiobook_pause_icon, R.id.audiobook_drive_play).forEach {
+            root.findViewById<View>(it).setOnClickListener {
+                mockPlaying = !mockPlaying
+                update()
+            }
+        }
+        listOf(R.id.audiobook_previous, R.id.audiobook_drive_previous).forEach {
+            root.findViewById<View>(it).setOnClickListener { changeTrack(mockTrackIndex - 1) }
+        }
+        listOf(R.id.audiobook_next, R.id.audiobook_drive_next).forEach {
+            root.findViewById<View>(it).setOnClickListener { changeTrack(mockTrackIndex + 1) }
+        }
+        listOf(R.id.audiobook_rewind, R.id.audiobook_drive_rewind).forEach {
+            root.findViewById<View>(it).setOnClickListener {
+                mockPositionSeconds = (mockPositionSeconds - 15).coerceAtLeast(0)
+                update()
+            }
+        }
+        listOf(R.id.audiobook_forward, R.id.audiobook_drive_forward).forEach {
+            root.findViewById<View>(it).setOnClickListener {
+                mockPositionSeconds = (mockPositionSeconds + 15).coerceAtMost(durations[mockTrackIndex])
+                update()
+            }
+        }
+        listOf(R.id.audiobook_seek, R.id.audiobook_drive_seek).forEach {
+            root.findViewById<SeekBar>(it).setOnSeekBarChangeListener(
+                object : SeekBar.OnSeekBarChangeListener {
+                    override fun onProgressChanged(
+                        seekBar: SeekBar,
+                        progress: Int,
+                        fromUser: Boolean,
+                    ) {
+                        if (fromUser) {
+                            mockPositionSeconds = progress
+                            mockFraction = 0f
+                            update()
+                        }
+                    }
+
+                    override fun onStartTrackingTouch(seekBar: SeekBar) = Unit
+
+                    override fun onStopTrackingTouch(seekBar: SeekBar) = Unit
+                },
+            )
+        }
+        root.findViewById<View>(R.id.audiobook_speed_button).setOnClickListener {
+            MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.audiobook_speed)
+                .setSingleChoiceItems(
+                    SPEEDS.map(::speedLabel).toTypedArray(),
+                    SPEEDS.indexOf(mockSpeed),
+                ) { dialog, which ->
+                    mockSpeed = SPEEDS[which]
+                    update()
+                    dialog.dismiss()
+                }.show()
+        }
+        root.findViewById<View>(R.id.audiobook_contents_button).setOnClickListener {
+            val parts =
+                durations
+                    .mapIndexed { index, seconds ->
+                        getString(
+                            R.string.audiobook_contents_item,
+                            getString(R.string.audiobook_mock_part, index + 1),
+                            DateUtils.formatElapsedTime(seconds.toLong()),
+                        )
+                    }.toTypedArray()
+            MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.audiobook_contents)
+                .setSingleChoiceItems(parts, mockTrackIndex) { dialog, which ->
+                    changeTrack(which)
+                    dialog.dismiss()
+                }.show()
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                while (true) {
+                    delay(1000)
+                    if (mockPlaying) {
+                        mockFraction += mockSpeed
+                        mockPositionSeconds += mockFraction.toInt()
+                        mockFraction %= 1f
+                        if (mockPositionSeconds >= durations[mockTrackIndex]) {
+                            if (mockTrackIndex == durations.lastIndex) {
+                                mockPositionSeconds = durations[mockTrackIndex]
+                                mockPlaying = false
+                            } else {
+                                changeTrack(mockTrackIndex + 1)
+                            }
+                        }
+                        update()
+                    }
+                }
+            }
+        }
+        update()
     }
 
     private fun renderLoad(
@@ -489,6 +647,9 @@ class AudiobookFragment : Fragment(R.layout.fragment_audiobook) {
         private const val ARG_BOOK_ID = "book_id"
         private const val KEY_DARK = "dark"
         private const val KEY_DRIVING = "driving"
+        private const val KEY_MOCK_TRACK = "mock_track"
+        private const val KEY_MOCK_POSITION = "mock_position"
+        private const val KEY_MOCK_PLAYING = "mock_playing"
         private const val PROGRESS_REFRESH_MS = 500L
         private const val DISABLED_ALPHA = 0.35f
         private val SPEEDS = listOf(0.75f, 1f, 1.25f, 1.5f, 2f)

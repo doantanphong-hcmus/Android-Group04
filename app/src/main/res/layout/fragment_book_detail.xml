@@ -192,6 +192,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
                             android:fontFamily="serif"
+                            android:id="@+id/book_detail_rating_summary"
                             android:text="@string/book_detail_rating_summary"
                             android:textColor="@color/library_accent"
                             android:textSize="17sp" />
@@ -237,6 +238,7 @@
                         android:layout_marginTop="6dp"
                         android:fontFamily="serif"
                         android:lineSpacingExtra="2dp"
+                        android:id="@+id/book_detail_preview_comment"
                         android:text="@string/book_detail_mock_review_one_comment"
                         android:textColor="@color/library_text_primary"
                         android:textSize="15sp" />

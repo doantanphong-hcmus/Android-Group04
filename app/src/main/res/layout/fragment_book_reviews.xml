@@ -206,6 +206,7 @@
                     android:layout_marginTop="8dp"
                     android:fontFamily="serif"
                     android:lineSpacingExtra="2dp"
+                    android:id="@+id/book_reviews_first_comment"
                     android:text="@string/book_detail_mock_review_one_comment"
                     android:textColor="@color/library_text_primary"
                     android:textSize="15sp" />
@@ -274,6 +275,7 @@
                     android:layout_marginTop="8dp"
                     android:fontFamily="serif"
                     android:lineSpacingExtra="2dp"
+                    android:id="@+id/book_reviews_second_comment"
                     android:text="@string/book_detail_mock_review_two_comment"
                     android:textColor="@color/library_text_primary"
                     android:textSize="15sp" />

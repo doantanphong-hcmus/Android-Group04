@@ -107,6 +107,7 @@
     <string name="book_detail_collapse">Thu gọn</string>
     <string name="book_detail_reader_reviews">┃ Đánh giá độc giả</string>
     <string name="book_detail_rating_summary">4,7  ★★★★★  ·  128 đánh giá</string>
+    <string name="book_detail_rating_summary_format">%1$s  ★★★★★  ·  %2$s đánh giá</string>
     <string name="book_detail_stars">★★★★☆</string>
     <string name="book_detail_review_count">%1$s đánh giá</string>
     <string name="book_detail_view_all_reviews">Xem tất cả</string>
@@ -146,6 +147,20 @@
     <string name="book_detail_mock_review_one_comment">Ngôn từ quá đẹp, giàu cảm xúc. Đọc lại vẫn thấy thấm thía số phận Thúy Kiều.</string>
     <string name="book_detail_mock_review_two_author">Gia Hân</string>
     <string name="book_detail_mock_review_two_comment">Tác phẩm lớn của văn học Việt Nam, vừa giàu giá trị nghệ thuật vừa sâu sắc về con người.</string>
+    <string name="review_tay_du_ky_one">Hành trình thỉnh kinh vừa vui nhộn vừa khiến mình nghĩ nhiều về sự kiên trì của cả thầy trò.</string>
+    <string name="review_tay_du_ky_two">Mỗi kiếp nạn có màu sắc riêng; Tôn Ngộ Không vẫn là nhân vật mình thích nhất.</string>
+    <string name="review_kim_ngao_one">Những chuyện kỳ ảo ngắn mà dư âm rất lâu, nhất là cảm giác cô độc của nhân vật.</string>
+    <string name="review_kim_ngao_two">Không khí Joseon và thế giới siêu nhiên hòa vào nhau rất cuốn hút.</string>
+    <string name="review_truyen_ky_one">Chuyện Vũ Nương và Ngô Tử Văn đọc lại vẫn khiến mình suy ngẫm về công lý.</string>
+    <string name="review_truyen_ky_two">Yếu tố kỳ ảo làm nổi bật những nỗi oan và bất công rất đời thường.</string>
+    <string name="review_hoang_le_one">Đoạn Quang Trung tiến quân ra Bắc được kể dồn dập, đọc rất hào hứng.</string>
+    <string name="review_hoang_le_two">Một góc nhìn sống động về giai đoạn Lê–Trịnh, Tây Sơn đầy biến động.</string>
+    <string name="review_tam_quoc_one">Những màn đấu trí giữa các phe khiến mình khó dừng ở một hồi.</string>
+    <string name="review_tam_quoc_two">Mỗi nhân vật có lý tưởng và tham vọng riêng; đọc xong vẫn muốn bàn luận.</string>
+    <string name="review_thuy_hu_one">Các hảo hán Lương Sơn rất khác nhau nhưng câu chuyện tụ nghĩa thật lôi cuốn.</string>
+    <string name="review_thuy_hu_two">Vừa hào sảng vừa day dứt khi các nhân vật phải chọn giữa chống đối và chiêu an.</string>
+    <string name="review_hong_cat_dong_one">Hành trình của Hồng Gil-dong hấp dẫn và đặt ra câu hỏi về thân phận con người.</string>
+    <string name="review_hong_cat_dong_two">Mình thích cách câu chuyện phiêu lưu gửi gắm ước mơ về một xã hội công bằng.</string>
     <string name="book_review_sort_latest">Sắp xếp: Mới nhất  ▾</string>
     <string name="book_review_today">Hôm nay</string>
     <string name="book_review_two_days_ago">2 ngày trước</string>
@@ -172,6 +187,8 @@
     <string name="book_review_comment_hint">Chia sẻ cảm nhận của bạn…</string>
     <string name="book_review_submit">Gửi đánh giá</string>
     <string name="audiobook_screen_title">Sách nói</string>
+    <string name="audiobook_mock_title">Sách nói · bản minh họa (không có âm thanh)</string>
+    <string name="audiobook_mock_part">Phần %1$d · minh họa</string>
     <string name="audiobook_minimize">Thu nhỏ trình nghe sách</string>
     <string name="audiobook_open_player">Mở trình nghe sách</string>
     <string name="audiobook_switch_dark">Chuyển sang giao diện tối</string>

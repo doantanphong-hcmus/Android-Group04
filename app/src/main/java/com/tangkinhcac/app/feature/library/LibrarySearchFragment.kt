@@ -99,6 +99,15 @@ class LibrarySearchFragment : Fragment(R.layout.fragment_library_search) {
                 if (book.isVip) R.drawable.bg_library_badge_vip else R.drawable.bg_library_badge_free,
             )
         }
+        resultView.setOnClickListener {
+            val fragment = BookDetailFragment.newInstance(book.id)
+            parentFragmentManager
+                .beginTransaction()
+                .replace(R.id.main_content_container, fragment)
+                .setPrimaryNavigationFragment(fragment)
+                .addToBackStack(null)
+                .commit()
+        }
         return resultView
     }
 

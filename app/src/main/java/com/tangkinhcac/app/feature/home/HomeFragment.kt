@@ -106,7 +106,13 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
     fun openAudiobook(bookId: String) {
         val book = LibrarySearchCatalog.books.firstOrNull { it.id == bookId } ?: return
-        audiobookId = book.id
+        if (book.id != "truyen-kieu") {
+            controller?.run {
+                stop()
+                clearMediaItems()
+            }
+        }
+        audiobookId = book.id.takeIf { it == "truyen-kieu" }
         renderMiniPlayer(show = false)
         requireView().findViewById<BottomNavigationView>(R.id.bottom_navigation).isVisible = false
         val fragment = AudiobookFragment.newInstance(book.id)

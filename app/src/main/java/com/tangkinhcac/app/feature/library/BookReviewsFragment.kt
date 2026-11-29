@@ -63,6 +63,8 @@ class BookReviewsFragment : Fragment(R.layout.fragment_book_reviews) {
         view.findViewById<TextView>(R.id.book_reviews_rating).text = book.rating.replace('.', ',')
         view.findViewById<TextView>(R.id.book_reviews_count).text =
             getString(R.string.book_detail_review_count, book.reviewCount)
+        view.findViewById<TextView>(R.id.book_reviews_first_comment).setText(MockBookReviews.first(book.id))
+        view.findViewById<TextView>(R.id.book_reviews_second_comment).setText(MockBookReviews.second(book.id))
         view.findViewById<View>(R.id.book_reviews_write).setOnClickListener { openComposer(book.id) }
 
         renderSubmittedReview(view)

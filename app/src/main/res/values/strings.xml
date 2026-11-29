@@ -172,7 +172,6 @@
     <string name="book_review_comment_hint">Chia sẻ cảm nhận của bạn…</string>
     <string name="book_review_submit">Gửi đánh giá</string>
     <string name="audiobook_screen_title">Sách nói</string>
-    <string name="audiobook_mock_chapter">Gặp gỡ và đính ước</string>
     <string name="audiobook_minimize">Thu nhỏ trình nghe sách</string>
     <string name="audiobook_open_player">Mở trình nghe sách</string>
     <string name="audiobook_switch_dark">Chuyển sang giao diện tối</string>
@@ -190,8 +189,16 @@
     <string name="audiobook_next_chapter">Chương sau</string>
     <string name="audiobook_rewind">Lùi 15 giây</string>
     <string name="audiobook_forward">Tiến 15 giây</string>
-    <string name="audiobook_elapsed">02:18</string>
-    <string name="audiobook_duration">12:16</string>
+    <string name="audiobook_play">Phát</string>
+    <string name="audiobook_loading">Đang tải danh sách phần…</string>
+    <string name="audiobook_speed_value">%1$s×</string>
+    <string name="audiobook_contents_item">%1$s · %2$s</string>
+    <string name="audiobook_error_sign_in">Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại để nghe sách.</string>
+    <string name="audiobook_error_unavailable">Sách này chưa có bản sách nói trên server.</string>
+    <string name="audiobook_error_access_denied">Tài khoản này chưa được cấp quyền nghe sách.</string>
+    <string name="audiobook_error_network">Không tải được sách nói. Kiểm tra kết nối rồi thử lại nhé.</string>
+    <string name="audiobook_error_server">Server chưa trả về sách nói hợp lệ. Hãy thử lại sau.</string>
+    <string name="audiobook_error_playback">Phát bị gián đoạn. Kiểm tra kết nối rồi thử lại nhé.</string>
     <string name="community_title">Cộng đồng</string>
     <string name="community_subtitle">Cùng đọc, cùng nghĩ, cùng bàn luận.</string>
     <string name="community_notification_content_description">Thông báo</string>

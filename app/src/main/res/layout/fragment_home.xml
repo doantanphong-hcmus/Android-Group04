@@ -101,27 +101,31 @@
                     android:textSize="16sp" />
 
                 <TextView
+                    android:id="@+id/audiobook_mini_chapter"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
                     android:fontFamily="serif"
                     android:maxLines="1"
-                    android:text="@string/audiobook_mock_chapter"
                     android:textColor="@color/audiobook_mini_secondary"
                     android:textSize="12sp" />
             </LinearLayout>
 
             <ImageView
+                android:id="@+id/audiobook_mini_play"
                 android:layout_width="40dp"
                 android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="@string/audiobook_pause"
                 android:padding="11dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_audiobook_pause_dark" />
 
             <ImageView
+                android:id="@+id/audiobook_mini_next"
                 android:layout_width="36dp"
                 android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="@string/audiobook_next_chapter"
                 android:padding="9dp"
                 android:scaleType="fitCenter"
@@ -129,11 +133,11 @@
         </LinearLayout>
 
         <ProgressBar
+            android:id="@+id/audiobook_mini_progress"
             style="?android:attr/progressBarStyleHorizontal"
             android:layout_width="match_parent"
             android:layout_height="4dp"
-            android:max="100"
-            android:progress="22"
+            android:max="1000"
             android:progressBackgroundTint="@color/audiobook_mini_track"
             android:progressTint="@color/audiobook_accent" />
     </LinearLayout>

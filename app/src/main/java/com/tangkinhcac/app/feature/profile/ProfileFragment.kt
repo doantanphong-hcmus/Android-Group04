@@ -145,6 +145,9 @@ class ProfileFragment : Fragment() {
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         when (screen) {
             "profile" -> profile(body)
+            "edit" -> edit(body)
+            "cover", "avatar" -> photo(body)
+            "public" -> publicProfile(body)
             else -> body.addView(label("Äang hoÃ n thiá»‡n", 16, false, false))
 
         }
@@ -291,6 +294,105 @@ class ProfileFragment : Fragment() {
                 row("Bài viết & đánh giá", R.drawable.ic_profile_article) { open("posts") },
             ),
         )
+    }
+
+    private fun edit(body: LinearLayout) {
+        body.addView(
+            ImageView(requireContext()).apply {
+                setImageResource(R.drawable.community_header_art)
+                scaleType = ImageView.ScaleType.CENTER_CROP
+                background = shape(R.color.profile_panel, 16)
+                clipToOutline = true
+            },
+            LinearLayout.LayoutParams(-1, dp(130)),
+        )
+        val photos = horizontal()
+        photos.addView(
+            button("Đổi ảnh bìa", false) {
+                editingCover = true
+                selectedPhoto = null
+                open("cover")
+            },
+            LinearLayout.LayoutParams(0, dp(46), 1f),
+        )
+        photos.addView(
+            button("Đổi ảnh đại diện", false) {
+                editingCover = false
+                selectedPhoto = null
+                open("avatar")
+            },
+            LinearLayout.LayoutParams(0, dp(46), 1f).apply {
+                leftMargin =
+                    dp(8)
+            },
+        )
+        body.addView(photos.withTop(8))
+        body.addView(
+            ImageView(requireContext()).apply { setImageResource(R.drawable.community_avatar_minh_quan) },
+            LinearLayout.LayoutParams(dp(76), dp(76)).apply {
+                topMargin =
+                    dp(24)
+            },
+        )
+        body.addView(label("Ảnh xem trước", 13, false, false))
+        body.addView(label("Tên hiển thị", 14, true, false).withTop(18))
+        val name = input(user?.fullName.orEmpty(), false)
+        body.addView(name)
+        body.addView(label("Giới thiệu", 14, true, false).withTop(16))
+        val bio = input("Thích dã sử và truyện truyền kỳ.", true)
+        body.addView(bio)
+        body.addView(
+            button("Lưu thay đổi", true) {
+                // Profile editing is a UI preview until the account update endpoint is connected.
+                if (name.text.isNotBlank()) {
+                    back()
+                }
+            }.withTop(12),
+        )
+    }
+
+    private fun photo(body: LinearLayout) {
+        val image =
+            ImageView(requireContext()).apply {
+                if (selectedPhoto !=
+                    null
+                ) {
+                    setImageURI(selectedPhoto)
+                } else {
+                    setImageResource(
+                        if (editingCover) R.drawable.community_header_art else R.drawable.community_avatar_minh_quan,
+                    )
+                }
+                scaleType = ImageView.ScaleType.CENTER_CROP
+                background = shape(R.color.profile_panel, 16)
+                clipToOutline = true
+            }
+        body.addView(image, LinearLayout.LayoutParams(-1, dp(220)).apply { topMargin = dp(26) })
+        body.addView(label("Xem trước ảnh trên hồ sơ.", 14, false, false).withTop(18))
+        body.addView(button("Chọn ảnh từ thiết bị", false) { photoPicker.launch("image/*") }.withTop(12))
+        body.addView(button("Dùng ảnh này", true) { back() }.withTop(8))
+    }
+
+    private fun publicProfile(body: LinearLayout) {
+        body.addView(
+            ImageView(requireContext()).apply {
+                setImageResource(R.drawable.community_header_art)
+                scaleType =
+                    ImageView.ScaleType.CENTER_CROP
+            },
+            LinearLayout.LayoutParams(-1, dp(130)),
+        )
+        body.addView(label(user?.fullName ?: "Đang tải hồ sơ…", 28, true, true).withTop(10))
+        body.addView(label("Thích dã sử và truyện truyền kỳ.", 14, false, false))
+        tabs(body, listOf("Bài viết", "Đánh giá"), postTab) {
+            postTab = it
+            render()
+        }
+        if (postTab == 0) {
+            card(body, "Đọc lại Truyện Kiều", "Một vài ghi chép sau lần đọc thứ hai.")
+        } else {
+            bookCard(body, "truyen-kieu", "★★★★★  Đọc lại vẫn thấy mới.") { openBook("truyen-kieu") }
+        }
     }
 
     private fun openBook(id: String) {

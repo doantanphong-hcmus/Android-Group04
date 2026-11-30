@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Tàng Kinh Các</string>
+    <string name="app_name" translatable="false">Tàng Kinh Các</string>
     <string name="navigation_home">Trang chủ</string>
     <string name="navigation_community">Cộng đồng</string>
     <string name="navigation_library">Thư viện</string>
@@ -66,7 +66,7 @@
     <string name="library_filter_popular">Phổ biến</string>
     <string name="library_filter_new">Mới cập nhật</string>
     <string name="library_filter_free">Miễn phí</string>
-    <string name="library_filter_vip">VIP</string>
+    <string name="library_filter_vip" translatable="false">VIP</string>
     <string name="library_filter_empty">Chưa có tác phẩm phù hợp.</string>
     <string name="library_featured_title">Tam Quốc Diễn Nghĩa</string>
     <string name="library_featured_subtitle">Thiên hạ đại thế…</string>
@@ -74,7 +74,7 @@
     <string name="library_recommended">♛  Đề xuất cho bạn</string>
     <string name="library_view_all">Xem tất cả →</string>
     <string name="library_badge_free">Miễn phí</string>
-    <string name="library_badge_vip">♛ VIP</string>
+    <string name="library_badge_vip" translatable="false">♛ VIP</string>
     <string name="library_search_title">Tìm kiếm</string>
     <string name="library_back_content_description">Quay lại</string>
     <string name="library_clear_search_content_description">Xóa từ khóa</string>
@@ -84,7 +84,7 @@
     <string name="library_no_results_title">Không tìm thấy kết quả</string>
     <string name="library_no_results_message">Chúng tôi chưa tìm thấy tác phẩm phù hợp với từ khóa &quot;%1$s&quot;.</string>
     <string name="library_try_another_keyword">Thử từ khóa khác</string>
-    <string name="library_rating_format">★ %1$s  (%2$s)</string>
+    <string name="library_rating_format" translatable="false">★ %1$s  (%2$s)</string>
     <string name="library_genre_title">Thể loại</string>
     <string name="library_genre_classic">Văn học cổ điển</string>
     <string name="library_genre_history">Dã sử</string>
@@ -94,13 +94,13 @@
     <string name="library_genre_fantasy">Kỳ ảo</string>
     <string name="library_genre_philosophy">Triết học</string>
     <string name="library_genre_other">Khác</string>
-    <string name="library_symbol_more">⋮</string>
-    <string name="library_symbol_next">›</string>
+    <string name="library_symbol_more" translatable="false">⋮</string>
+    <string name="library_symbol_next" translatable="false">›</string>
     <string name="book_detail_title">Chi tiết sách</string>
     <string name="book_detail_cover_description">Bìa sách</string>
     <string name="book_detail_add_bookmark">Đánh dấu sách</string>
     <string name="book_detail_remove_bookmark">Bỏ đánh dấu sách</string>
-    <string name="book_detail_metadata_format">%1$s  ·  %2$s</string>
+    <string name="book_detail_metadata_format" translatable="false">%1$s  ·  %2$s</string>
     <string name="book_detail_rating_format">★  %1$s  ·  %2$s đánh giá  ›</string>
     <string name="book_detail_introduction">┃ Giới thiệu</string>
     <string name="book_detail_read_more">Đọc thêm</string>
@@ -108,7 +108,7 @@
     <string name="book_detail_reader_reviews">┃ Đánh giá độc giả</string>
     <string name="book_detail_rating_summary">4,7  ★★★★★  ·  128 đánh giá</string>
     <string name="book_detail_rating_summary_format">%1$s  ★★★★★  ·  %2$s đánh giá</string>
-    <string name="book_detail_stars">★★★★☆</string>
+    <string name="book_detail_stars" translatable="false">★★★★☆</string>
     <string name="book_detail_review_count">%1$s đánh giá</string>
     <string name="book_detail_view_all_reviews">Xem tất cả</string>
     <string name="book_detail_write_review">Viết đánh giá</string>
@@ -128,7 +128,7 @@
     <string name="reader_error_server">Server chưa trả về sách hợp lệ. Hãy thử lại sau.</string>
     <string name="reader_retry">Thử lại</string>
     <string name="reader_settings">Tùy chỉnh đọc</string>
-    <string name="reader_settings_short">Aa</string>
+    <string name="reader_settings_short" translatable="false">Aa</string>
     <string name="reader_contents">☷  Mục lục</string>
     <string name="reader_contents_title">Mục lục</string>
     <string name="reader_listen">♫  Nghe sách</string>
@@ -143,12 +143,12 @@
     <string name="reader_theme_sepia">Giấy ngà</string>
     <string name="reader_theme_dark">Tối</string>
     <string name="reader_current_chapter">Đang đọc</string>
-    <string name="reader_current_chapter_format">%1$s     · %2$s</string>
+    <string name="reader_current_chapter_format" translatable="false">%1$s     · %2$s</string>
     <string name="reader_resumed">Đã mở lại chỗ đọc dở</string>
-    <string name="book_detail_mock_review_one_author">Minh Anh</string>
-    <string name="book_detail_mock_review_one_rating">★★★★★  5,0</string>
+    <string name="book_detail_mock_review_one_author" translatable="false">Minh Anh</string>
+    <string name="book_detail_mock_review_one_rating" translatable="false">★★★★★  5,0</string>
     <string name="book_detail_mock_review_one_comment">Ngôn từ quá đẹp, giàu cảm xúc. Đọc lại vẫn thấy thấm thía số phận Thúy Kiều.</string>
-    <string name="book_detail_mock_review_two_author">Gia Hân</string>
+    <string name="book_detail_mock_review_two_author" translatable="false">Gia Hân</string>
     <string name="book_detail_mock_review_two_comment">Tác phẩm lớn của văn học Việt Nam, vừa giàu giá trị nghệ thuật vừa sâu sắc về con người.</string>
     <string name="review_tay_du_ky_one">Hành trình thỉnh kinh vừa vui nhộn vừa khiến mình nghĩ nhiều về sự kiên trì của cả thầy trò.</string>
     <string name="review_tay_du_ky_two">Mỗi kiếp nạn có màu sắc riêng; Tôn Ngộ Không vẫn là nhân vật mình thích nhất.</string>
@@ -167,24 +167,24 @@
     <string name="book_review_sort_latest">Sắp xếp: Mới nhất  ▾</string>
     <string name="book_review_today">Hôm nay</string>
     <string name="book_review_two_days_ago">2 ngày trước</string>
-    <string name="book_review_minh_anh_initials">MA</string>
-    <string name="book_review_gia_han_initials">GH</string>
-    <string name="book_review_five_stars">★★★★★</string>
+    <string name="book_review_minh_anh_initials" translatable="false">MA</string>
+    <string name="book_review_gia_han_initials" translatable="false">GH</string>
+    <string name="book_review_five_stars" translatable="false">★★★★★</string>
     <string name="book_review_five_star_label">5 sao</string>
     <string name="book_review_four_star_label">4 sao</string>
     <string name="book_review_three_star_label">3 sao</string>
     <string name="book_review_two_star_label">2 sao</string>
     <string name="book_review_one_star_label">1 sao</string>
-    <string name="book_review_seventy_four_percent" formatted="false">74%</string>
-    <string name="book_review_sixteen_percent" formatted="false">16%</string>
-    <string name="book_review_six_percent" formatted="false">6%</string>
-    <string name="book_review_two_percent" formatted="false">2%</string>
+    <string name="book_review_seventy_four_percent" translatable="false" formatted="false">74%</string>
+    <string name="book_review_sixteen_percent" translatable="false" formatted="false">16%</string>
+    <string name="book_review_six_percent" translatable="false" formatted="false">6%</string>
+    <string name="book_review_two_percent" translatable="false" formatted="false">2%</string>
     <string name="book_review_you_initials">B</string>
     <string name="book_review_you">Bạn</string>
     <string name="book_review_just_now">Vừa xong</string>
     <string name="book_review_sheet_title">Đánh giá %1$s</string>
     <string name="book_review_rating_empty">Chọn số sao</string>
-    <string name="book_review_rating_value">%1$d/5</string>
+    <string name="book_review_rating_value" translatable="false">%1$d/5</string>
     <string name="book_review_rating_required">Vui lòng chọn số sao</string>
     <string name="book_review_comment_label">Nhận xét (không bắt buộc)</string>
     <string name="book_review_comment_hint">Chia sẻ cảm nhận của bạn…</string>
@@ -196,8 +196,8 @@
     <string name="audiobook_open_player">Mở trình nghe sách</string>
     <string name="audiobook_switch_dark">Chuyển sang giao diện tối</string>
     <string name="audiobook_switch_light">Chuyển sang giao diện sáng</string>
-    <string name="audiobook_theme_moon">☾</string>
-    <string name="audiobook_theme_sun">☼</string>
+    <string name="audiobook_theme_moon" translatable="false">☾</string>
+    <string name="audiobook_theme_sun" translatable="false">☼</string>
     <string name="audiobook_drive_title">Chế độ lái xe</string>
     <string name="audiobook_exit_drive">Thoát chế độ lái xe</string>
     <string name="audiobook_speed">Tốc độ</string>
@@ -211,8 +211,8 @@
     <string name="audiobook_forward">Tiến 15 giây</string>
     <string name="audiobook_play">Phát</string>
     <string name="audiobook_loading">Đang tải danh sách phần…</string>
-    <string name="audiobook_speed_value">%1$s×</string>
-    <string name="audiobook_contents_item">%1$s · %2$s</string>
+    <string name="audiobook_speed_value" translatable="false">%1$s×</string>
+    <string name="audiobook_contents_item" translatable="false">%1$s · %2$s</string>
     <string name="audiobook_error_sign_in">Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại để nghe sách.</string>
     <string name="audiobook_error_unavailable">Sách này chưa có bản sách nói trên server.</string>
     <string name="audiobook_error_access_denied">Tài khoản này chưa được cấp quyền nghe sách.</string>
@@ -236,12 +236,12 @@
     <string name="community_comments_count">Bình luận (%1$d)</string>
     <string name="community_sort_latest">Mới nhất</string>
     <string name="community_comment_hint">Viết bình luận…</string>
-    <string name="community_count_value">%1$d</string>
-    <string name="community_separator">·</string>
-    <string name="community_author_minh_quan">Minh Quân</string>
-    <string name="community_author_ha_lien">Hà Liên</string>
-    <string name="community_author_trong_hieu">Trọng Hiếu</string>
-    <string name="community_author_mai_anh">Mai Anh</string>
+    <string name="community_count_value" translatable="false">%1$d</string>
+    <string name="community_separator" translatable="false">·</string>
+    <string name="community_author_minh_quan" translatable="false">Minh Quân</string>
+    <string name="community_author_ha_lien" translatable="false">Hà Liên</string>
+    <string name="community_author_trong_hieu" translatable="false">Trọng Hiếu</string>
+    <string name="community_author_mai_anh" translatable="false">Mai Anh</string>
     <string name="community_time_two_hours">2 giờ trước</string>
     <string name="community_time_five_hours">5 giờ trước</string>
     <string name="community_time_eight_hours">8 giờ trước</string>
@@ -285,7 +285,254 @@
     <string name="rankings_period_month">Tháng</string>
     <string name="rankings_metric_read">Đọc nhiều</string>
     <string name="rankings_metric_listen">Nghe nhiều</string>
-    <string name="rankings_position">%1$d</string>
+    <string name="rankings_position" translatable="false">%1$d</string>
     <string name="rankings_read_count">%1$s lượt đọc</string>
     <string name="rankings_listen_count">%1$s lượt nghe</string>
+    <string name="language_vietnamese">Tiếng Việt</string>
+    <string name="language_chinese">Tiếng Trung</string>
+    <string name="language_korean">Tiếng Hàn</string>
+    <string name="language_japanese">Tiếng Nhật</string>
+    <string name="language_change_confirmation">Bạn có chắc muốn thay đổi ngôn ngữ thành tiếng Việt không?</string>
+    <string name="language_change_confirm">Xác nhận</string>
+    <string name="language_change_back">Quay lại</string>
+    <string name="profile_coins_format">%1$d Ngân Lượng</string>
+    <string name="profile_months_format">%1$d tháng</string>
+    <string name="profile_price_preview_format">%1$d đ\nGiá minh họa</string>
+    <string name="profile_vip_renew">Gia hạn VIP</string>
+    <string name="profile_vip_register">Đăng ký VIP</string>
+    <string name="profile_dang_cho_xac_nhan">Đang chờ xác nhận</string>
+    <string name="profile_so_du_cap_nhat_sau_khi_thanh_toan_duoc_xac_nhan">Số dư cập nhật sau khi thanh toán được xác nhận.</string>
+    <string name="profile_kiem_tra_trang_thai">Kiểm tra trạng thái</string>
+    <string name="profile_nap_thanh_cong">Nạp thành công</string>
+    <string name="profile_so_ngan_luong_vua_nap_da_duoc_cong_vao_vi">Số Ngân Lượng vừa nạp đã được cộng vào ví.</string>
+    <string name="profile_ve_ngan_luong">Về Ngân Lượng</string>
+    <string name="profile_nap_chua_thanh_cong">Nạp chưa thành công</string>
+    <string name="profile_so_du_vi_chua_thay_doi_kiem_tra_lai_giao_dich_truoc_khi_thu_lai">Số dư ví chưa thay đổi. Kiểm tra lại giao dịch trước khi thử lại.</string>
+    <string name="profile_thu_lai">Thử lại</string>
+    <string name="profile_quay_lai">Quay lại</string>
+    <string name="profile_ca_nhan">Cá nhân</string>
+    <string name="profile_chinh_sua_ho_so">Chỉnh sửa hồ sơ</string>
+    <string name="profile_doi_anh_bia">Đổi ảnh bìa</string>
+    <string name="profile_doi_anh_dai_dien">Đổi ảnh đại diện</string>
+    <string name="profile_xem_ho_so_cong_khai">Xem hồ sơ công khai</string>
+    <string name="profile_doc_nghe_tiep">Đọc &amp; nghe tiếp</string>
+    <string name="profile_tu_sach_cua_toi">Tủ sách của tôi</string>
+    <string name="profile_ghi_chu_danh_dau">Ghi chú &amp; đánh dấu</string>
+    <string name="profile_nhat_ky_hoat_dong">Nhật ký hoạt động</string>
+    <string name="profile_loc_nhat_ky">Lọc nhật ký</string>
+    <string name="profile_bai_viet_danh_gia">Bài viết &amp; đánh giá</string>
+    <string name="profile_ngan_luong">Ngân Lượng</string>
+    <string name="profile_nap_ngan_luong">Nạp Ngân Lượng</string>
+    <string name="profile_xac_nhan_nap">Xác nhận nạp</string>
+    <string name="profile_ket_qua_nap">Kết quả nạp</string>
+    <string name="profile_hoi_vien_vip">Hội viên VIP</string>
+    <string name="profile_gia_han_vip">Gia hạn VIP</string>
+    <string name="profile_lich_su_vip">Lịch sử VIP</string>
+    <string name="profile_mo_khoa_tac_pham">Mở khóa tác phẩm</string>
+    <string name="profile_mua_le_tac_pham">Mua lẻ tác phẩm</string>
+    <string name="profile_cai_dat">Cài đặt</string>
+    <string name="profile_ngon_ngu">Ngôn ngữ</string>
+    <string name="profile_quyen_rieng_tu">Quyền riêng tư</string>
+    <string name="profile_thong_bao">Thông báo</string>
+    <string name="profile_khong_tai_duoc_ho_so">Không tải được hồ sơ</string>
+    <string name="profile_dang_tai_ho_so">Đang tải hồ sơ…</string>
+    <string name="profile_thich_da_su_va_truyen_truyen_ky">Thích dã sử và truyện truyền kỳ.</string>
+    <string name="profile_tai_lai_ho_so">Tải lại hồ sơ</string>
+    <string name="profile_xem_cong_khai">Xem công khai</string>
+    <string name="profile_120_ngan_luong">120 Ngân Lượng</string>
+    <string name="profile_so_du_minh_hoa">Số dư minh họa</string>
+    <string name="profile_hoi_vien_thuong">Hội viên thường</string>
+    <string name="profile_dang_hoat_dong">Đang hoạt động</string>
+    <string name="profile_xem_quyen_loi">Xem quyền lợi</string>
+    <string name="profile_doc_va_nghe">Đọc và nghe</string>
+    <string name="profile_4_tac_pham">4 tác phẩm</string>
+    <string name="profile_cong_dong">Cộng đồng</string>
+    <string name="profile_anh_xem_truoc">Ảnh xem trước</string>
+    <string name="profile_ten_hien_thi">Tên hiển thị</string>
+    <string name="profile_gioi_thieu">Giới thiệu</string>
+    <string name="profile_luu_thay_doi">Lưu thay đổi</string>
+    <string name="profile_xem_truoc_anh_tren_ho_so">Xem trước ảnh trên hồ sơ.</string>
+    <string name="profile_chon_anh_tu_thiet_bi">Chọn ảnh từ thiết bị</string>
+    <string name="profile_dung_anh_nay">Dùng ảnh này</string>
+    <string name="profile_bai_viet">Bài viết</string>
+    <string name="profile_danh_gia">Đánh giá</string>
+    <string name="profile_doc_lai_truyen_kieu">Đọc lại Truyện Kiều</string>
+    <string name="profile_mot_vai_ghi_chep_sau_lan_doc_thu_hai">Một vài ghi chép sau lần đọc thứ hai.</string>
+    <string name="profile_doc_lai_van_thay_moi">★★★★★  Đọc lại vẫn thấy mới.</string>
+    <string name="profile_dang_doc">Đang đọc</string>
+    <string name="profile_dang_nghe">Đang nghe</string>
+    <string name="profile_da_hoan_thanh">Đã hoàn thành</string>
+    <string name="profile_chuong_4_42" formatted="false">Chương 4 · 42%</string>
+    <string name="profile_doc_tiep">Đọc tiếp</string>
+    <string name="profile_chuong_2_18" formatted="false">Chương 2 · 18%</string>
+    <string name="profile_hoi_3_18_24_36_10">Hồi 3 · 18:24 / 36:10</string>
+    <string name="profile_nghe_tiep">Nghe tiếp</string>
+    <string name="profile_hoi_2_06_40_29_10">Hồi 2 · 06:40 / 29:10</string>
+    <string name="profile_chua_co_tac_pham_hoan_thanh">Chưa có tác phẩm hoàn thành</string>
+    <string name="profile_sach_doc_hoac_nghe_xong_se_xuat_hien_o_day">Sách đọc hoặc nghe xong sẽ xuất hiện ở đây.</string>
+    <string name="profile_tiep_tuc_doc">Tiếp tục đọc</string>
+    <string name="profile_yeu_thich">Yêu thích</string>
+    <string name="profile_da_mua">Đã mua</string>
+    <string name="profile_mo_tac_pham">Mở tác phẩm</string>
+    <string name="profile_sach_vip">Sách VIP</string>
+    <string name="profile_xem_quyen_truy_cap">Xem quyền truy cập</string>
+    <string name="profile_so_huu_vinh_vien">Sở hữu vĩnh viễn</string>
+    <string name="profile_doc_nghe">Đọc / Nghe</string>
+    <string name="profile_doc_va_nghe_bat_cu_luc_nao">Đọc và nghe bất cứ lúc nào</string>
+    <string name="profile_cac_tac_pham_tren_van_mo_duoc_sau_khi_vip_het_han">Các tác phẩm trên vẫn mở được sau khi VIP hết hạn.</string>
+    <string name="profile_ghi_chu">Ghi chú</string>
+    <string name="profile_danh_dau">Đánh dấu</string>
+    <string name="profile_tram_nam_trong_coi_nguoi_ta">Trăm năm trong cõi người ta</string>
+    <string name="profile_truyen_kieu_chuong_1_ghi_chu_cau_mo_dau">Truyện Kiều · Chương 1\nGhi chú: Câu mở đầu.</string>
+    <string name="profile_mo_vi_tri_da_luu">Mở vị trí đã lưu</string>
+    <string name="profile_truyen_kieu_chuong_4">Truyện Kiều · Chương 4</string>
+    <string name="profile_vi_tri_da_danh_dau">Vị trí đã đánh dấu</string>
+    <string name="profile_binh_luan">Bình luận</string>
+    <string name="profile_da_thich">Đã thích</string>
+    <string name="profile_da_luu">Đã lưu</string>
+    <string name="profile_loc_theo_thoi_gian">☰  Lọc theo thời gian</string>
+    <string name="profile_28_11_2026_binh_luan_toi_cung_thich_doan_nay">28/11/2026 · Bình luận\nTôi cũng thích đoạn này.</string>
+    <string name="profile_den_binh_luan">Đến bình luận</string>
+    <string name="profile_ban_ve_thuy_hu">Bàn về Thủy Hử</string>
+    <string name="profile_27_11_2026_da_thich">27/11/2026 · Đã thích</string>
+    <string name="profile_mo_bai_viet">Mở bài viết</string>
+    <string name="profile_26_11_2026_da_luu">26/11/2026 · Đã lưu</string>
+    <string name="profile_khoang_thoi_gian">Khoảng thời gian</string>
+    <string name="profile_tat_ca_hoat_dong">Tất cả hoạt động</string>
+    <string name="profile_30_ngay_gan_day">30 ngày gần đây</string>
+    <string name="profile_hom_nay">Hôm nay</string>
+    <string name="profile_da_dang_28_11_2026_mot_vai_ghi_chep_sau_lan_doc_thu_hai">Đã đăng · 28/11/2026\nMột vài ghi chép sau lần đọc thứ hai.</string>
+    <string name="profile_mot_lan_doc_thuy_hu">Một lần đọc Thủy Hử</string>
+    <string name="profile_cho_duyet_bai_vua_gui_se_xuat_hien_tren_ho_so_sau_khi_duoc_duyet">Chờ duyệt\nBài vừa gửi sẽ xuất hiện trên hồ sơ sau khi được duyệt.</string>
+    <string name="profile_nhan_vat_trong_tay_du_ky">Nhân vật trong Tây Du Ký</string>
+    <string name="profile_can_sua_dieu_chinh_phan_trich_dan_truoc_khi_gui_lai">Cần sửa\nĐiều chỉnh phần trích dẫn trước khi gửi lại.</string>
+    <string name="profile_xem_ly_do">Xem lý do</string>
+    <string name="profile_chinh_sua">Chỉnh sửa</string>
+    <string name="profile_so_du_hien_tai">Số dư hiện tại</string>
+    <string name="profile_120_ngan_luong_du_lieu_minh_hoa">120 Ngân Lượng · dữ liệu minh họa</string>
+    <string name="profile_lich_su_giao_dich">Lịch sử giao dịch</string>
+    <string name="profile_mua_thuy_hu">Mua Thủy Hử</string>
+    <string name="profile_27_11_2026_thanh_cong_80">27/11/2026 · Thành công · −80</string>
+    <string name="profile_25_11_2026_thanh_cong_200">25/11/2026 · Thành công · +200</string>
+    <string name="profile_24_11_2026_that_bai_0">24/11/2026 · Thất bại · +0</string>
+    <string name="profile_chon_so_luong">Chọn số lượng</string>
+    <string name="profile_tam_tinh">Tạm tính</string>
+    <string name="profile_tiep_tuc">Tiếp tục</string>
+    <string name="profile_">×</string>
+    <string name="profile_xem_trang_thai_that_bai">Xem trạng thái thất bại</string>
+    <string name="profile_ve_lich_su_giao_dich">Về lịch sử giao dịch</string>
+    <string name="profile_hoi_vien_tang_kinh_cac">Hội viên Tàng Kinh Các</string>
+    <string name="profile_dang_hoat_dong_quyen_vip_cua_tai_khoan_hien_tai">Đang hoạt động\nQuyền VIP của tài khoản hiện tại</string>
+    <string name="profile_chua_co_hoi_vien_vip">Chưa có hội viên VIP</string>
+    <string name="profile_lich_su_dang_ky">Lịch sử đăng ký</string>
+    <string name="profile_xem_sach_da_mua">Xem sách đã mua</string>
+    <string name="profile_quyen_truy_cap">Quyền truy cập</string>
+    <string name="profile_sach_mua_le_van_thuoc_ve_ban">Sách mua lẻ vẫn thuộc về bạn</string>
+    <string name="profile_mo_tu_sach_da_mua_de_doc_va_nghe_cac_tac_pham_da_so_huu">Mở tủ sách Đã mua để đọc và nghe các tác phẩm đã sở hữu.</string>
+    <string name="profile_chon_thoi_han">Chọn thời hạn</string>
+    <string name="profile_gia_chua_chot">Giá chưa chốt</string>
+    <string name="profile_thoi_han_minh_hoa_cho_tai_khoan_con_vip">Thời hạn minh họa cho tài khoản còn VIP.</string>
+    <string name="profile_xem_xac_nhan_gia_han">Xem xác nhận gia hạn</string>
+    <string name="profile_hoi_vien_1_thang_dang_hoat_dong_du_lieu_minh_hoa">Hội viên 1 tháng\nĐang hoạt động · dữ liệu minh họa</string>
+    <string name="profile_hoi_vien_1_thang_da_het_han_du_lieu_minh_hoa">Hội viên 1 tháng\nĐã hết hạn · dữ liệu minh họa</string>
+    <string name="profile_mua_le_bang_ngan_luong_doc_va_nghe_vinh_vien_160_ngan_luong">Mua lẻ bằng Ngân Lượng\nĐọc và nghe vĩnh viễn · 160 Ngân Lượng</string>
+    <string name="profile_dung_hoi_vien_vip_doc_va_nghe_trong_thoi_han_hoi_vien">Dùng hội viên VIP\nĐọc và nghe trong thời hạn hội viên</string>
+    <string name="profile_tiep_tuc_voi_vip">Tiếp tục với VIP</string>
+    <string name="profile_tiep_tuc_mua_le">Tiếp tục mua lẻ</string>
+    <string name="profile_thieu_40_ngan_luong">Thiếu 40 Ngân Lượng</string>
+    <string name="profile_gia_sach_160_so_du_minh_hoa_120_tac_pham_chua_duoc_mo_khoa">Giá sách 160 · Số dư minh họa 120. Tác phẩm chưa được mở khóa.</string>
+    <string name="profile_nap_them_ngan_luong">Nạp thêm Ngân Lượng</string>
+    <string name="profile_xem_hoi_vien_vip">Xem hội viên VIP</string>
+    <string name="profile_tuy_chon">Tùy chọn</string>
+    <string name="profile_tai_khoan">Tài khoản</string>
+    <string name="profile_dang_xuat">Đăng xuất</string>
+    <string name="profile_ap_dung">Áp dụng</string>
+    <string name="profile_thong_tin_cong_khai">Thông tin công khai</string>
+    <string name="profile_anh_bia_anh_dai_dien_ten_gioi_thieu_bai_da_duyet_va_danh_gia">Ảnh bìa, ảnh đại diện, tên, giới thiệu, bài đã duyệt và đánh giá.</string>
+    <string name="profile_chi_minh_ban_thay">Chỉ mình bạn thấy</string>
+    <string name="profile_so_du_hoi_vien_sach_da_mua_tien_do_ghi_chu_va_nhat_ky_hoat_dong">Số dư, hội viên, sách đã mua, tiến độ, ghi chú và nhật ký hoạt động.</string>
+    <string name="profile_cai_dat_thong_bao_se_duoc_bo_sung_khi_dich_vu_tuong_ung_san_sang">Cài đặt thông báo sẽ được bổ sung khi dịch vụ tương ứng sẵn sàng.</string>
+    <string name="profile_dang_xuat_2">Đăng xuất?</string>
+    <string name="profile_ban_se_quay_ve_man_hinh_dang_nhap">Bạn sẽ quay về màn hình đăng nhập.</string>
+    <string name="profile_o_lai">Ở lại</string>
+    <string name="profile_du_lieu_minh_hoa">Dữ liệu minh họa</string>
+    <string name="catalog_tay_du_ky_title">Tây Du Ký</string>
+    <string name="catalog_tay_du_ky_author">Ngô Thừa Ân</string>
+    <string name="catalog_tay_du_ky_original_language">Tiếng Trung Quốc</string>
+    <string name="catalog_tay_du_ky_publication_period">Cuối thế kỷ XVI, thời Minh; bản in sớm nhất còn biết từ năm 1592</string>
+    <string name="catalog_tay_du_ky_structure">100 hồi</string>
+    <string name="catalog_tay_du_ky_historical_setting">Hành trình thỉnh kinh từ nhà Đường sang Tây Trúc, đan xen thế giới thần, Phật và yêu quái.</string>
+    <string name="catalog_tay_du_ky_synopsis">Đường Tăng cùng Tôn Ngộ Không, Trư Bát Giới và Sa Tăng vượt qua nhiều thử thách để đến Tây Trúc thỉnh kinh, trong một câu chuyện kết hợp phiêu lưu, châm biếm và tư tưởng Phật–Đạo.</string>
+    <string name="catalog_genre_tieu_thuyet_chuong_hoi">Tiểu thuyết chương hồi</string>
+    <string name="catalog_genre_ky_ao">Kỳ ảo</string>
+    <string name="catalog_genre_phieu_luu">Phiêu lưu</string>
+    <string name="catalog_genre_than_thoai">Thần thoại</string>
+    <string name="catalog_kim_ngao_tan_thoai_title">Kim Ngao Tân Thoại</string>
+    <string name="catalog_kim_ngao_tan_thoai_author">Kim Thời Tập</string>
+    <string name="catalog_kim_ngao_tan_thoai_original_language">Hán văn</string>
+    <string name="catalog_kim_ngao_tan_thoai_publication_period">Thập niên 1460, đầu thời Joseon</string>
+    <string name="catalog_kim_ngao_tan_thoai_structure">5 truyện còn lưu truyền</string>
+    <string name="catalog_kim_ngao_tan_thoai_historical_setting">Không gian Triều Tiên thời Joseon cùng những cõi siêu nhiên như âm phủ và long cung.</string>
+    <string name="catalog_kim_ngao_tan_thoai_synopsis">Năm truyện còn lại kể về những con người cô độc gặp gỡ ma quỷ, tiên giới và các cõi khác, qua đó phản ánh tình yêu, mất mát và sự bất mãn trước xã hội đương thời.</string>
+    <string name="catalog_genre_tap_truyen_truyen_ky">Tập truyện truyền kỳ</string>
+    <string name="catalog_genre_lang_man">Lãng mạn</string>
+    <string name="catalog_genre_cham_biem_xa_hoi">Châm biếm xã hội</string>
+    <string name="catalog_truyen_ky_man_luc_title">Truyền Kỳ Mạn Lục</string>
+    <string name="catalog_truyen_ky_man_luc_author">Nguyễn Dữ</string>
+    <string name="catalog_truyen_ky_man_luc_original_language">Hán văn</string>
+    <string name="catalog_truyen_ky_man_luc_publication_period">Thế kỷ XVI; lời tựa còn lưu truyền được viết năm 1547</string>
+    <string name="catalog_truyen_ky_man_luc_structure">4 quyển, 20 truyện</string>
+    <string name="catalog_truyen_ky_man_luc_historical_setting">Nhiều địa danh và giai đoạn lịch sử Việt Nam, kết hợp đời sống thực với thế giới thần linh.</string>
+    <string name="catalog_truyen_ky_man_luc_synopsis">Hai mươi truyện kỳ lạ khai thác số phận con người, đạo lý và những bất công trong xã hội phong kiến qua các yếu tố ma quỷ, thần tiên và truyền thuyết dân gian.</string>
+    <string name="catalog_genre_da_su">Dã sử</string>
+    <string name="catalog_truyen_kieu_title">Truyện Kiều</string>
+    <string name="catalog_truyen_kieu_author">Nguyễn Du</string>
+    <string name="catalog_truyen_kieu_original_language">Tiếng Việt, chữ Nôm</string>
+    <string name="catalog_truyen_kieu_publication_period">Đầu thế kỷ XIX</string>
+    <string name="catalog_truyen_kieu_structure">3.254 câu thơ lục bát</string>
+    <string name="catalog_truyen_kieu_historical_setting">Trung Quốc thời Minh, xoay quanh mười lăm năm lưu lạc của Thúy Kiều.</string>
+    <string name="catalog_truyen_kieu_synopsis">Thúy Kiều bán mình cứu cha rồi trải qua mười lăm năm lưu lạc. Tác phẩm đặt tài năng, tình yêu và nhân phẩm của con người trước sức ép của đồng tiền và lễ giáo phong kiến.</string>
+    <string name="catalog_genre_truyen_tho_nom">Truyện thơ Nôm</string>
+    <string name="catalog_genre_luc_bat">Lục bát</string>
+    <string name="catalog_genre_bi_kich">Bi kịch</string>
+    <string name="catalog_hoang_le_nhat_thong_chi_title">Hoàng Lê Nhất Thống Chí</string>
+    <string name="catalog_hoang_le_nhat_thong_chi_author">Ngô Gia Văn Phái</string>
+    <string name="catalog_hoang_le_nhat_thong_chi_original_language">Hán văn</string>
+    <string name="catalog_hoang_le_nhat_thong_chi_publication_period">Cuối thế kỷ XVIII – đầu thế kỷ XIX</string>
+    <string name="catalog_hoang_le_nhat_thong_chi_structure">17 hồi: 7 hồi chính biên và 10 hồi tục biên</string>
+    <string name="catalog_hoang_le_nhat_thong_chi_historical_setting">Bắc Hà cuối thời Lê–Trịnh, phong trào Tây Sơn và giai đoạn đầu triều Nguyễn.</string>
+    <string name="catalog_hoang_le_nhat_thong_chi_synopsis">Tác phẩm ghi lại những biến động từ lúc quyền lực họ Trịnh suy sụp, quân Tây Sơn tiến ra Bắc Hà, Quang Trung đại phá quân Thanh đến khi nhà Nguyễn thống nhất đất nước.</string>
+    <string name="catalog_genre_tieu_thuyet_lich_su">Tiểu thuyết lịch sử</string>
+    <string name="catalog_tam_quoc_dien_nghia_title">Tam Quốc Diễn Nghĩa</string>
+    <string name="catalog_tam_quoc_dien_nghia_author">La Quán Trung</string>
+    <string name="catalog_tam_quoc_dien_nghia_original_language">Tiếng Trung Quốc</string>
+    <string name="catalog_tam_quoc_dien_nghia_publication_period">Thế kỷ XIV; bản 120 hồi phổ biến được Mao Tôn Cương hiệu đính vào thế kỷ XVII</string>
+    <string name="catalog_tam_quoc_dien_nghia_structure">120 hồi trong bản lưu hành phổ biến</string>
+    <string name="catalog_tam_quoc_dien_nghia_historical_setting">Cuối Đông Hán và thời Tam Quốc, khoảng thế kỷ II–III.</string>
+    <string name="catalog_tam_quoc_dien_nghia_synopsis">Tác phẩm tái hiện quá trình tan rã của nhà Hán và cuộc tranh hùng giữa Ngụy, Thục, Ngô qua chiến tranh, mưu lược chính trị, lòng trung nghĩa và tham vọng thống nhất thiên hạ.</string>
+    <string name="catalog_genre_chien_tranh">Chiến tranh</string>
+    <string name="catalog_thuy_hu_title">Thủy Hử</string>
+    <string name="catalog_thuy_hu_author">Thi Nại Am</string>
+    <string name="catalog_thuy_hu_original_language">Tiếng Trung Quốc</string>
+    <string name="catalog_thuy_hu_publication_period">Khoảng cuối thời Nguyên – đầu thời Minh</string>
+    <string name="catalog_thuy_hu_structure">Có các hệ bản 70, 100 và 120 hồi; bản cổ đầy đủ sớm nhất gồm 100 hồi</string>
+    <string name="catalog_thuy_hu_historical_setting">Cuối thời Bắc Tống, chủ yếu tại vùng đầm Lương Sơn.</string>
+    <string name="catalog_thuy_hu_synopsis">Một trăm lẻ tám hảo hán vì nhiều nguyên nhân bị đẩy ra ngoài vòng pháp luật rồi tụ nghĩa tại Lương Sơn Bạc, chống quan lại tham nhũng trước khi đứng trước lựa chọn chiêu an.</string>
+    <string name="catalog_genre_anh_hung">Anh hùng</string>
+    <string name="catalog_hong_cat_dong_truyen_title">Hồng Cát Đồng Truyện</string>
+    <string name="catalog_hong_cat_dong_truyen_author">Hứa Quân</string>
+    <string name="catalog_hong_cat_dong_truyen_original_language">Tiếng Hàn, chữ Hangul</string>
+    <string name="catalog_hong_cat_dong_truyen_publication_period">Tương truyền được sáng tác đầu thế kỷ XVII; bản gốc chưa được tìm thấy và tác quyền vẫn còn tranh luận</string>
+    <string name="catalog_hong_cat_dong_truyen_structure">Lưu truyền qua nhiều dị bản chép tay, khắc in và in chữ rời</string>
+    <string name="catalog_hong_cat_dong_truyen_historical_setting">Triều Joseon với chế độ phân biệt con chính thất và con thứ.</string>
+    <string name="catalog_hong_cat_dong_truyen_synopsis">Hồng Gil-dong, người con thứ không được xã hội thừa nhận, rời gia đình, lãnh đạo Hoạt Bần Đảng giúp người nghèo và cuối cùng xây dựng một vương quốc lý tưởng tại Yuldo.</string>
+    <string name="catalog_genre_tieu_thuyet_anh_hung">Tiểu thuyết anh hùng</string>
+    <string name="catalog_tay_du_ky_keywords">Tôn Ngộ Không|Đường Tăng|Trư Bát Giới|Sa Tăng|thỉnh kinh|Tây Trúc|Phật giáo|Đạo giáo|nhà Minh</string>
+    <string name="catalog_kim_ngao_tan_thoai_keywords">Manboksa|Yi Saeng|Bubyeok Pavilion|Nam Diêm Phù Châu|Long Cung|ma quỷ|Joseon|truyện lạ</string>
+    <string name="catalog_truyen_ky_man_luc_keywords">Vũ Nương|Ngô Tử Văn|Từ Thức|Chuyện người con gái Nam Xương|Chuyện chức phán sự đền Tản Viên|truyện lạ|văn học trung đại</string>
+    <string name="catalog_truyen_kieu_keywords">Thúy Kiều|Kim Trọng|Từ Hải|Hoạn Thư|Mã Giám Sinh|bán mình chuộc cha|tài mệnh tương đố|chữ Nôm</string>
+    <string name="catalog_hoang_le_nhat_thong_chi_keywords">Ngô Thì Chí|Ngô Thì Du|Quang Trung|Nguyễn Huệ|Lê Chiêu Thống|Tây Sơn|quân Thanh|Lê Trịnh</string>
+    <string name="catalog_tam_quoc_dien_nghia_keywords">Lưu Bị|Quan Vũ|Trương Phi|Tào Tháo|Gia Cát Lượng|Xích Bích|Ngụy Thục Ngô|kết nghĩa vườn đào</string>
+    <string name="catalog_thuy_hu_keywords">108 hảo hán|Lương Sơn Bạc|Tống Giang|Lỗ Trí Thâm|Võ Tòng|Lâm Xung|chiêu an|Bắc Tống</string>
+    <string name="catalog_hong_cat_dong_truyen_keywords">Hong Gil-dong|Hoạt Bần Đảng|Hwalbindang|Yuldo|con thứ|phân biệt thân phận|Robin Hood Hàn Quốc|Joseon</string>
 </resources>

@@ -801,7 +801,6 @@ class ProfileFragment : Fragment() {
 
     private val languageOptions =
         listOf(
-            LanguageOption("Tiếng Trung", R.drawable.ic_profile_flag_china, "您确定要将语言更改为中文吗？", "确认", "返回"),
             LanguageOption(
                 "Tiếng Việt",
                 R.drawable.ic_profile_flag_vietnam,
@@ -809,8 +808,9 @@ class ProfileFragment : Fragment() {
                 "Xác nhận",
                 "Quay lại",
             ),
-            LanguageOption("Tiếng Nhật", R.drawable.ic_profile_flag_japan, "言語を日本語に変更してもよろしいですか？", "確認", "戻る"),
+            LanguageOption("Tiếng Trung", R.drawable.ic_profile_flag_china, "您确定要将语言更改为中文吗？", "确认", "返回"),
             LanguageOption("Tiếng Hàn", R.drawable.ic_profile_flag_korea, "언어를 한국어로 변경하시겠습니까?", "확인", "돌아가기"),
+            LanguageOption("Tiếng Nhật", R.drawable.ic_profile_flag_japan, "言語を日本語に変更してもよろしいですか？", "確認", "戻る"),
         )
 
     private fun privacy(body: LinearLayout) {

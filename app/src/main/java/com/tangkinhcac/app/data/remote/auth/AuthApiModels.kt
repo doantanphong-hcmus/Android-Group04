@@ -48,6 +48,8 @@ internal data class UserApiModel(
     @SerializedName("phone_number") val phoneNumber: String,
     val email: String,
     val role: String,
+    // "standard" | "vip"; absent on servers that predate membership, which means standard.
+    val membership: String? = null,
 )
 
 internal data class ErrorApiResponse(

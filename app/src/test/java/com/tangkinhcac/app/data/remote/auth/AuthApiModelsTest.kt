@@ -46,7 +46,8 @@ class AuthApiModelsTest {
                   "birth_date": "2000-01-01",
                   "phone_number": "+84912345678",
                   "email": "phong@example.com",
-                  "role": "user"
+                  "role": "user",
+                  "membership": "vip"
                 }
               }
             }
@@ -58,5 +59,6 @@ class AuthApiModelsTest {
         assertEquals("Bearer", response.data.tokenType)
         assertEquals("Doan Tan Phong", response.data.user.fullName)
         assertEquals(7L, response.data.user.id)
+        assertEquals("vip", response.data.user.membership)
     }
 }

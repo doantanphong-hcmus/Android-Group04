@@ -180,6 +180,11 @@ class ProfileFragment : Fragment() {
                     "Thử lại",
                     "topup",
                 )
+            "vip" -> vip(body)
+            "renew" -> renew(body)
+            "vip_history" -> vipHistory(body)
+            "unlock" -> unlock(body)
+            "insufficient" -> insufficient(body)
             else -> body.addView(label("Äang hoÃ n thiá»‡n", 16, false, false))
 
         }
@@ -626,6 +631,84 @@ class ProfileFragment : Fragment() {
         body.addView(button(action, true) { open(next) }.withTop(22))
         if (screen == "pending") body.addView(button("Xem trạng thái thất bại", false) { open("failed") }.withTop(16))
         if (screen == "failed") body.addView(button("Về lịch sử giao dịch", false) { open("wallet") }.withTop(16))
+    }
+
+    private fun vip(body: LinearLayout) {
+        val active = user?.isVip == true
+        card(
+            body,
+            "Hội viên Tàng Kinh Các",
+            if (active) "Đang hoạt động\nQuyền VIP của tài khoản hiện tại" else "Chưa có hội viên VIP",
+            "${if (active) "Gia hạn" else "Đăng ký"} VIP",
+        ) {
+            open("renew")
+        }
+        group(
+            body,
+            listOf(
+                row("Lịch sử đăng ký", R.drawable.ic_profile_clock) { open("vip_history") },
+                row("Xem sách đã mua", R.drawable.ic_profile_book) {
+                    shelfTab = 1
+                    open("shelf")
+                },
+            ),
+        )
+        section(body, "Quyền truy cập")
+        card(body, "Sách mua lẻ vẫn thuộc về bạn", "Mở tủ sách Đã mua để đọc và nghe các tác phẩm đã sở hữu.")
+    }
+
+    private fun renew(body: LinearLayout) {
+        section(body, "Chọn thời hạn")
+        listOf(1, 3).forEach { months ->
+            body.addView(
+                choice("$months tháng", vipMonths == months) {
+                    vipMonths = months
+                    render()
+                }.withTop(8),
+            )
+        }
+        card(
+            body,
+            "Giá chưa chốt",
+            "Thời hạn minh họa cho tài khoản còn VIP.",
+            "Xem xác nhận gia hạn",
+        ) { open("pending") }
+    }
+
+    private fun vipHistory(body: LinearLayout) {
+        previewNote(body)
+        card(body, "20/11/2026 – 20/12/2026", "Hội viên 1 tháng\nĐang hoạt động · dữ liệu minh họa")
+        card(body, "20/10/2026 – 20/11/2026", "Hội viên 1 tháng\nĐã hết hạn · dữ liệu minh họa")
+    }
+
+    private fun unlock(body: LinearLayout) {
+        bookCard(body, "tam-quoc-dien-nghia", "Sách VIP") { openBook("tam-quoc-dien-nghia") }
+        body.addView(
+            choice("Mua lẻ bằng Ngân Lượng\nĐọc và nghe vĩnh viễn · 160 Ngân Lượng", !unlockWithVip) {
+                unlockWithVip =
+                    false
+                ; render()
+            }.withTop(12),
+        )
+        body.addView(
+            choice("Dùng hội viên VIP\nĐọc và nghe trong thời hạn hội viên", unlockWithVip) {
+                unlockWithVip =
+                    true
+                ; render()
+            }.withTop(8),
+        )
+        body.addView(
+            button(if (unlockWithVip) "Tiếp tục với VIP" else "Tiếp tục mua lẻ", true) {
+                if (unlockWithVip) open("vip") else open("insufficient")
+            }.withTop(10),
+        )
+    }
+
+    private fun insufficient(body: LinearLayout) {
+        bookCard(body, "tam-quoc-dien-nghia", "") { openBook("tam-quoc-dien-nghia") }
+        card(body, "Thiếu 40 Ngân Lượng", "Giá sách 160 · Số dư minh họa 120. Tác phẩm chưa được mở khóa.")
+        body.addView(button("Nạp thêm Ngân Lượng", true) { open("topup") }.withTop(12))
+        body.addView(button("Xem hội viên VIP", false) { open("vip") }.withTop(8))
     }
 
     private fun openBook(id: String) {

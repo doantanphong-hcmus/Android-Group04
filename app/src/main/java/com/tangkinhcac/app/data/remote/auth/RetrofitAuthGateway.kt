@@ -157,10 +157,12 @@ internal class RetrofitAuthGateway(
             phoneNumber = phoneNumber,
             email = email,
             role = role,
+            isVip = membership == MEMBERSHIP_VIP,
         )
 
     private companion object {
         const val REQUEST_ID_HEADER = "X-Request-ID"
         const val BEARER_TOKEN_TYPE = "Bearer"
+        const val MEMBERSHIP_VIP = "vip"
     }
 }

@@ -22,6 +22,7 @@ class BackendAuthRepositoryTest {
             phoneNumber = "+84901234567",
             email = "reader@example.com",
             role = "reader",
+            isVip = false,
         )
     private val gateway = FakeAuthGateway(user)
     private val tokenStore = FakeAuthTokenStore()

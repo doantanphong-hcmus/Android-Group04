@@ -5,13 +5,19 @@ import android.view.View
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.TextView
+import android.widget.Toast
+import androidx.annotation.StringRes
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.tangkinhcac.app.R
+import com.tangkinhcac.app.TangKinhCacApplication
+import com.tangkinhcac.app.data.repository.AuthRepository
 import com.tangkinhcac.app.feature.home.HomeFragment
 
 class BookDetailFragment : Fragment(R.layout.fragment_book_detail) {
+    private var checkingAccess = false
+
     override fun onViewCreated(
         view: View,
         savedInstanceState: Bundle?,
@@ -105,16 +111,46 @@ class BookDetailFragment : Fragment(R.layout.fragment_book_detail) {
         }
 
         root.findViewById<View>(R.id.book_detail_read).setOnClickListener {
-            val fragment = BookReaderFragment.newInstance(book.id, book.title)
-            parentFragmentManager
-                .beginTransaction()
-                .replace(R.id.main_content_container, fragment)
-                .setPrimaryNavigationFragment(fragment)
-                .addToBackStack(null)
-                .commit()
+            openIfAllowed(book) {
+                val fragment = BookReaderFragment.newInstance(book.id, book.title)
+                parentFragmentManager
+                    .beginTransaction()
+                    .replace(R.id.main_content_container, fragment)
+                    .setPrimaryNavigationFragment(fragment)
+                    .addToBackStack(null)
+                    .commit()
+            }
         }
         root.findViewById<View>(R.id.book_detail_listen).setOnClickListener {
-            (parentFragment as? HomeFragment)?.openAudiobook(book.id)
+            openIfAllowed(book) { (parentFragment as? HomeFragment)?.openAudiobook(book.id) }
+        }
+    }
+
+    // UX only, the server re-checks; fails closed offline since the EPUB cache is shared across accounts.
+    // shortcut: book.isVip comes from the prototype catalog, use the API's access_level once GET /books is wired.
+    private fun openIfAllowed(
+        book: LibraryBook,
+        open: () -> Unit,
+    ) {
+        if (!book.isVip) {
+            open()
+            return
+        }
+        if (checkingAccess) return
+        checkingAccess = true
+        // Asked on every tap so a membership change on the server applies without signing in again.
+        val repository = (requireActivity().application as TangKinhCacApplication).authRepository
+        repository.getCurrentUser { result ->
+            activity?.runOnUiThread {
+                checkingAccess = false
+                if (!isResumed) return@runOnUiThread
+                val message = vipAccessMessage(result)
+                if (message == null) {
+                    open()
+                } else {
+                    Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
+                }
+            }
         }
     }
 
@@ -148,3 +184,13 @@ class BookDetailFragment : Fragment(R.layout.fragment_book_detail) {
             }
     }
 }
+
+/** Null when the member may open a VIP book, otherwise the message explaining why not. */
+@StringRes
+internal fun vipAccessMessage(result: AuthRepository.CurrentUserResult): Int? =
+    when (result) {
+        is AuthRepository.CurrentUserResult.Success ->
+            if (result.user.isVip) null else R.string.book_detail_vip_required
+        AuthRepository.CurrentUserResult.Unauthenticated -> R.string.book_detail_sign_in_required
+        is AuthRepository.CurrentUserResult.Failure -> R.string.book_detail_access_check_failed
+    }

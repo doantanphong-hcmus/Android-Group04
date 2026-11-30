@@ -8,4 +8,5 @@ data class UserAccount(
     val phoneNumber: String,
     val email: String,
     val role: String,
+    val isVip: Boolean,
 )

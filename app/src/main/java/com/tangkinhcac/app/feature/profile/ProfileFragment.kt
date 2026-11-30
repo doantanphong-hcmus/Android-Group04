@@ -148,6 +148,9 @@ class ProfileFragment : Fragment() {
             "edit" -> edit(body)
             "cover", "avatar" -> photo(body)
             "public" -> publicProfile(body)
+            "progress" -> progress(body)
+            "shelf" -> shelf(body)
+            "notes" -> notes(body)
             else -> body.addView(label("Äang hoÃ n thiá»‡n", 16, false, false))
 
         }
@@ -392,6 +395,84 @@ class ProfileFragment : Fragment() {
             card(body, "Đọc lại Truyện Kiều", "Một vài ghi chép sau lần đọc thứ hai.")
         } else {
             bookCard(body, "truyen-kieu", "★★★★★  Đọc lại vẫn thấy mới.") { openBook("truyen-kieu") }
+        }
+    }
+
+    private fun progress(body: LinearLayout) {
+        previewNote(body)
+        tabs(body, listOf("Đang đọc", "Đang nghe", "Đã hoàn thành"), progressTab) {
+            progressTab = it
+            render()
+        }
+        when (progressTab) {
+            0 -> {
+                bookCard(body, "truyen-kieu", "Chương 4 · 42%", "Đọc tiếp") { openBook("truyen-kieu") }
+                bookCard(body, "truyen-ky-man-luc", "Chương 2 · 18%", "Đọc tiếp") { openBook("truyen-ky-man-luc") }
+            }
+            1 -> {
+                bookCard(
+                    body,
+                    "tam-quoc-dien-nghia",
+                    "Hồi 3 · 18:24 / 36:10",
+                    "Nghe tiếp",
+                ) { openBook("tam-quoc-dien-nghia") }
+                bookCard(body, "tay-du-ky", "Hồi 2 · 06:40 / 29:10", "Nghe tiếp") { openBook("tay-du-ky") }
+            }
+            else ->
+                empty(
+                    body,
+                    "Chưa có tác phẩm hoàn thành",
+                    "Sách đọc hoặc nghe xong sẽ xuất hiện ở đây.",
+                    "Tiếp tục đọc",
+                ) {
+                    progressTab =
+                        0
+                    ; render()
+                }
+        }
+    }
+
+    private fun shelf(body: LinearLayout) {
+        previewNote(body)
+        tabs(body, listOf("Yêu thích", "Đã mua"), shelfTab) {
+            shelfTab = it
+            render()
+        }
+        if (shelfTab == 0) {
+            bookCard(body, "truyen-kieu", "", "Đọc tiếp") { openBook("truyen-kieu") }
+            bookCard(body, "truyen-ky-man-luc", "", "Mở tác phẩm") { openBook("truyen-ky-man-luc") }
+            bookCard(body, "tam-quoc-dien-nghia", "Sách VIP", "Xem quyền truy cập") { open("unlock") }
+        } else {
+            bookCard(body, "thuy-hu", "Sở hữu vĩnh viễn", "Đọc / Nghe") { openBook("thuy-hu") }
+            bookCard(body, "tay-du-ky", "Sở hữu vĩnh viễn", "Đọc / Nghe") { openBook("tay-du-ky") }
+            card(body, "Đọc và nghe bất cứ lúc nào", "Các tác phẩm trên vẫn mở được sau khi VIP hết hạn.")
+        }
+    }
+
+    private fun notes(body: LinearLayout) {
+        previewNote(body)
+        tabs(body, listOf("Ghi chú", "Đánh dấu"), noteTab) {
+            noteTab = it
+            render()
+        }
+        if (noteTab ==
+            0
+        ) {
+            card(
+                body,
+                "Trăm năm trong cõi người ta",
+                "Truyện Kiều · Chương 1\nGhi chú: Câu mở đầu.",
+                "Mở vị trí đã lưu",
+            ) {
+                openBook("truyen-kieu")
+            }
+        } else {
+            card(
+                body,
+                "Truyện Kiều · Chương 4",
+                "Vị trí đã đánh dấu",
+                "Mở vị trí đã lưu",
+            ) { openBook("truyen-kieu") }
         }
     }
 

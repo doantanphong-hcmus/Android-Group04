@@ -185,8 +185,10 @@ class ProfileFragment : Fragment() {
             "vip_history" -> vipHistory(body)
             "unlock" -> unlock(body)
             "insufficient" -> insufficient(body)
-            else -> body.addView(label("Äang hoÃ n thiá»‡n", 16, false, false))
-
+            "settings" -> settings(body)
+            "language" -> language(body)
+            "privacy" -> privacy(body)
+            "notifications" -> notifications(body)
         }
     }
 
@@ -709,6 +711,144 @@ class ProfileFragment : Fragment() {
         card(body, "Thiếu 40 Ngân Lượng", "Giá sách 160 · Số dư minh họa 120. Tác phẩm chưa được mở khóa.")
         body.addView(button("Nạp thêm Ngân Lượng", true) { open("topup") }.withTop(12))
         body.addView(button("Xem hội viên VIP", false) { open("vip") }.withTop(8))
+    }
+
+    private fun settings(body: LinearLayout) {
+        section(body, "Tùy chọn")
+        group(
+            body,
+            listOf(
+                row("Ngôn ngữ", R.drawable.ic_profile_globe, language) {
+                    selectedLanguage = language
+                    open("language")
+                },
+                row("Thông báo", R.drawable.ic_profile_bell) { open("notifications") },
+                row("Quyền riêng tư", R.drawable.ic_profile_shield) { open("privacy") },
+            ),
+        )
+        section(body, "Tài khoản")
+        group(body, listOf(row("Đăng xuất", R.drawable.ic_profile_logout) { confirmLogout() }))
+    }
+
+    private fun language(body: LinearLayout) {
+        languageOptions.forEach { option ->
+            val selected = selectedLanguage == option.name
+            val row =
+                horizontal().apply {
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding(dp(16), dp(8), dp(16), dp(8))
+                    background =
+                        shape(
+                            if (selected) R.color.profile_panel else R.color.profile_surface,
+                            12,
+                            if (selected) R.color.profile_accent else R.color.profile_border,
+                        )
+                    setOnClickListener {
+                        selectedLanguage = option.name
+                        render()
+                    }
+                }
+            row.addView(label(option.name, 15, true, false), LinearLayout.LayoutParams(0, dp(38), 1f))
+            row.addView(
+                ImageView(requireContext()).apply {
+                    setImageResource(option.flag)
+                    scaleType = ImageView.ScaleType.FIT_CENTER
+                    contentDescription = option.name
+                },
+                LinearLayout.LayoutParams(dp(38), dp(26)),
+            )
+            body.addView(row, LinearLayout.LayoutParams(-1, dp(60)).apply { topMargin = dp(8) })
+        }
+        body.addView(
+            button("Áp dụng", true) {
+                if (selectedLanguage != language) confirmLanguageChange()
+            }.withTop(12),
+        )
+    }
+
+    private fun confirmLanguageChange() {
+        val option = languageOptions.first { it.name == selectedLanguage }
+        com.google.android.material.bottomsheet.BottomSheetDialog(requireContext()).apply {
+            val content =
+                vertical().apply {
+                    setPadding(dp(20), dp(24), dp(20), dp(28))
+                    background = shape(R.color.profile_surface, 20)
+                }
+            content.addView(label(option.confirmation, 20, true, true))
+            val actions = horizontal()
+            actions.addView(button(option.back, false) { dismiss() }, LinearLayout.LayoutParams(0, dp(48), 1f))
+            actions.addView(
+                button(option.confirm, true) {
+                    language = option.name
+                    dismiss()
+                    back()
+                },
+                LinearLayout.LayoutParams(0, dp(48), 1f).apply { leftMargin = dp(8) },
+            )
+            content.addView(actions.withTop(20))
+            setContentView(content)
+            show()
+        }
+    }
+
+    private data class LanguageOption(
+        val name: String,
+        val flag: Int,
+        val confirmation: String,
+        val confirm: String,
+        val back: String,
+    )
+
+    private val languageOptions =
+        listOf(
+            LanguageOption("Tiếng Trung", R.drawable.ic_profile_flag_china, "您确定要将语言更改为中文吗？", "确认", "返回"),
+            LanguageOption(
+                "Tiếng Việt",
+                R.drawable.ic_profile_flag_vietnam,
+                "Bạn có chắc muốn thay đổi ngôn ngữ thành tiếng Việt không?",
+                "Xác nhận",
+                "Quay lại",
+            ),
+            LanguageOption("Tiếng Nhật", R.drawable.ic_profile_flag_japan, "言語を日本語に変更してもよろしいですか？", "確認", "戻る"),
+            LanguageOption("Tiếng Hàn", R.drawable.ic_profile_flag_korea, "언어를 한국어로 변경하시겠습니까?", "확인", "돌아가기"),
+        )
+
+    private fun privacy(body: LinearLayout) {
+        card(body, "Thông tin công khai", "Ảnh bìa, ảnh đại diện, tên, giới thiệu, bài đã duyệt và đánh giá.")
+        card(body, "Chỉ mình bạn thấy", "Số dư, hội viên, sách đã mua, tiến độ, ghi chú và nhật ký hoạt động.")
+        body.addView(button("Xem hồ sơ công khai", true) { open("public") }.withTop(12))
+    }
+
+    private fun notifications(body: LinearLayout) {
+        card(body, "Thông báo", "Cài đặt thông báo sẽ được bổ sung khi dịch vụ tương ứng sẵn sàng.")
+    }
+
+    private fun confirmLogout() {
+        com.google.android.material.bottomsheet.BottomSheetDialog(requireContext()).apply {
+            val content =
+                LinearLayout(requireContext()).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(dp(20), dp(24), dp(20), dp(28))
+                    background = shape(R.color.profile_surface, 20)
+                }
+            content.addView(label("Đăng xuất?", 25, true, true))
+            content.addView(label("Bạn sẽ quay về màn hình đăng nhập.", 14, false, false).withTop(8))
+            val actions = horizontal()
+            actions.addView(button("Ở lại", false) { dismiss() }, LinearLayout.LayoutParams(0, dp(48), 1f))
+            actions.addView(
+                button("Đăng xuất", true) {
+                    dismiss()
+                    (parentFragment as? HomeFragment)?.signOutFromProfile()
+                },
+                LinearLayout.LayoutParams(0, dp(48), 1f).apply {
+                    leftMargin =
+                        dp(8)
+                },
+            )
+            content.addView(actions.withTop(16))
+            setContentView(content)
+            show()
+        }
     }
 
     private fun openBook(id: String) {

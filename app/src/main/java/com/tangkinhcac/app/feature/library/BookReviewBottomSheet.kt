@@ -18,7 +18,7 @@ class BookReviewBottomSheet : BottomSheetDialogFragment(R.layout.sheet_book_revi
         super.onViewCreated(view, savedInstanceState)
 
         val bookId = requireArguments().getString(ARG_BOOK_ID).orEmpty()
-        val book = LibrarySearchCatalog.books.firstOrNull { it.id == bookId }
+        val book = LibrarySearchCatalog.books(resources).firstOrNull { it.id == bookId }
         if (book == null) {
             dismiss()
             return

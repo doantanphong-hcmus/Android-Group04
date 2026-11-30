@@ -77,7 +77,11 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             }
         }
 
-        showTab(selectedTabId)
+        if (childFragmentManager.findFragmentById(R.id.main_content_container) == null) {
+            showTab(selectedTabId)
+        } else {
+            renderHeaderActions()
+        }
         view.findViewById<View>(R.id.audiobook_mini_player).setOnClickListener {
             audiobookId?.let(::openAudiobook)
         }
@@ -92,7 +96,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     }
 
     fun openAudiobook(bookId: String) {
-        val book = LibrarySearchCatalog.books.firstOrNull { it.id == bookId } ?: return
+        val book = LibrarySearchCatalog.books(resources).firstOrNull { it.id == bookId } ?: return
         if (book.id != "truyen-kieu") {
             controller?.run {
                 stop()
@@ -141,7 +145,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
     private fun renderMiniPlayer(show: Boolean = audiobookId != null) {
         val root = view ?: return
-        val book = LibrarySearchCatalog.books.firstOrNull { it.id == audiobookId }
+        val book = LibrarySearchCatalog.books(resources).firstOrNull { it.id == audiobookId }
         root.findViewById<View>(R.id.audiobook_mini_player).isVisible = show && book != null
         if (book != null) {
             root.findViewById<ImageView>(R.id.audiobook_mini_cover).apply {

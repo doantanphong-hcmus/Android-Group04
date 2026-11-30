@@ -1,5 +1,6 @@
 package com.tangkinhcac.app.feature.library
 
+import android.content.res.Resources
 import com.tangkinhcac.app.R
 import java.text.Normalizer
 import java.util.Locale
@@ -301,23 +302,233 @@ internal object LibrarySearchCatalog {
             ),
         )
 
+    fun books(resources: Resources): List<LibraryBook> =
+        books.map { book ->
+            when (book.id) {
+                "tay-du-ky" ->
+                    book.copy(
+                        title = resources.getString(R.string.catalog_tay_du_ky_title),
+                        author = resources.getString(R.string.catalog_tay_du_ky_author),
+                        originalLanguage = resources.getString(R.string.catalog_tay_du_ky_original_language),
+                        publicationPeriod = resources.getString(R.string.catalog_tay_du_ky_publication_period),
+                        structure = resources.getString(R.string.catalog_tay_du_ky_structure),
+                        historicalSetting = resources.getString(R.string.catalog_tay_du_ky_historical_setting),
+                        synopsis = resources.getString(R.string.catalog_tay_du_ky_synopsis),
+                        keywords = book.keywords + resources.getString(R.string.catalog_tay_du_ky_keywords).split("|"),
+                        country = resources.getString(R.string.library_country_china),
+                        genres =
+                            listOf(
+                                resources.getString(R.string.catalog_genre_tieu_thuyet_chuong_hoi),
+                                resources.getString(R.string.catalog_genre_ky_ao),
+                                resources.getString(R.string.catalog_genre_phieu_luu),
+                                resources.getString(R.string.catalog_genre_than_thoai),
+                            ),
+                    )
+                "kim-ngao-tan-thoai" ->
+                    book.copy(
+                        title = resources.getString(R.string.catalog_kim_ngao_tan_thoai_title),
+                        author = resources.getString(R.string.catalog_kim_ngao_tan_thoai_author),
+                        originalLanguage = resources.getString(R.string.catalog_kim_ngao_tan_thoai_original_language),
+                        publicationPeriod = resources.getString(R.string.catalog_kim_ngao_tan_thoai_publication_period),
+                        structure = resources.getString(R.string.catalog_kim_ngao_tan_thoai_structure),
+                        historicalSetting = resources.getString(R.string.catalog_kim_ngao_tan_thoai_historical_setting),
+                        synopsis = resources.getString(R.string.catalog_kim_ngao_tan_thoai_synopsis),
+                        keywords =
+                            book.keywords +
+                                resources
+                                    .getString(
+                                        R.string.catalog_kim_ngao_tan_thoai_keywords,
+                                    ).split("|"),
+                        country = resources.getString(R.string.library_country_korea),
+                        genres =
+                            listOf(
+                                resources.getString(R.string.catalog_genre_tap_truyen_truyen_ky),
+                                resources.getString(R.string.catalog_genre_ky_ao),
+                                resources.getString(R.string.catalog_genre_lang_man),
+                                resources.getString(R.string.catalog_genre_cham_biem_xa_hoi),
+                            ),
+                    )
+                "truyen-ky-man-luc" ->
+                    book.copy(
+                        title = resources.getString(R.string.catalog_truyen_ky_man_luc_title),
+                        author = resources.getString(R.string.catalog_truyen_ky_man_luc_author),
+                        originalLanguage = resources.getString(R.string.catalog_truyen_ky_man_luc_original_language),
+                        publicationPeriod = resources.getString(R.string.catalog_truyen_ky_man_luc_publication_period),
+                        structure = resources.getString(R.string.catalog_truyen_ky_man_luc_structure),
+                        historicalSetting = resources.getString(R.string.catalog_truyen_ky_man_luc_historical_setting),
+                        synopsis = resources.getString(R.string.catalog_truyen_ky_man_luc_synopsis),
+                        keywords =
+                            book.keywords + resources.getString(R.string.catalog_truyen_ky_man_luc_keywords).split("|"),
+                        country = resources.getString(R.string.library_country_vietnam),
+                        genres =
+                            listOf(
+                                resources.getString(R.string.catalog_genre_tap_truyen_truyen_ky),
+                                resources.getString(R.string.catalog_genre_ky_ao),
+                                resources.getString(R.string.catalog_genre_da_su),
+                                resources.getString(R.string.catalog_genre_cham_biem_xa_hoi),
+                            ),
+                    )
+                "truyen-kieu" ->
+                    book.copy(
+                        title = resources.getString(R.string.catalog_truyen_kieu_title),
+                        author = resources.getString(R.string.catalog_truyen_kieu_author),
+                        originalLanguage = resources.getString(R.string.catalog_truyen_kieu_original_language),
+                        publicationPeriod = resources.getString(R.string.catalog_truyen_kieu_publication_period),
+                        structure = resources.getString(R.string.catalog_truyen_kieu_structure),
+                        historicalSetting = resources.getString(R.string.catalog_truyen_kieu_historical_setting),
+                        synopsis = resources.getString(R.string.catalog_truyen_kieu_synopsis),
+                        keywords =
+                            book.keywords +
+                                resources
+                                    .getString(
+                                        R.string.catalog_truyen_kieu_keywords,
+                                    ).split("|"),
+                        country = resources.getString(R.string.library_country_vietnam),
+                        genres =
+                            listOf(
+                                resources.getString(R.string.catalog_genre_truyen_tho_nom),
+                                resources.getString(R.string.catalog_genre_luc_bat),
+                                resources.getString(R.string.catalog_genre_bi_kich),
+                                resources.getString(R.string.catalog_genre_lang_man),
+                            ),
+                    )
+                "hoang-le-nhat-thong-chi" ->
+                    book.copy(
+                        title = resources.getString(R.string.catalog_hoang_le_nhat_thong_chi_title),
+                        author = resources.getString(R.string.catalog_hoang_le_nhat_thong_chi_author),
+                        originalLanguage =
+                            resources.getString(
+                                R.string.catalog_hoang_le_nhat_thong_chi_original_language,
+                            ),
+                        publicationPeriod =
+                            resources.getString(
+                                R.string.catalog_hoang_le_nhat_thong_chi_publication_period,
+                            ),
+                        structure = resources.getString(R.string.catalog_hoang_le_nhat_thong_chi_structure),
+                        historicalSetting =
+                            resources.getString(
+                                R.string.catalog_hoang_le_nhat_thong_chi_historical_setting,
+                            ),
+                        synopsis = resources.getString(R.string.catalog_hoang_le_nhat_thong_chi_synopsis),
+                        keywords =
+                            book.keywords +
+                                resources.getString(R.string.catalog_hoang_le_nhat_thong_chi_keywords).split("|"),
+                        country = resources.getString(R.string.library_country_vietnam),
+                        genres =
+                            listOf(
+                                resources.getString(R.string.catalog_genre_tieu_thuyet_lich_su),
+                                resources.getString(R.string.catalog_genre_tieu_thuyet_chuong_hoi),
+                                resources.getString(R.string.catalog_genre_da_su),
+                            ),
+                    )
+                "tam-quoc-dien-nghia" ->
+                    book.copy(
+                        title = resources.getString(R.string.catalog_tam_quoc_dien_nghia_title),
+                        author = resources.getString(R.string.catalog_tam_quoc_dien_nghia_author),
+                        originalLanguage = resources.getString(R.string.catalog_tam_quoc_dien_nghia_original_language),
+                        publicationPeriod =
+                            resources.getString(
+                                R.string.catalog_tam_quoc_dien_nghia_publication_period,
+                            ),
+                        structure = resources.getString(R.string.catalog_tam_quoc_dien_nghia_structure),
+                        historicalSetting =
+                            resources.getString(
+                                R.string.catalog_tam_quoc_dien_nghia_historical_setting,
+                            ),
+                        synopsis = resources.getString(R.string.catalog_tam_quoc_dien_nghia_synopsis),
+                        keywords =
+                            book.keywords +
+                                resources.getString(R.string.catalog_tam_quoc_dien_nghia_keywords).split("|"),
+                        country = resources.getString(R.string.library_country_china),
+                        genres =
+                            listOf(
+                                resources.getString(R.string.catalog_genre_tieu_thuyet_lich_su),
+                                resources.getString(R.string.catalog_genre_tieu_thuyet_chuong_hoi),
+                                resources.getString(R.string.catalog_genre_da_su),
+                                resources.getString(R.string.catalog_genre_chien_tranh),
+                            ),
+                    )
+                "thuy-hu" ->
+                    book.copy(
+                        title = resources.getString(R.string.catalog_thuy_hu_title),
+                        author = resources.getString(R.string.catalog_thuy_hu_author),
+                        originalLanguage = resources.getString(R.string.catalog_thuy_hu_original_language),
+                        publicationPeriod = resources.getString(R.string.catalog_thuy_hu_publication_period),
+                        structure = resources.getString(R.string.catalog_thuy_hu_structure),
+                        historicalSetting = resources.getString(R.string.catalog_thuy_hu_historical_setting),
+                        synopsis = resources.getString(R.string.catalog_thuy_hu_synopsis),
+                        keywords = book.keywords + resources.getString(R.string.catalog_thuy_hu_keywords).split("|"),
+                        country = resources.getString(R.string.library_country_china),
+                        genres =
+                            listOf(
+                                resources.getString(R.string.catalog_genre_tieu_thuyet_chuong_hoi),
+                                resources.getString(R.string.catalog_genre_anh_hung),
+                                resources.getString(R.string.catalog_genre_phieu_luu),
+                                resources.getString(R.string.catalog_genre_da_su),
+                            ),
+                    )
+                "hong-cat-dong-truyen" ->
+                    book.copy(
+                        title = resources.getString(R.string.catalog_hong_cat_dong_truyen_title),
+                        author = resources.getString(R.string.catalog_hong_cat_dong_truyen_author),
+                        originalLanguage = resources.getString(R.string.catalog_hong_cat_dong_truyen_original_language),
+                        publicationPeriod =
+                            resources.getString(
+                                R.string.catalog_hong_cat_dong_truyen_publication_period,
+                            ),
+                        structure = resources.getString(R.string.catalog_hong_cat_dong_truyen_structure),
+                        historicalSetting =
+                            resources.getString(
+                                R.string.catalog_hong_cat_dong_truyen_historical_setting,
+                            ),
+                        synopsis = resources.getString(R.string.catalog_hong_cat_dong_truyen_synopsis),
+                        keywords =
+                            book.keywords +
+                                resources.getString(R.string.catalog_hong_cat_dong_truyen_keywords).split("|"),
+                        country = resources.getString(R.string.library_country_korea),
+                        genres =
+                            listOf(
+                                resources.getString(R.string.catalog_genre_tieu_thuyet_anh_hung),
+                                resources.getString(R.string.catalog_genre_phieu_luu),
+                                resources.getString(R.string.catalog_genre_ky_ao),
+                                resources.getString(R.string.catalog_genre_cham_biem_xa_hoi),
+                            ),
+                    )
+                else -> book
+            }
+        }
+
     fun filterBooks(
         country: String? = null,
         isVip: Boolean? = null,
+        resources: Resources? = null,
     ): List<LibraryBook> =
-        books.filter { book ->
+        (resources?.let(::books) ?: books).filter { book ->
             (country == null || book.country == country) &&
                 (isVip == null || book.isVip == isVip)
         }
 
-    fun search(query: String): List<LibraryBook> {
+    fun search(
+        query: String,
+        resources: Resources? = null,
+    ): List<LibraryBook> {
+        if (resources == null) return searchBooks(query, books)
+        val localized = books(resources)
+        val matches = (searchBooks(query, localized) + searchBooks(query, books)).map { it.id }.toSet()
+        return localized.filter { it.id in matches }
+    }
+
+    private fun searchBooks(
+        query: String,
+        candidates: List<LibraryBook>,
+    ): List<LibraryBook> {
         val normalizedQuery = query.normalizedForSearch()
         if (normalizedQuery.isBlank()) {
-            return books
+            return candidates
         }
 
         val identityMatches =
-            books.filter { book ->
+            candidates.filter { book ->
                 book.identityValues().any { it.normalizedForSearch().contains(normalizedQuery) }
             }
         if (identityMatches.isNotEmpty()) {
@@ -325,12 +536,13 @@ internal object LibrarySearchCatalog {
         }
 
         val queryTokens = normalizedQuery.searchTokens()
-        return books.filter { book ->
+        return candidates.filter { book ->
             val searchableTokens = book.searchableValues().flatMap { it.normalizedForSearch().searchTokens() }
             queryTokens.all { queryToken ->
                 searchableTokens.any { searchableToken ->
                     val isPrefixMatch = queryToken.length >= MIN_PREFIX_LENGTH && searchableToken.startsWith(queryToken)
-                    searchableToken == queryToken || isPrefixMatch
+                    val isCjkMatch = queryToken.any { it.isCjk() } && searchableToken.contains(queryToken)
+                    searchableToken == queryToken || isPrefixMatch || isCjkMatch
                 }
             }
         }
@@ -373,6 +585,16 @@ internal object LibrarySearchCatalog {
         replace(NON_ALPHANUMERIC, " ").split(WHITESPACE).filter(String::isNotBlank)
 
     private const val MIN_PREFIX_LENGTH = 3
+
+    private fun Char.isCjk(): Boolean =
+        Character.UnicodeScript.of(code) in
+            setOf(
+                Character.UnicodeScript.HAN,
+                Character.UnicodeScript.HANGUL,
+                Character.UnicodeScript.HIRAGANA,
+                Character.UnicodeScript.KATAKANA,
+            )
+
     private val COMBINING_MARKS = Regex("\\p{M}+")
     private val NON_ALPHANUMERIC = Regex("[^\\p{L}\\p{N}]+")
     private val WHITESPACE = Regex("\\s+")

@@ -26,7 +26,7 @@ class BookDetailFragment : Fragment(R.layout.fragment_book_detail) {
         setBottomNavigationVisible(false)
 
         val bookId = requireArguments().getString(ARG_BOOK_ID).orEmpty()
-        val book = LibrarySearchCatalog.books.firstOrNull { it.id == bookId }
+        val book = LibrarySearchCatalog.books(resources).firstOrNull { it.id == bookId }
         if (book == null) {
             parentFragmentManager.popBackStack()
             return
@@ -55,13 +55,16 @@ class BookDetailFragment : Fragment(R.layout.fragment_book_detail) {
             getString(
                 R.string.book_detail_metadata_format,
                 book.country,
-                book.genres.firstOrNull { it.contains("bát", ignoreCase = true) }
-                    ?: book.genres.firstOrNull().orEmpty(),
+                if (book.id == "truyen-kieu") {
+                    getString(R.string.catalog_genre_luc_bat)
+                } else {
+                    book.genres.firstOrNull().orEmpty()
+                },
             )
         root.findViewById<TextView>(R.id.book_detail_rating).text =
             getString(R.string.book_detail_rating_format, book.rating, book.reviewCount)
         root.findViewById<TextView>(R.id.book_detail_rating_summary).text =
-            getString(R.string.book_detail_rating_summary_format, book.rating.replace('.', ','), book.reviewCount)
+            getString(R.string.book_detail_rating_summary_format, book.rating, book.reviewCount)
         root.findViewById<TextView>(R.id.book_detail_preview_comment).setText(MockBookReviews.first(book.id))
         root.findViewById<TextView>(R.id.book_detail_synopsis).text = book.synopsis
     }

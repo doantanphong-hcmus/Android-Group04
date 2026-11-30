@@ -1,7 +1,6 @@
 package com.tangkinhcac.app.feature.auth
 
 import android.os.Bundle
-import android.os.LocaleList
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.ImageButton
@@ -57,8 +56,7 @@ class RegisterFragment : Fragment(R.layout.fragment_register) {
         val generalError = view.findViewById<TextView>(R.id.register_general_error)
 
         content.applySystemBarPadding()
-        // Tell compatible keyboards that this field is expected to contain Vietnamese text.
-        fullNameEditText.imeHintLocales = LocaleList.forLanguageTags("vi-VN")
+        fullNameEditText.imeHintLocales = resources.configuration.locales
         backButton.setOnClickListener { findNavController().navigateUp() }
 
         registerButton.setOnClickListener {

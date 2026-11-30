@@ -154,6 +154,32 @@ class ProfileFragment : Fragment() {
             "activity" -> activity(body)
             "filter" -> filter(body)
             "posts" -> posts(body)
+            "wallet" -> wallet(body)
+            "topup" -> topup(body)
+            "pending" ->
+                result(
+                    body,
+                    "Đang chờ xác nhận",
+                    "Số dư cập nhật sau khi thanh toán được xác nhận.",
+                    "Kiểm tra trạng thái",
+                    "failed",
+                )
+            "success" ->
+                result(
+                    body,
+                    "Nạp thành công",
+                    "Số Ngân Lượng vừa nạp đã được cộng vào ví.",
+                    "Về Ngân Lượng",
+                    "wallet",
+                )
+            "failed" ->
+                result(
+                    body,
+                    "Nạp chưa thành công",
+                    "Số dư ví chưa thay đổi. Kiểm tra lại giao dịch trước khi thử lại.",
+                    "Thử lại",
+                    "topup",
+                )
             else -> body.addView(label("Äang hoÃ n thiá»‡n", 16, false, false))
 
         }
@@ -534,6 +560,72 @@ class ProfileFragment : Fragment() {
         } else {
             bookCard(body, "truyen-kieu", "★★★★★  Đọc lại vẫn thấy mới.", "Chỉnh sửa") { openBook("truyen-kieu") }
         }
+    }
+
+    private fun wallet(body: LinearLayout) {
+        previewNote(body)
+        card(body, "Số dư hiện tại", "120 Ngân Lượng · dữ liệu minh họa", "Nạp Ngân Lượng") { open("topup") }
+        section(body, "Lịch sử giao dịch")
+        group(
+            body,
+            listOf(
+                row("Mua Thủy Hử", R.drawable.ic_profile_book, "27/11/2026 · Thành công · −80") { open("unlock") },
+                row(
+                    "Nạp Ngân Lượng",
+                    R.drawable.ic_profile_coins,
+                    "25/11/2026 · Thành công · +200",
+                ) { open("success") },
+                row("Nạp Ngân Lượng", R.drawable.ic_profile_coins, "24/11/2026 · Thất bại · +0") { open("failed") },
+            ),
+        )
+    }
+
+    private fun topup(body: LinearLayout) {
+        section(body, "Chọn số lượng")
+        listOf(100, 200, 500).forEach { amount ->
+            body.addView(
+                choice("$amount Ngân Lượng", quantity == amount) {
+                    quantity =
+                        amount
+                    ; render()
+                }.withTop(8),
+            )
+        }
+        card(body, "Tạm tính", "${quantity * 200} đ\nGiá minh họa", "Tiếp tục") { open("pending") }
+    }
+
+    private fun result(
+        body: LinearLayout,
+        title: String,
+        detail: String,
+        action: String,
+        next: String,
+    ) {
+        body.addView(
+            label(
+                if (screen ==
+                    "failed"
+                ) {
+                    "×"
+                } else if (screen == "pending") {
+                    "◷"
+                } else {
+                    "✓"
+                },
+                46,
+                false,
+                false,
+            ).apply {
+                gravity = Gravity.CENTER
+                setTextColor(color(R.color.profile_accent))
+            },
+            LinearLayout.LayoutParams(-1, dp(110)).apply { topMargin = dp(50) },
+        )
+        body.addView(label(title, 24, true, true).apply { gravity = Gravity.CENTER })
+        body.addView(label(detail, 14, false, false).apply { gravity = Gravity.CENTER }.withTop(10))
+        body.addView(button(action, true) { open(next) }.withTop(22))
+        if (screen == "pending") body.addView(button("Xem trạng thái thất bại", false) { open("failed") }.withTop(16))
+        if (screen == "failed") body.addView(button("Về lịch sử giao dịch", false) { open("wallet") }.withTop(16))
     }
 
     private fun openBook(id: String) {

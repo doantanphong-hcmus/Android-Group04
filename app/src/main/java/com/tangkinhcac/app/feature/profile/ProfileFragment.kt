@@ -151,6 +151,9 @@ class ProfileFragment : Fragment() {
             "progress" -> progress(body)
             "shelf" -> shelf(body)
             "notes" -> notes(body)
+            "activity" -> activity(body)
+            "filter" -> filter(body)
+            "posts" -> posts(body)
             else -> body.addView(label("Äang hoÃ n thiá»‡n", 16, false, false))
 
         }
@@ -473,6 +476,63 @@ class ProfileFragment : Fragment() {
                 "Vị trí đã đánh dấu",
                 "Mở vị trí đã lưu",
             ) { openBook("truyen-kieu") }
+        }
+    }
+
+    private fun activity(body: LinearLayout) {
+        previewNote(body)
+        tabs(body, listOf("Bình luận", "Đã thích", "Đã lưu"), activityTab) {
+            activityTab = it
+            render()
+        }
+        body.addView(button("☰  Lọc theo thời gian", false) { open("filter") }.withTop(16))
+        if (timeFilter == 2) return
+        when (activityTab) {
+            0 ->
+                card(
+                    body,
+                    "Đọc lại Truyện Kiều",
+                    "28/11/2026 · Bình luận\nTôi cũng thích đoạn này.",
+                    "Đến bình luận",
+                ) {
+                    open("posts")
+                }
+            1 -> card(body, "Bàn về Thủy Hử", "27/11/2026 · Đã thích", "Mở bài viết") { open("posts") }
+            else -> card(body, "Đọc lại Truyện Kiều", "26/11/2026 · Đã lưu", "Mở bài viết") { open("posts") }
+        }
+    }
+
+    private fun filter(body: LinearLayout) {
+        section(body, "Khoảng thời gian")
+        listOf("Tất cả hoạt động", "30 ngày gần đây", "Hôm nay").forEachIndexed { index, text ->
+            body.addView(
+                choice(text, timeFilter == index) {
+                    timeFilter = index
+                    back()
+                }.withTop(8),
+            )
+        }
+    }
+
+    private fun posts(body: LinearLayout) {
+        previewNote(body)
+        tabs(body, listOf("Bài viết", "Đánh giá"), postTab) {
+            postTab = it
+            render()
+        }
+        if (postTab == 0) {
+            card(body, "Đọc lại Truyện Kiều", "Đã đăng · 28/11/2026\nMột vài ghi chép sau lần đọc thứ hai.")
+            card(body, "Một lần đọc Thủy Hử", "Chờ duyệt\nBài vừa gửi sẽ xuất hiện trên hồ sơ sau khi được duyệt.")
+            card(
+                body,
+                "Nhân vật trong Tây Du Ký",
+                "Cần sửa\nĐiều chỉnh phần trích dẫn trước khi gửi lại.",
+                "Xem lý do",
+            ) {
+                open("posts")
+            }
+        } else {
+            bookCard(body, "truyen-kieu", "★★★★★  Đọc lại vẫn thấy mới.", "Chỉnh sửa") { openBook("truyen-kieu") }
         }
     }
 

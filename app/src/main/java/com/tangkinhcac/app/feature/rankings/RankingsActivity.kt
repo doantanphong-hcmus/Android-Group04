@@ -63,7 +63,7 @@ class RankingsActivity : AppCompatActivity() {
     }
 
     private fun renderRankings() {
-        val booksById = LibrarySearchCatalog.books.associateBy { book -> book.id }
+        val booksById = LibrarySearchCatalog.books(resources).associateBy { book -> book.id }
         val container = findViewById<LinearLayout>(R.id.rankings_entries)
         container.removeAllViews()
 

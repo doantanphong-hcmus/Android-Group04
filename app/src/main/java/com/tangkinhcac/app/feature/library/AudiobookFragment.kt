@@ -69,7 +69,7 @@ class AudiobookFragment : Fragment(R.layout.fragment_audiobook) {
         mockPositionSeconds = savedInstanceState?.getInt(KEY_MOCK_POSITION) ?: 0
         mockPlaying = savedInstanceState?.getBoolean(KEY_MOCK_PLAYING) ?: false
 
-        val book = LibrarySearchCatalog.books.firstOrNull { it.id == bookId }
+        val book = LibrarySearchCatalog.books(resources).firstOrNull { it.id == bookId }
         if (book == null) {
             (parentFragment as? HomeFragment)?.minimizeAudiobook()
             return

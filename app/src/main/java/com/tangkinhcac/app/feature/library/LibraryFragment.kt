@@ -111,7 +111,7 @@ class LibraryFragment : Fragment(R.layout.fragment_library) {
     }
 
     private fun renderBooks(root: View) {
-        val books = LibrarySearchCatalog.filterBooks(selectedCountry, selectedVip)
+        val books = LibrarySearchCatalog.filterBooks(selectedCountry, selectedVip, resources)
         val booksContainer = root.findViewById<LinearLayout>(R.id.library_books_container)
         booksContainer.removeAllViews()
         root.findViewById<View>(R.id.library_books_scroll).isVisible = books.isNotEmpty()

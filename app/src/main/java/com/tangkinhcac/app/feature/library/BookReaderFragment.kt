@@ -33,7 +33,9 @@ import kotlinx.coroutines.launch
 
 class BookReaderFragment : Fragment(R.layout.fragment_book_reader) {
     private val bookId get() = requireArguments().getString(ARG_BOOK_ID).orEmpty()
-    private val bookTitle get() = requireArguments().getString(ARG_BOOK_TITLE).orEmpty()
+    private val bookTitle get() =
+        LibrarySearchCatalog.books(resources).firstOrNull { it.id == bookId }?.title
+            ?: requireArguments().getString(ARG_BOOK_TITLE).orEmpty()
     private val viewModel: BookReaderViewModel by viewModels {
         val application = requireActivity().application as TangKinhCacApplication
         BookReaderViewModel.factory(application.bookReaderRepository, bookId)

@@ -54,7 +54,7 @@ class LibrarySearchFragment : Fragment(R.layout.fragment_library_search) {
         root: View,
         query: String,
     ) {
-        val results = LibrarySearchCatalog.search(query.trim())
+        val results = LibrarySearchCatalog.search(query.trim(), resources)
         val resultsContainer = root.findViewById<LinearLayout>(R.id.search_results_container)
         val emptyContainer = root.findViewById<LinearLayout>(R.id.search_empty_container)
         val tabs = root.findViewById<LinearLayout>(R.id.search_tabs)

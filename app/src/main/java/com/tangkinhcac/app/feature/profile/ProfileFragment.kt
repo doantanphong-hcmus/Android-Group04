@@ -1,5 +1,6 @@
 package com.tangkinhcac.app.feature.profile
 
+import android.content.res.Configuration
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
@@ -14,7 +15,9 @@ import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.ContextCompat
+import androidx.core.os.LocaleListCompat
 import androidx.fragment.app.Fragment
 import com.tangkinhcac.app.R
 import com.tangkinhcac.app.TangKinhCacApplication
@@ -23,6 +26,7 @@ import com.tangkinhcac.app.data.repository.AuthRepository
 import com.tangkinhcac.app.feature.home.HomeFragment
 import com.tangkinhcac.app.feature.library.BookDetailFragment
 import com.tangkinhcac.app.feature.library.LibrarySearchCatalog
+import java.util.Locale
 
 /** Profile prototype: account and catalog data are live; personal collections and payments are previews. */
 class ProfileFragment : Fragment() {
@@ -31,7 +35,8 @@ class ProfileFragment : Fragment() {
     private var screen = "profile"
     private var user: UserAccount? = null
     private var userError = false
-    private var language = "Tiếng Việt"
+    private val language: String
+        get() = AppCompatDelegate.getApplicationLocales()[0]?.language ?: "vi"
     private var selectedLanguage = language
     private var activityTab = 0
     private var shelfTab = 0
@@ -71,7 +76,6 @@ class ProfileFragment : Fragment() {
     ) {
         super.onViewCreated(view, savedInstanceState)
         screen = savedInstanceState?.getString("profile_screen") ?: screen
-        language = savedInstanceState?.getString("profile_language") ?: language
         selectedLanguage = savedInstanceState?.getString("profile_selected_language") ?: language
         render()
         requireActivity().onBackPressedDispatcher.addCallback(
@@ -92,7 +96,6 @@ class ProfileFragment : Fragment() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putString("profile_screen", screen)
-        outState.putString("profile_language", language)
         outState.putString("profile_selected_language", selectedLanguage)
         super.onSaveInstanceState(outState)
     }
@@ -159,25 +162,25 @@ class ProfileFragment : Fragment() {
             "pending" ->
                 result(
                     body,
-                    "Đang chờ xác nhận",
-                    "Số dư cập nhật sau khi thanh toán được xác nhận.",
-                    "Kiểm tra trạng thái",
+                    getString(R.string.profile_dang_cho_xac_nhan),
+                    getString(R.string.profile_so_du_cap_nhat_sau_khi_thanh_toan_duoc_xac_nhan),
+                    getString(R.string.profile_kiem_tra_trang_thai),
                     "failed",
                 )
             "success" ->
                 result(
                     body,
-                    "Nạp thành công",
-                    "Số Ngân Lượng vừa nạp đã được cộng vào ví.",
-                    "Về Ngân Lượng",
+                    getString(R.string.profile_nap_thanh_cong),
+                    getString(R.string.profile_so_ngan_luong_vua_nap_da_duoc_cong_vao_vi),
+                    getString(R.string.profile_ve_ngan_luong),
                     "wallet",
                 )
             "failed" ->
                 result(
                     body,
-                    "Nạp chưa thành công",
-                    "Số dư ví chưa thay đổi. Kiểm tra lại giao dịch trước khi thử lại.",
-                    "Thử lại",
+                    getString(R.string.profile_nap_chua_thanh_cong),
+                    getString(R.string.profile_so_du_vi_chua_thay_doi_kiem_tra_lai_giao_dich_truoc_khi_thu_lai),
+                    getString(R.string.profile_thu_lai),
                     "topup",
                 )
             "vip" -> vip(body)
@@ -201,7 +204,7 @@ class ProfileFragment : Fragment() {
         if (screen != "profile") {
             line.addView(
                 icon(R.drawable.ic_profile_back, 24).apply {
-                    contentDescription = "Quay lại"
+                    contentDescription = getString(R.string.profile_quay_lai)
                     setOnClickListener { back() }
                 },
                 LinearLayout.LayoutParams(dp(40), dp(56)),
@@ -209,36 +212,36 @@ class ProfileFragment : Fragment() {
         }
         val title =
             when (screen) {
-                "profile" -> "Cá nhân"
-                "edit" -> "Chỉnh sửa hồ sơ"
-                "cover" -> "Đổi ảnh bìa"
-                "avatar" -> "Đổi ảnh đại diện"
-                "public" -> "Xem hồ sơ công khai"
-                "progress" -> "Đọc & nghe tiếp"
-                "shelf" -> "Tủ sách của tôi"
-                "notes" -> "Ghi chú & đánh dấu"
-                "activity" -> "Nhật ký hoạt động"
-                "filter" -> "Lọc nhật ký"
-                "posts" -> "Bài viết & đánh giá"
-                "wallet" -> "Ngân Lượng"
-                "topup" -> "Nạp Ngân Lượng"
-                "pending" -> "Xác nhận nạp"
-                "success", "failed" -> "Kết quả nạp"
-                "vip" -> "Hội viên VIP"
-                "renew" -> "Gia hạn VIP"
-                "vip_history" -> "Lịch sử VIP"
-                "unlock" -> "Mở khóa tác phẩm"
-                "insufficient" -> "Mua lẻ tác phẩm"
-                "settings" -> "Cài đặt"
-                "language" -> "Ngôn ngữ"
-                "privacy" -> "Quyền riêng tư"
-                else -> "Thông báo"
+                "profile" -> getString(R.string.profile_ca_nhan)
+                "edit" -> getString(R.string.profile_chinh_sua_ho_so)
+                "cover" -> getString(R.string.profile_doi_anh_bia)
+                "avatar" -> getString(R.string.profile_doi_anh_dai_dien)
+                "public" -> getString(R.string.profile_xem_ho_so_cong_khai)
+                "progress" -> getString(R.string.profile_doc_nghe_tiep)
+                "shelf" -> getString(R.string.profile_tu_sach_cua_toi)
+                "notes" -> getString(R.string.profile_ghi_chu_danh_dau)
+                "activity" -> getString(R.string.profile_nhat_ky_hoat_dong)
+                "filter" -> getString(R.string.profile_loc_nhat_ky)
+                "posts" -> getString(R.string.profile_bai_viet_danh_gia)
+                "wallet" -> getString(R.string.profile_ngan_luong)
+                "topup" -> getString(R.string.profile_nap_ngan_luong)
+                "pending" -> getString(R.string.profile_xac_nhan_nap)
+                "success", "failed" -> getString(R.string.profile_ket_qua_nap)
+                "vip" -> getString(R.string.profile_hoi_vien_vip)
+                "renew" -> getString(R.string.profile_gia_han_vip)
+                "vip_history" -> getString(R.string.profile_lich_su_vip)
+                "unlock" -> getString(R.string.profile_mo_khoa_tac_pham)
+                "insufficient" -> getString(R.string.profile_mua_le_tac_pham)
+                "settings" -> getString(R.string.profile_cai_dat)
+                "language" -> getString(R.string.profile_ngon_ngu)
+                "privacy" -> getString(R.string.profile_quyen_rieng_tu)
+                else -> getString(R.string.profile_thong_bao)
             }
         line.addView(label(title, 27, true, true), LinearLayout.LayoutParams(0, dp(70), 1f))
         if (screen == "profile") {
             line.addView(
                 icon(R.drawable.ic_profile_sliders, 25).apply {
-                    contentDescription = "Cài đặt"
+                    contentDescription = getString(R.string.profile_cai_dat)
                     setOnClickListener { open("settings") }
                 },
                 LinearLayout.LayoutParams(dp(36), dp(50)),
@@ -275,14 +278,29 @@ class ProfileFragment : Fragment() {
         )
         body.addView(picture, LinearLayout.LayoutParams(-1, dp(168)))
         body.addView(
-            label(if (userError) "Không tải được hồ sơ" else user?.fullName ?: "Đang tải hồ sơ…", 29, true, true),
+            label(
+                if (userError) {
+                    getString(R.string.profile_khong_tai_duoc_ho_so)
+                } else {
+                    user?.fullName
+                        ?: getString(R.string.profile_dang_tai_ho_so)
+                },
+                29,
+                true,
+                true,
+            ),
         )
-        body.addView(label("Thích dã sử và truyện truyền kỳ.", 14, false, false).withTop(4))
-        if (userError) body.addView(button("Tải lại hồ sơ", false) { loadUser() }.withTop(10))
+        body.addView(label(getString(R.string.profile_thich_da_su_va_truyen_truyen_ky), 14, false, false).withTop(4))
+        if (userError) body.addView(button(getString(R.string.profile_tai_lai_ho_so), false) { loadUser() }.withTop(10))
         val actions = horizontal()
-        actions.addView(button("Chỉnh sửa hồ sơ", true) { open("edit") }, LinearLayout.LayoutParams(0, dp(46), 1f))
         actions.addView(
-            button("Xem công khai", false) { open("public") },
+            button(getString(R.string.profile_chinh_sua_ho_so), true) {
+                open("edit")
+            },
+            LinearLayout.LayoutParams(0, dp(46), 1f),
+        )
+        actions.addView(
+            button(getString(R.string.profile_xem_cong_khai), false) { open("public") },
             LinearLayout.LayoutParams(0, dp(46), 1f).apply {
                 leftMargin =
                     dp(8)
@@ -291,7 +309,7 @@ class ProfileFragment : Fragment() {
         body.addView(actions.withTop(14))
         val summary = horizontal().apply { background = shape(R.color.profile_panel, 14) }
         summary.addView(
-            summaryCell("120 Ngân Lượng", "Số dư minh họa") {
+            summaryCell(getString(R.string.profile_120_ngan_luong), getString(R.string.profile_so_du_minh_hoa)) {
                 open("wallet")
             },
             LinearLayout.LayoutParams(0, dp(66), 1f),
@@ -301,36 +319,42 @@ class ProfileFragment : Fragment() {
                 if (user?.isVip ==
                     true
                 ) {
-                    "Hội viên VIP"
+                    getString(R.string.profile_hoi_vien_vip)
                 } else {
-                    "Hội viên thường"
+                    getString(R.string.profile_hoi_vien_thuong)
                 },
                 if (user?.isVip ==
                     true
                 ) {
-                    "Đang hoạt động"
+                    getString(R.string.profile_dang_hoat_dong)
                 } else {
-                    "Xem quyền lợi"
+                    getString(R.string.profile_xem_quyen_loi)
                 },
             ) { open("vip") },
             LinearLayout.LayoutParams(0, dp(66), 1f),
         )
         body.addView(summary.withTop(18))
-        section(body, "Đọc và nghe")
+        section(body, getString(R.string.profile_doc_va_nghe))
         group(
             body,
             listOf(
-                row("Đọc & nghe tiếp", R.drawable.ic_profile_play, "4 tác phẩm") { open("progress") },
-                row("Tủ sách của tôi", R.drawable.ic_profile_book) { open("shelf") },
-                row("Ghi chú & đánh dấu", R.drawable.ic_profile_bookmark) { open("notes") },
+                row(
+                    getString(R.string.profile_doc_nghe_tiep),
+                    R.drawable.ic_profile_play,
+                    getString(R.string.profile_4_tac_pham),
+                ) {
+                    open("progress")
+                },
+                row(getString(R.string.profile_tu_sach_cua_toi), R.drawable.ic_profile_book) { open("shelf") },
+                row(getString(R.string.profile_ghi_chu_danh_dau), R.drawable.ic_profile_bookmark) { open("notes") },
             ),
         )
-        section(body, "Cộng đồng")
+        section(body, getString(R.string.profile_cong_dong))
         group(
             body,
             listOf(
-                row("Nhật ký hoạt động", R.drawable.ic_profile_clock) { open("activity") },
-                row("Bài viết & đánh giá", R.drawable.ic_profile_article) { open("posts") },
+                row(getString(R.string.profile_nhat_ky_hoat_dong), R.drawable.ic_profile_clock) { open("activity") },
+                row(getString(R.string.profile_bai_viet_danh_gia), R.drawable.ic_profile_article) { open("posts") },
             ),
         )
     }
@@ -347,7 +371,7 @@ class ProfileFragment : Fragment() {
         )
         val photos = horizontal()
         photos.addView(
-            button("Đổi ảnh bìa", false) {
+            button(getString(R.string.profile_doi_anh_bia), false) {
                 editingCover = true
                 selectedPhoto = null
                 open("cover")
@@ -355,7 +379,7 @@ class ProfileFragment : Fragment() {
             LinearLayout.LayoutParams(0, dp(46), 1f),
         )
         photos.addView(
-            button("Đổi ảnh đại diện", false) {
+            button(getString(R.string.profile_doi_anh_dai_dien), false) {
                 editingCover = false
                 selectedPhoto = null
                 open("avatar")
@@ -373,15 +397,15 @@ class ProfileFragment : Fragment() {
                     dp(24)
             },
         )
-        body.addView(label("Ảnh xem trước", 13, false, false))
-        body.addView(label("Tên hiển thị", 14, true, false).withTop(18))
+        body.addView(label(getString(R.string.profile_anh_xem_truoc), 13, false, false))
+        body.addView(label(getString(R.string.profile_ten_hien_thi), 14, true, false).withTop(18))
         val name = input(user?.fullName.orEmpty(), false)
         body.addView(name)
-        body.addView(label("Giới thiệu", 14, true, false).withTop(16))
-        val bio = input("Thích dã sử và truyện truyền kỳ.", true)
+        body.addView(label(getString(R.string.profile_gioi_thieu), 14, true, false).withTop(16))
+        val bio = input(getString(R.string.profile_thich_da_su_va_truyen_truyen_ky), true)
         body.addView(bio)
         body.addView(
-            button("Lưu thay đổi", true) {
+            button(getString(R.string.profile_luu_thay_doi), true) {
                 // Profile editing is a UI preview until the account update endpoint is connected.
                 if (name.text.isNotBlank()) {
                     back()
@@ -407,9 +431,13 @@ class ProfileFragment : Fragment() {
                 clipToOutline = true
             }
         body.addView(image, LinearLayout.LayoutParams(-1, dp(220)).apply { topMargin = dp(26) })
-        body.addView(label("Xem trước ảnh trên hồ sơ.", 14, false, false).withTop(18))
-        body.addView(button("Chọn ảnh từ thiết bị", false) { photoPicker.launch("image/*") }.withTop(12))
-        body.addView(button("Dùng ảnh này", true) { back() }.withTop(8))
+        body.addView(label(getString(R.string.profile_xem_truoc_anh_tren_ho_so), 14, false, false).withTop(18))
+        body.addView(
+            button(getString(R.string.profile_chon_anh_tu_thiet_bi), false) {
+                photoPicker.launch("image/*")
+            }.withTop(12),
+        )
+        body.addView(button(getString(R.string.profile_dung_anh_nay), true) { back() }.withTop(8))
     }
 
     private fun publicProfile(body: LinearLayout) {
@@ -421,45 +449,78 @@ class ProfileFragment : Fragment() {
             },
             LinearLayout.LayoutParams(-1, dp(130)),
         )
-        body.addView(label(user?.fullName ?: "Đang tải hồ sơ…", 28, true, true).withTop(10))
-        body.addView(label("Thích dã sử và truyện truyền kỳ.", 14, false, false))
-        tabs(body, listOf("Bài viết", "Đánh giá"), postTab) {
+        body.addView(label(user?.fullName ?: getString(R.string.profile_dang_tai_ho_so), 28, true, true).withTop(10))
+        body.addView(label(getString(R.string.profile_thich_da_su_va_truyen_truyen_ky), 14, false, false))
+        tabs(body, listOf(getString(R.string.profile_bai_viet), getString(R.string.profile_danh_gia)), postTab) {
             postTab = it
             render()
         }
         if (postTab == 0) {
-            card(body, "Đọc lại Truyện Kiều", "Một vài ghi chép sau lần đọc thứ hai.")
+            card(
+                body,
+                getString(R.string.profile_doc_lai_truyen_kieu),
+                getString(R.string.profile_mot_vai_ghi_chep_sau_lan_doc_thu_hai),
+            )
         } else {
-            bookCard(body, "truyen-kieu", "★★★★★  Đọc lại vẫn thấy mới.") { openBook("truyen-kieu") }
+            bookCard(body, "truyen-kieu", getString(R.string.profile_doc_lai_van_thay_moi)) { openBook("truyen-kieu") }
         }
     }
 
     private fun progress(body: LinearLayout) {
         previewNote(body)
-        tabs(body, listOf("Đang đọc", "Đang nghe", "Đã hoàn thành"), progressTab) {
+        tabs(
+            body,
+            listOf(
+                getString(R.string.profile_dang_doc),
+                getString(R.string.profile_dang_nghe),
+                getString(R.string.profile_da_hoan_thanh),
+            ),
+            progressTab,
+        ) {
             progressTab = it
             render()
         }
         when (progressTab) {
             0 -> {
-                bookCard(body, "truyen-kieu", "Chương 4 · 42%", "Đọc tiếp") { openBook("truyen-kieu") }
-                bookCard(body, "truyen-ky-man-luc", "Chương 2 · 18%", "Đọc tiếp") { openBook("truyen-ky-man-luc") }
+                bookCard(
+                    body,
+                    "truyen-kieu",
+                    getString(R.string.profile_chuong_4_42),
+                    getString(R.string.profile_doc_tiep),
+                ) {
+                    openBook("truyen-kieu")
+                }
+                bookCard(
+                    body,
+                    "truyen-ky-man-luc",
+                    getString(R.string.profile_chuong_2_18),
+                    getString(R.string.profile_doc_tiep),
+                ) {
+                    openBook("truyen-ky-man-luc")
+                }
             }
             1 -> {
                 bookCard(
                     body,
                     "tam-quoc-dien-nghia",
-                    "Hồi 3 · 18:24 / 36:10",
-                    "Nghe tiếp",
+                    getString(R.string.profile_hoi_3_18_24_36_10),
+                    getString(R.string.profile_nghe_tiep),
                 ) { openBook("tam-quoc-dien-nghia") }
-                bookCard(body, "tay-du-ky", "Hồi 2 · 06:40 / 29:10", "Nghe tiếp") { openBook("tay-du-ky") }
+                bookCard(
+                    body,
+                    "tay-du-ky",
+                    getString(R.string.profile_hoi_2_06_40_29_10),
+                    getString(R.string.profile_nghe_tiep),
+                ) {
+                    openBook("tay-du-ky")
+                }
             }
             else ->
                 empty(
                     body,
-                    "Chưa có tác phẩm hoàn thành",
-                    "Sách đọc hoặc nghe xong sẽ xuất hiện ở đây.",
-                    "Tiếp tục đọc",
+                    getString(R.string.profile_chua_co_tac_pham_hoan_thanh),
+                    getString(R.string.profile_sach_doc_hoac_nghe_xong_se_xuat_hien_o_day),
+                    getString(R.string.profile_tiep_tuc_doc),
                 ) {
                     progressTab =
                         0
@@ -470,24 +531,54 @@ class ProfileFragment : Fragment() {
 
     private fun shelf(body: LinearLayout) {
         previewNote(body)
-        tabs(body, listOf("Yêu thích", "Đã mua"), shelfTab) {
+        tabs(body, listOf(getString(R.string.profile_yeu_thich), getString(R.string.profile_da_mua)), shelfTab) {
             shelfTab = it
             render()
         }
         if (shelfTab == 0) {
-            bookCard(body, "truyen-kieu", "", "Đọc tiếp") { openBook("truyen-kieu") }
-            bookCard(body, "truyen-ky-man-luc", "", "Mở tác phẩm") { openBook("truyen-ky-man-luc") }
-            bookCard(body, "tam-quoc-dien-nghia", "Sách VIP", "Xem quyền truy cập") { open("unlock") }
+            bookCard(body, "truyen-kieu", "", getString(R.string.profile_doc_tiep)) { openBook("truyen-kieu") }
+            bookCard(
+                body,
+                "truyen-ky-man-luc",
+                "",
+                getString(R.string.profile_mo_tac_pham),
+            ) { openBook("truyen-ky-man-luc") }
+            bookCard(
+                body,
+                "tam-quoc-dien-nghia",
+                getString(R.string.profile_sach_vip),
+                getString(R.string.profile_xem_quyen_truy_cap),
+            ) {
+                open("unlock")
+            }
         } else {
-            bookCard(body, "thuy-hu", "Sở hữu vĩnh viễn", "Đọc / Nghe") { openBook("thuy-hu") }
-            bookCard(body, "tay-du-ky", "Sở hữu vĩnh viễn", "Đọc / Nghe") { openBook("tay-du-ky") }
-            card(body, "Đọc và nghe bất cứ lúc nào", "Các tác phẩm trên vẫn mở được sau khi VIP hết hạn.")
+            bookCard(
+                body,
+                "thuy-hu",
+                getString(R.string.profile_so_huu_vinh_vien),
+                getString(R.string.profile_doc_nghe),
+            ) {
+                openBook("thuy-hu")
+            }
+            bookCard(
+                body,
+                "tay-du-ky",
+                getString(R.string.profile_so_huu_vinh_vien),
+                getString(R.string.profile_doc_nghe),
+            ) {
+                openBook("tay-du-ky")
+            }
+            card(
+                body,
+                getString(R.string.profile_doc_va_nghe_bat_cu_luc_nao),
+                getString(R.string.profile_cac_tac_pham_tren_van_mo_duoc_sau_khi_vip_het_han),
+            )
         }
     }
 
     private fun notes(body: LinearLayout) {
         previewNote(body)
-        tabs(body, listOf("Ghi chú", "Đánh dấu"), noteTab) {
+        tabs(body, listOf(getString(R.string.profile_ghi_chu), getString(R.string.profile_danh_dau)), noteTab) {
             noteTab = it
             render()
         }
@@ -496,48 +587,79 @@ class ProfileFragment : Fragment() {
         ) {
             card(
                 body,
-                "Trăm năm trong cõi người ta",
-                "Truyện Kiều · Chương 1\nGhi chú: Câu mở đầu.",
-                "Mở vị trí đã lưu",
+                getString(R.string.profile_tram_nam_trong_coi_nguoi_ta),
+                getString(R.string.profile_truyen_kieu_chuong_1_ghi_chu_cau_mo_dau),
+                getString(R.string.profile_mo_vi_tri_da_luu),
             ) {
                 openBook("truyen-kieu")
             }
         } else {
             card(
                 body,
-                "Truyện Kiều · Chương 4",
-                "Vị trí đã đánh dấu",
-                "Mở vị trí đã lưu",
+                getString(R.string.profile_truyen_kieu_chuong_4),
+                getString(R.string.profile_vi_tri_da_danh_dau),
+                getString(R.string.profile_mo_vi_tri_da_luu),
             ) { openBook("truyen-kieu") }
         }
     }
 
     private fun activity(body: LinearLayout) {
         previewNote(body)
-        tabs(body, listOf("Bình luận", "Đã thích", "Đã lưu"), activityTab) {
+        tabs(
+            body,
+            listOf(
+                getString(R.string.profile_binh_luan),
+                getString(R.string.profile_da_thich),
+                getString(R.string.profile_da_luu),
+            ),
+            activityTab,
+        ) {
             activityTab = it
             render()
         }
-        body.addView(button("☰  Lọc theo thời gian", false) { open("filter") }.withTop(16))
+        body.addView(button(getString(R.string.profile_loc_theo_thoi_gian), false) { open("filter") }.withTop(16))
         if (timeFilter == 2) return
         when (activityTab) {
             0 ->
                 card(
                     body,
-                    "Đọc lại Truyện Kiều",
-                    "28/11/2026 · Bình luận\nTôi cũng thích đoạn này.",
-                    "Đến bình luận",
+                    getString(R.string.profile_doc_lai_truyen_kieu),
+                    getString(R.string.profile_28_11_2026_binh_luan_toi_cung_thich_doan_nay),
+                    getString(R.string.profile_den_binh_luan),
                 ) {
                     open("posts")
                 }
-            1 -> card(body, "Bàn về Thủy Hử", "27/11/2026 · Đã thích", "Mở bài viết") { open("posts") }
-            else -> card(body, "Đọc lại Truyện Kiều", "26/11/2026 · Đã lưu", "Mở bài viết") { open("posts") }
+            1 ->
+                card(
+                    body,
+                    getString(R.string.profile_ban_ve_thuy_hu),
+                    getString(R.string.profile_27_11_2026_da_thich),
+                    getString(R.string.profile_mo_bai_viet),
+                ) {
+                    open("posts")
+                }
+            else ->
+                card(
+                    body,
+                    getString(R.string.profile_doc_lai_truyen_kieu),
+                    getString(R.string.profile_26_11_2026_da_luu),
+                    getString(R.string.profile_mo_bai_viet),
+                ) {
+                    open("posts")
+                }
         }
     }
 
     private fun filter(body: LinearLayout) {
-        section(body, "Khoảng thời gian")
-        listOf("Tất cả hoạt động", "30 ngày gần đây", "Hôm nay").forEachIndexed { index, text ->
+        section(body, getString(R.string.profile_khoang_thoi_gian))
+        listOf(
+            getString(R.string.profile_tat_ca_hoat_dong),
+            getString(R.string.profile_30_ngay_gan_day),
+            getString(R.string.profile_hom_nay),
+        ).forEachIndexed {
+            index,
+            text,
+            ->
             body.addView(
                 choice(text, timeFilter == index) {
                     timeFilter = index
@@ -549,56 +671,97 @@ class ProfileFragment : Fragment() {
 
     private fun posts(body: LinearLayout) {
         previewNote(body)
-        tabs(body, listOf("Bài viết", "Đánh giá"), postTab) {
+        tabs(body, listOf(getString(R.string.profile_bai_viet), getString(R.string.profile_danh_gia)), postTab) {
             postTab = it
             render()
         }
         if (postTab == 0) {
-            card(body, "Đọc lại Truyện Kiều", "Đã đăng · 28/11/2026\nMột vài ghi chép sau lần đọc thứ hai.")
-            card(body, "Một lần đọc Thủy Hử", "Chờ duyệt\nBài vừa gửi sẽ xuất hiện trên hồ sơ sau khi được duyệt.")
             card(
                 body,
-                "Nhân vật trong Tây Du Ký",
-                "Cần sửa\nĐiều chỉnh phần trích dẫn trước khi gửi lại.",
-                "Xem lý do",
+                getString(R.string.profile_doc_lai_truyen_kieu),
+                getString(R.string.profile_da_dang_28_11_2026_mot_vai_ghi_chep_sau_lan_doc_thu_hai),
+            )
+            card(
+                body,
+                getString(R.string.profile_mot_lan_doc_thuy_hu),
+                getString(R.string.profile_cho_duyet_bai_vua_gui_se_xuat_hien_tren_ho_so_sau_khi_duoc_duyet),
+            )
+            card(
+                body,
+                getString(R.string.profile_nhan_vat_trong_tay_du_ky),
+                getString(R.string.profile_can_sua_dieu_chinh_phan_trich_dan_truoc_khi_gui_lai),
+                getString(R.string.profile_xem_ly_do),
             ) {
                 open("posts")
             }
         } else {
-            bookCard(body, "truyen-kieu", "★★★★★  Đọc lại vẫn thấy mới.", "Chỉnh sửa") { openBook("truyen-kieu") }
+            bookCard(
+                body,
+                "truyen-kieu",
+                getString(R.string.profile_doc_lai_van_thay_moi),
+                getString(R.string.profile_chinh_sua),
+            ) {
+                openBook("truyen-kieu")
+            }
         }
     }
 
     private fun wallet(body: LinearLayout) {
         previewNote(body)
-        card(body, "Số dư hiện tại", "120 Ngân Lượng · dữ liệu minh họa", "Nạp Ngân Lượng") { open("topup") }
-        section(body, "Lịch sử giao dịch")
+        card(
+            body,
+            getString(R.string.profile_so_du_hien_tai),
+            getString(R.string.profile_120_ngan_luong_du_lieu_minh_hoa),
+            getString(R.string.profile_nap_ngan_luong),
+        ) {
+            open("topup")
+        }
+        section(body, getString(R.string.profile_lich_su_giao_dich))
         group(
             body,
             listOf(
-                row("Mua Thủy Hử", R.drawable.ic_profile_book, "27/11/2026 · Thành công · −80") { open("unlock") },
                 row(
-                    "Nạp Ngân Lượng",
+                    getString(R.string.profile_mua_thuy_hu),
+                    R.drawable.ic_profile_book,
+                    getString(R.string.profile_27_11_2026_thanh_cong_80),
+                ) {
+                    open("unlock")
+                },
+                row(
+                    getString(R.string.profile_nap_ngan_luong),
                     R.drawable.ic_profile_coins,
-                    "25/11/2026 · Thành công · +200",
+                    getString(R.string.profile_25_11_2026_thanh_cong_200),
                 ) { open("success") },
-                row("Nạp Ngân Lượng", R.drawable.ic_profile_coins, "24/11/2026 · Thất bại · +0") { open("failed") },
+                row(
+                    getString(R.string.profile_nap_ngan_luong),
+                    R.drawable.ic_profile_coins,
+                    getString(R.string.profile_24_11_2026_that_bai_0),
+                ) {
+                    open("failed")
+                },
             ),
         )
     }
 
     private fun topup(body: LinearLayout) {
-        section(body, "Chọn số lượng")
+        section(body, getString(R.string.profile_chon_so_luong))
         listOf(100, 200, 500).forEach { amount ->
             body.addView(
-                choice("$amount Ngân Lượng", quantity == amount) {
+                choice(getString(R.string.profile_coins_format, amount), quantity == amount) {
                     quantity =
                         amount
                     ; render()
                 }.withTop(8),
             )
         }
-        card(body, "Tạm tính", "${quantity * 200} đ\nGiá minh họa", "Tiếp tục") { open("pending") }
+        card(
+            body,
+            getString(R.string.profile_tam_tinh),
+            getString(R.string.profile_price_preview_format, quantity * 200),
+            getString(R.string.profile_tiep_tuc),
+        ) {
+            open("pending")
+        }
     }
 
     private fun result(
@@ -613,7 +776,7 @@ class ProfileFragment : Fragment() {
                 if (screen ==
                     "failed"
                 ) {
-                    "×"
+                    getString(R.string.profile_)
                 } else if (screen == "pending") {
                     "◷"
                 } else {
@@ -631,39 +794,61 @@ class ProfileFragment : Fragment() {
         body.addView(label(title, 24, true, true).apply { gravity = Gravity.CENTER })
         body.addView(label(detail, 14, false, false).apply { gravity = Gravity.CENTER }.withTop(10))
         body.addView(button(action, true) { open(next) }.withTop(22))
-        if (screen == "pending") body.addView(button("Xem trạng thái thất bại", false) { open("failed") }.withTop(16))
-        if (screen == "failed") body.addView(button("Về lịch sử giao dịch", false) { open("wallet") }.withTop(16))
+        if (screen ==
+            "pending"
+        ) {
+            body.addView(
+                button(getString(R.string.profile_xem_trang_thai_that_bai), false) { open("failed") }.withTop(16),
+            )
+        }
+        if (screen ==
+            "failed"
+        ) {
+            body.addView(
+                button(getString(R.string.profile_ve_lich_su_giao_dich), false) { open("wallet") }.withTop(16),
+            )
+        }
     }
 
     private fun vip(body: LinearLayout) {
         val active = user?.isVip == true
         card(
             body,
-            "Hội viên Tàng Kinh Các",
-            if (active) "Đang hoạt động\nQuyền VIP của tài khoản hiện tại" else "Chưa có hội viên VIP",
-            "${if (active) "Gia hạn" else "Đăng ký"} VIP",
+            getString(R.string.profile_hoi_vien_tang_kinh_cac),
+            if (active) {
+                getString(
+                    R.string.profile_dang_hoat_dong_quyen_vip_cua_tai_khoan_hien_tai,
+                )
+            } else {
+                getString(R.string.profile_chua_co_hoi_vien_vip)
+            },
+            getString(if (active) R.string.profile_vip_renew else R.string.profile_vip_register),
         ) {
             open("renew")
         }
         group(
             body,
             listOf(
-                row("Lịch sử đăng ký", R.drawable.ic_profile_clock) { open("vip_history") },
-                row("Xem sách đã mua", R.drawable.ic_profile_book) {
+                row(getString(R.string.profile_lich_su_dang_ky), R.drawable.ic_profile_clock) { open("vip_history") },
+                row(getString(R.string.profile_xem_sach_da_mua), R.drawable.ic_profile_book) {
                     shelfTab = 1
                     open("shelf")
                 },
             ),
         )
-        section(body, "Quyền truy cập")
-        card(body, "Sách mua lẻ vẫn thuộc về bạn", "Mở tủ sách Đã mua để đọc và nghe các tác phẩm đã sở hữu.")
+        section(body, getString(R.string.profile_quyen_truy_cap))
+        card(
+            body,
+            getString(R.string.profile_sach_mua_le_van_thuoc_ve_ban),
+            getString(R.string.profile_mo_tu_sach_da_mua_de_doc_va_nghe_cac_tac_pham_da_so_huu),
+        )
     }
 
     private fun renew(body: LinearLayout) {
-        section(body, "Chọn thời hạn")
+        section(body, getString(R.string.profile_chon_thoi_han))
         listOf(1, 3).forEach { months ->
             body.addView(
-                choice("$months tháng", vipMonths == months) {
+                choice(getString(R.string.profile_months_format, months), vipMonths == months) {
                     vipMonths = months
                     render()
                 }.withTop(8),
@@ -671,36 +856,52 @@ class ProfileFragment : Fragment() {
         }
         card(
             body,
-            "Giá chưa chốt",
-            "Thời hạn minh họa cho tài khoản còn VIP.",
-            "Xem xác nhận gia hạn",
+            getString(R.string.profile_gia_chua_chot),
+            getString(R.string.profile_thoi_han_minh_hoa_cho_tai_khoan_con_vip),
+            getString(R.string.profile_xem_xac_nhan_gia_han),
         ) { open("pending") }
     }
 
     private fun vipHistory(body: LinearLayout) {
         previewNote(body)
-        card(body, "20/11/2026 – 20/12/2026", "Hội viên 1 tháng\nĐang hoạt động · dữ liệu minh họa")
-        card(body, "20/10/2026 – 20/11/2026", "Hội viên 1 tháng\nĐã hết hạn · dữ liệu minh họa")
+        card(
+            body,
+            "20/11/2026 – 20/12/2026",
+            getString(R.string.profile_hoi_vien_1_thang_dang_hoat_dong_du_lieu_minh_hoa),
+        )
+        card(body, "20/10/2026 – 20/11/2026", getString(R.string.profile_hoi_vien_1_thang_da_het_han_du_lieu_minh_hoa))
     }
 
     private fun unlock(body: LinearLayout) {
-        bookCard(body, "tam-quoc-dien-nghia", "Sách VIP") { openBook("tam-quoc-dien-nghia") }
+        bookCard(body, "tam-quoc-dien-nghia", getString(R.string.profile_sach_vip)) { openBook("tam-quoc-dien-nghia") }
         body.addView(
-            choice("Mua lẻ bằng Ngân Lượng\nĐọc và nghe vĩnh viễn · 160 Ngân Lượng", !unlockWithVip) {
+            choice(
+                getString(R.string.profile_mua_le_bang_ngan_luong_doc_va_nghe_vinh_vien_160_ngan_luong),
+                !unlockWithVip,
+            ) {
                 unlockWithVip =
                     false
                 ; render()
             }.withTop(12),
         )
         body.addView(
-            choice("Dùng hội viên VIP\nĐọc và nghe trong thời hạn hội viên", unlockWithVip) {
+            choice(getString(R.string.profile_dung_hoi_vien_vip_doc_va_nghe_trong_thoi_han_hoi_vien), unlockWithVip) {
                 unlockWithVip =
                     true
                 ; render()
             }.withTop(8),
         )
         body.addView(
-            button(if (unlockWithVip) "Tiếp tục với VIP" else "Tiếp tục mua lẻ", true) {
+            button(
+                if (unlockWithVip) {
+                    getString(
+                        R.string.profile_tiep_tuc_voi_vip,
+                    )
+                } else {
+                    getString(R.string.profile_tiep_tuc_mua_le)
+                },
+                true,
+            ) {
                 if (unlockWithVip) open("vip") else open("insufficient")
             }.withTop(10),
         )
@@ -708,31 +909,48 @@ class ProfileFragment : Fragment() {
 
     private fun insufficient(body: LinearLayout) {
         bookCard(body, "tam-quoc-dien-nghia", "") { openBook("tam-quoc-dien-nghia") }
-        card(body, "Thiếu 40 Ngân Lượng", "Giá sách 160 · Số dư minh họa 120. Tác phẩm chưa được mở khóa.")
-        body.addView(button("Nạp thêm Ngân Lượng", true) { open("topup") }.withTop(12))
-        body.addView(button("Xem hội viên VIP", false) { open("vip") }.withTop(8))
+        card(
+            body,
+            getString(R.string.profile_thieu_40_ngan_luong),
+            getString(R.string.profile_gia_sach_160_so_du_minh_hoa_120_tac_pham_chua_duoc_mo_khoa),
+        )
+        body.addView(button(getString(R.string.profile_nap_them_ngan_luong), true) { open("topup") }.withTop(12))
+        body.addView(button(getString(R.string.profile_xem_hoi_vien_vip), false) { open("vip") }.withTop(8))
     }
 
     private fun settings(body: LinearLayout) {
-        section(body, "Tùy chọn")
+        section(body, getString(R.string.profile_tuy_chon))
         group(
             body,
             listOf(
-                row("Ngôn ngữ", R.drawable.ic_profile_globe, language) {
+                row(
+                    getString(R.string.profile_ngon_ngu),
+                    R.drawable.ic_profile_globe,
+                    getString(
+                        languageOptions
+                            .first {
+                                it.code ==
+                                    language
+                            }.nameRes,
+                    ),
+                ) {
                     selectedLanguage = language
                     open("language")
                 },
-                row("Thông báo", R.drawable.ic_profile_bell) { open("notifications") },
-                row("Quyền riêng tư", R.drawable.ic_profile_shield) { open("privacy") },
+                row(getString(R.string.profile_thong_bao), R.drawable.ic_profile_bell) { open("notifications") },
+                row(getString(R.string.profile_quyen_rieng_tu), R.drawable.ic_profile_shield) { open("privacy") },
             ),
         )
-        section(body, "Tài khoản")
-        group(body, listOf(row("Đăng xuất", R.drawable.ic_profile_logout) { confirmLogout() }))
+        section(body, getString(R.string.profile_tai_khoan))
+        group(
+            body,
+            listOf(row(getString(R.string.profile_dang_xuat), R.drawable.ic_profile_logout) { confirmLogout() }),
+        )
     }
 
     private fun language(body: LinearLayout) {
         languageOptions.forEach { option ->
-            val selected = selectedLanguage == option.name
+            val selected = selectedLanguage == option.code
             val row =
                 horizontal().apply {
                     gravity = Gravity.CENTER_VERTICAL
@@ -744,44 +962,53 @@ class ProfileFragment : Fragment() {
                             if (selected) R.color.profile_accent else R.color.profile_border,
                         )
                     setOnClickListener {
-                        selectedLanguage = option.name
+                        selectedLanguage = option.code
                         render()
                     }
                 }
-            row.addView(label(option.name, 15, true, false), LinearLayout.LayoutParams(0, dp(38), 1f))
+            row.addView(label(getString(option.nameRes), 15, true, false), LinearLayout.LayoutParams(0, dp(38), 1f))
             row.addView(
                 ImageView(requireContext()).apply {
                     setImageResource(option.flag)
                     scaleType = ImageView.ScaleType.FIT_CENTER
-                    contentDescription = option.name
+                    contentDescription = getString(option.nameRes)
                 },
                 LinearLayout.LayoutParams(dp(38), dp(26)),
             )
             body.addView(row, LinearLayout.LayoutParams(-1, dp(60)).apply { topMargin = dp(8) })
         }
         body.addView(
-            button("Áp dụng", true) {
+            button(getString(R.string.profile_ap_dung), true) {
                 if (selectedLanguage != language) confirmLanguageChange()
             }.withTop(12),
         )
     }
 
     private fun confirmLanguageChange() {
-        val option = languageOptions.first { it.name == selectedLanguage }
+        val option = languageOptions.first { it.code == selectedLanguage }
+        val targetContext =
+            requireContext().createConfigurationContext(
+                Configuration(resources.configuration).apply { setLocale(Locale.forLanguageTag(option.code)) },
+            )
         com.google.android.material.bottomsheet.BottomSheetDialog(requireContext()).apply {
             val content =
                 vertical().apply {
                     setPadding(dp(20), dp(24), dp(20), dp(28))
                     background = shape(R.color.profile_surface, 20)
                 }
-            content.addView(label(option.confirmation, 20, true, true))
+            content.addView(label(targetContext.getString(R.string.language_change_confirmation), 20, true, true))
             val actions = horizontal()
-            actions.addView(button(option.back, false) { dismiss() }, LinearLayout.LayoutParams(0, dp(48), 1f))
             actions.addView(
-                button(option.confirm, true) {
-                    language = option.name
+                button(targetContext.getString(R.string.language_change_back), false) {
+                    dismiss()
+                },
+                LinearLayout.LayoutParams(0, dp(48), 1f),
+            )
+            actions.addView(
+                button(targetContext.getString(R.string.language_change_confirm), true) {
                     dismiss()
                     back()
+                    AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(option.code))
                 },
                 LinearLayout.LayoutParams(0, dp(48), 1f).apply { leftMargin = dp(8) },
             )
@@ -792,35 +1019,39 @@ class ProfileFragment : Fragment() {
     }
 
     private data class LanguageOption(
-        val name: String,
+        val code: String,
+        val nameRes: Int,
         val flag: Int,
-        val confirmation: String,
-        val confirm: String,
-        val back: String,
     )
 
     private val languageOptions =
         listOf(
-            LanguageOption(
-                "Tiếng Việt",
-                R.drawable.ic_profile_flag_vietnam,
-                "Bạn có chắc muốn thay đổi ngôn ngữ thành tiếng Việt không?",
-                "Xác nhận",
-                "Quay lại",
-            ),
-            LanguageOption("Tiếng Trung", R.drawable.ic_profile_flag_china, "您确定要将语言更改为中文吗？", "确认", "返回"),
-            LanguageOption("Tiếng Hàn", R.drawable.ic_profile_flag_korea, "언어를 한국어로 변경하시겠습니까?", "확인", "돌아가기"),
-            LanguageOption("Tiếng Nhật", R.drawable.ic_profile_flag_japan, "言語を日本語に変更してもよろしいですか？", "確認", "戻る"),
+            LanguageOption("vi", R.string.language_vietnamese, R.drawable.ic_profile_flag_vietnam),
+            LanguageOption("zh", R.string.language_chinese, R.drawable.ic_profile_flag_china),
+            LanguageOption("ko", R.string.language_korean, R.drawable.ic_profile_flag_korea),
+            LanguageOption("ja", R.string.language_japanese, R.drawable.ic_profile_flag_japan),
         )
 
     private fun privacy(body: LinearLayout) {
-        card(body, "Thông tin công khai", "Ảnh bìa, ảnh đại diện, tên, giới thiệu, bài đã duyệt và đánh giá.")
-        card(body, "Chỉ mình bạn thấy", "Số dư, hội viên, sách đã mua, tiến độ, ghi chú và nhật ký hoạt động.")
-        body.addView(button("Xem hồ sơ công khai", true) { open("public") }.withTop(12))
+        card(
+            body,
+            getString(R.string.profile_thong_tin_cong_khai),
+            getString(R.string.profile_anh_bia_anh_dai_dien_ten_gioi_thieu_bai_da_duyet_va_danh_gia),
+        )
+        card(
+            body,
+            getString(R.string.profile_chi_minh_ban_thay),
+            getString(R.string.profile_so_du_hoi_vien_sach_da_mua_tien_do_ghi_chu_va_nhat_ky_hoat_dong),
+        )
+        body.addView(button(getString(R.string.profile_xem_ho_so_cong_khai), true) { open("public") }.withTop(12))
     }
 
     private fun notifications(body: LinearLayout) {
-        card(body, "Thông báo", "Cài đặt thông báo sẽ được bổ sung khi dịch vụ tương ứng sẵn sàng.")
+        card(
+            body,
+            getString(R.string.profile_thong_bao),
+            getString(R.string.profile_cai_dat_thong_bao_se_duoc_bo_sung_khi_dich_vu_tuong_ung_san_sang),
+        )
     }
 
     private fun confirmLogout() {
@@ -831,12 +1062,19 @@ class ProfileFragment : Fragment() {
                     setPadding(dp(20), dp(24), dp(20), dp(28))
                     background = shape(R.color.profile_surface, 20)
                 }
-            content.addView(label("Đăng xuất?", 25, true, true))
-            content.addView(label("Bạn sẽ quay về màn hình đăng nhập.", 14, false, false).withTop(8))
+            content.addView(label(getString(R.string.profile_dang_xuat_2), 25, true, true))
+            content.addView(
+                label(getString(R.string.profile_ban_se_quay_ve_man_hinh_dang_nhap), 14, false, false).withTop(8),
+            )
             val actions = horizontal()
-            actions.addView(button("Ở lại", false) { dismiss() }, LinearLayout.LayoutParams(0, dp(48), 1f))
             actions.addView(
-                button("Đăng xuất", true) {
+                button(getString(R.string.profile_o_lai), false) {
+                    dismiss()
+                },
+                LinearLayout.LayoutParams(0, dp(48), 1f),
+            )
+            actions.addView(
+                button(getString(R.string.profile_dang_xuat), true) {
                     dismiss()
                     (parentFragment as? HomeFragment)?.signOutFromProfile()
                 },
@@ -869,7 +1107,7 @@ class ProfileFragment : Fragment() {
     }
 
     private fun previewNote(parent: LinearLayout) {
-        parent.addView(label("Dữ liệu minh họa", 12, false, false))
+        parent.addView(label(getString(R.string.profile_du_lieu_minh_hoa), 12, false, false))
     }
 
     private fun group(
@@ -959,7 +1197,7 @@ class ProfileFragment : Fragment() {
         action: String? = null,
         click: () -> Unit,
     ) {
-        val book = LibrarySearchCatalog.books.firstOrNull { it.id == id } ?: return
+        val book = LibrarySearchCatalog.books(resources).firstOrNull { it.id == id } ?: return
         val box =
             horizontal().apply {
                 setPadding(dp(12), dp(12), dp(12), dp(12))

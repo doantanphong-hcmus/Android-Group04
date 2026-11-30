@@ -46,7 +46,7 @@ class BookReviewsFragment : Fragment(R.layout.fragment_book_reviews) {
         setBottomNavigationVisible(false)
 
         val bookId = requireArguments().getString(ARG_BOOK_ID).orEmpty()
-        val book = LibrarySearchCatalog.books.firstOrNull { it.id == bookId }
+        val book = LibrarySearchCatalog.books(resources).firstOrNull { it.id == bookId }
         if (book == null) {
             parentFragmentManager.popBackStack()
             return

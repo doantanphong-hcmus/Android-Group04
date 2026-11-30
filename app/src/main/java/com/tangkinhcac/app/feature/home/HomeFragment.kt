@@ -8,7 +8,6 @@ import android.widget.ImageView
 import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.annotation.OptIn
-import androidx.appcompat.widget.AppCompatButton
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
@@ -44,6 +43,13 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     private var audiobookId: String? = null
     private var controller: MediaController? = null
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        childFragmentManager.addOnBackStackChangedListener {
+            renderHeaderActions()
+        }
+    }
+
     override fun onViewCreated(
         view: View,
         savedInstanceState: Bundle?,
@@ -53,8 +59,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         val homeRoot = view.findViewById<View>(R.id.home_root)
         homeRoot.applySystemBarPadding()
 
-        // shortcut: temporary prototype entry point, remove when Rankings joins the production navigation flow.
-        view.findViewById<AppCompatButton>(R.id.open_rankings_test_button).setOnClickListener {
+        view.findViewById<View>(R.id.home_rankings_button).setOnClickListener {
             startActivity(Intent(requireContext(), RankingsActivity::class.java))
         }
         selectedTabId = savedInstanceState?.getInt(KEY_SELECTED_TAB_ID) ?: selectedTabId
@@ -207,8 +212,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
     private fun showTab(itemId: Int) {
         childFragmentManager.popBackStackImmediate(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
-        requireView().findViewById<View>(R.id.open_rankings_test_button).isVisible =
-            itemId == R.id.navigation_home
+        renderHeaderActions()
         val content = requireView().findViewById<FrameLayout>(R.id.main_content_container)
         content.setBackgroundColor(
             ContextCompat.getColor(
@@ -239,6 +243,12 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             .replace(R.id.main_content_container, fragment)
             .setPrimaryNavigationFragment(fragment)
             .commit()
+    }
+
+    private fun renderHeaderActions() {
+        view?.findViewById<View>(R.id.home_header_actions)?.isVisible =
+            selectedTabId != R.id.navigation_profile &&
+            childFragmentManager.backStackEntryCount == 0
     }
 
     companion object {

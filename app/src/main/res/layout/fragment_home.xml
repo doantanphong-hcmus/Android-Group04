@@ -17,25 +17,37 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <androidx.appcompat.widget.AppCompatButton
-        android:id="@+id/open_rankings_test_button"
+    <LinearLayout
+        android:id="@+id/home_header_actions"
         android:layout_width="wrap_content"
-        android:layout_height="52dp"
-        android:backgroundTint="@color/home_rankings_test_button"
-        android:fontFamily="sans"
-        android:paddingHorizontal="24dp"
-        android:text="@string/home_open_rankings_test"
-        android:textAllCaps="false"
-        android:textColor="@android:color/white"
-        android:textSize="15sp"
-        android:textStyle="bold"
-        android:visibility="gone"
-        app:cornerRadius="14dp"
-        app:layout_constraintBottom_toBottomOf="@id/main_content_container"
+        android:layout_height="48dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginEnd="18dp"
+        android:orientation="horizontal"
+        android:baselineAligned="false"
         app:layout_constraintEnd_toEndOf="@id/main_content_container"
-        app:layout_constraintStart_toStartOf="@id/main_content_container"
-        app:layout_constraintTop_toTopOf="@id/main_content_container"
-        tools:visibility="visible" />
+        app:layout_constraintTop_toTopOf="@id/main_content_container">
+
+        <ImageButton
+            android:id="@+id/home_rankings_button"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/bg_community_circle"
+            android:contentDescription="@string/home_rankings_content_description"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_rankings" />
+
+        <ImageButton
+            android:id="@+id/home_notification_button"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_community_circle"
+            android:contentDescription="@string/community_notification_content_description"
+            android:padding="12dp"
+            android:src="@drawable/ic_community_notification" />
+    </LinearLayout>
 
     <LinearLayout
         android:id="@+id/audiobook_mini_player"

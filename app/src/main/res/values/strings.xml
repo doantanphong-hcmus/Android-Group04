@@ -6,7 +6,7 @@
     <string name="navigation_article">Bài viết</string>
     <string name="navigation_profile">Cá nhân</string>
     <string name="profile_logout">Đăng xuất</string>
-    <string name="home_open_rankings_test">Mở Rankings để thử nghiệm</string>
+    <string name="home_rankings_content_description">Bảng xếp hạng</string>
     <string name="login_email_hint">Email</string>
     <string name="login_password_hint">Mật khẩu</string>
     <string name="login_button">Đăng nhập  →</string>

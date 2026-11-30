@@ -32,6 +32,7 @@ import com.tangkinhcac.app.feature.library.AudiobookPlaybackService
 import com.tangkinhcac.app.feature.library.LibraryFragment
 import com.tangkinhcac.app.feature.library.LibrarySearchCatalog
 import com.tangkinhcac.app.feature.library.connectAudiobookController
+import com.tangkinhcac.app.feature.profile.ProfileFragment
 import com.tangkinhcac.app.feature.rankings.RankingsActivity
 import com.tangkinhcac.app.ui.applySystemBarPadding
 import kotlinx.coroutines.delay
@@ -56,25 +57,6 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         view.findViewById<AppCompatButton>(R.id.open_rankings_test_button).setOnClickListener {
             startActivity(Intent(requireContext(), RankingsActivity::class.java))
         }
-        val logoutButton = view.findViewById<AppCompatButton>(R.id.profile_logout_button)
-        logoutButton.setOnClickListener {
-            logoutButton.isEnabled = false
-            // The next account must not inherit this account's audiobook queue.
-            controller?.run {
-                stop()
-                clearMediaItems()
-            }
-            val repository = (requireActivity().application as TangKinhCacApplication).authRepository
-            repository.signOut {
-                activity?.runOnUiThread {
-                    if (isAdded && findNavController().currentDestination?.id == R.id.homeFragment) {
-                        val options = NavOptions.Builder().setPopUpTo(R.id.homeFragment, true).build()
-                        findNavController().navigate(R.id.loginFragment, null, options)
-                    }
-                }
-            }
-        }
-
         selectedTabId = savedInstanceState?.getInt(KEY_SELECTED_TAB_ID) ?: selectedTabId
         audiobookId = savedInstanceState?.getString(KEY_AUDIOBOOK_ID)
         val bottomNavigation = view.findViewById<BottomNavigationView>(R.id.bottom_navigation)
@@ -129,6 +111,27 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         childFragmentManager.popBackStackImmediate(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
         requireView().findViewById<BottomNavigationView>(R.id.bottom_navigation).isVisible = true
         renderMiniPlayer()
+    }
+
+    fun setProfileNavigationVisible(visible: Boolean) {
+        view?.findViewById<BottomNavigationView>(R.id.bottom_navigation)?.isVisible = visible
+    }
+
+    fun signOutFromProfile() {
+        // The next account must not inherit this account's audiobook queue.
+        controller?.run {
+            stop()
+            clearMediaItems()
+        }
+        val repository = (requireActivity().application as TangKinhCacApplication).authRepository
+        repository.signOut {
+            activity?.runOnUiThread {
+                if (isAdded && findNavController().currentDestination?.id == R.id.homeFragment) {
+                    val options = NavOptions.Builder().setPopUpTo(R.id.homeFragment, true).build()
+                    findNavController().navigate(R.id.loginFragment, null, options)
+                }
+            }
+        }
     }
 
     private fun renderMiniPlayer(show: Boolean = audiobookId != null) {
@@ -206,19 +209,28 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         childFragmentManager.popBackStackImmediate(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
         requireView().findViewById<View>(R.id.open_rankings_test_button).isVisible =
             itemId == R.id.navigation_home
-        requireView().findViewById<View>(R.id.profile_logout_button).isVisible =
-            itemId == R.id.navigation_profile
         val content = requireView().findViewById<FrameLayout>(R.id.main_content_container)
         content.setBackgroundColor(
             ContextCompat.getColor(
                 requireContext(),
-                if (itemId == R.id.navigation_library) R.color.library_background else android.R.color.white,
+                if (itemId ==
+                    R.id.navigation_library
+                ) {
+                    R.color.library_background
+                } else if (itemId ==
+                    R.id.navigation_profile
+                ) {
+                    R.color.profile_background
+                } else {
+                    android.R.color.white
+                },
             ),
         )
         val fragment =
             when (itemId) {
                 R.id.navigation_community -> CommunityFragment()
                 R.id.navigation_library -> LibraryFragment()
+                R.id.navigation_profile -> ProfileFragment()
                 else -> EmptyTabFragment()
             }
 

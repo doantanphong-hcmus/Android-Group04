@@ -49,4 +49,11 @@
     <color name="audiobook_mini_background">#2A2826</color>
     <color name="audiobook_mini_secondary">#D2C7BB</color>
     <color name="audiobook_mini_track">#5B5752</color>
+    <color name="profile_background">#F8F4EC</color>
+    <color name="profile_surface">#FFFCF7</color>
+    <color name="profile_panel">#EFE7DC</color>
+    <color name="profile_border">#E8DAC9</color>
+    <color name="profile_text">#352B25</color>
+    <color name="profile_muted">#806E61</color>
+    <color name="profile_accent">#963126</color>
 </resources>

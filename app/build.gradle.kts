@@ -45,6 +45,12 @@ android {
     buildFeatures {
         buildConfig = true
     }
+    bundle {
+        language {
+            // The in-app language picker needs every translation available offline.
+            enableSplit = false
+        }
+    }
     lint {
         disable += "AndroidGradlePluginVersion"
         disable += "GradleDependency"

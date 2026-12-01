@@ -133,7 +133,8 @@ class ProfileFragment : Fragment() {
         render()
     }
 
-    private fun render() {
+    // A callback prevents Fragment lint from recursively expanding the render/navigation call graph.
+    private val render: () -> Unit = fun() {
         if (!::root.isInitialized) return
         root.removeAllViews()
         (parentFragment as? HomeFragment)?.setProfileNavigationVisible(screen == "profile")

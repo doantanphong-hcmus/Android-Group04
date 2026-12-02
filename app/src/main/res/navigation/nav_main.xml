@@ -40,6 +40,11 @@
         android:label="Home" />
 
     <fragment
+        android:id="@+id/communityListFragment"
+        android:name="com.tangkinhcac.app.feature.community.CommunityFragment"
+        android:label="Community" />
+
+    <fragment
         android:id="@+id/communityPostDetailFragment"
         android:name="com.tangkinhcac.app.feature.community.CommunityPostDetailFragment"
         android:label="Community post detail" />

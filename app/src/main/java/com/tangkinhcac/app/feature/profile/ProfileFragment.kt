@@ -23,6 +23,8 @@ import com.tangkinhcac.app.R
 import com.tangkinhcac.app.TangKinhCacApplication
 import com.tangkinhcac.app.data.model.UserAccount
 import com.tangkinhcac.app.data.repository.AuthRepository
+import com.tangkinhcac.app.feature.community.openCommunityAuthor
+import com.tangkinhcac.app.feature.community.openCommunityCollection
 import com.tangkinhcac.app.feature.home.HomeFragment
 import com.tangkinhcac.app.feature.library.BookDetailFragment
 import com.tangkinhcac.app.feature.library.LibrarySearchCatalog
@@ -38,12 +40,9 @@ class ProfileFragment : Fragment() {
     private val language: String
         get() = AppCompatDelegate.getApplicationLocales()[0]?.language ?: "vi"
     private var selectedLanguage = language
-    private var activityTab = 0
     private var shelfTab = 0
     private var progressTab = 0
-    private var postTab = 0
     private var noteTab = 0
-    private var timeFilter = 0
     private var quantity = 200
     private var vipMonths = 1
     private var unlockWithVip = false
@@ -76,6 +75,7 @@ class ProfileFragment : Fragment() {
     ) {
         super.onViewCreated(view, savedInstanceState)
         screen = savedInstanceState?.getString("profile_screen") ?: screen
+        if (screen in setOf("public", "activity", "filter", "posts")) screen = "profile"
         selectedLanguage = savedInstanceState?.getString("profile_selected_language") ?: language
         render()
         requireActivity().onBackPressedDispatcher.addCallback(
@@ -123,6 +123,20 @@ class ProfileFragment : Fragment() {
     }
 
     private fun open(next: String) {
+        when (next) {
+            "public" -> {
+                user?.let { openCommunityAuthor(it.id) }
+                return
+            }
+            "posts" -> {
+                openCommunityCollection("OWN")
+                return
+            }
+            "activity" -> {
+                openCommunityCollection("SAVED")
+                return
+            }
+        }
         history.add(screen)
         screen = next
         render()
@@ -151,13 +165,9 @@ class ProfileFragment : Fragment() {
             "profile" -> profile(body)
             "edit" -> edit(body)
             "cover", "avatar" -> photo(body)
-            "public" -> publicProfile(body)
             "progress" -> progress(body)
             "shelf" -> shelf(body)
             "notes" -> notes(body)
-            "activity" -> activity(body)
-            "filter" -> filter(body)
-            "posts" -> posts(body)
             "wallet" -> wallet(body)
             "topup" -> topup(body)
             "pending" ->
@@ -354,8 +364,8 @@ class ProfileFragment : Fragment() {
         group(
             body,
             listOf(
-                row(getString(R.string.profile_nhat_ky_hoat_dong), R.drawable.ic_profile_clock) { open("activity") },
-                row(getString(R.string.profile_bai_viet_danh_gia), R.drawable.ic_profile_article) { open("posts") },
+                row(getString(R.string.social_saved), R.drawable.ic_profile_bookmark) { open("activity") },
+                row(getString(R.string.social_own_posts), R.drawable.ic_profile_article) { open("posts") },
             ),
         )
     }
@@ -439,32 +449,6 @@ class ProfileFragment : Fragment() {
             }.withTop(12),
         )
         body.addView(button(getString(R.string.profile_dung_anh_nay), true) { back() }.withTop(8))
-    }
-
-    private fun publicProfile(body: LinearLayout) {
-        body.addView(
-            ImageView(requireContext()).apply {
-                setImageResource(R.drawable.community_header_art)
-                scaleType =
-                    ImageView.ScaleType.CENTER_CROP
-            },
-            LinearLayout.LayoutParams(-1, dp(130)),
-        )
-        body.addView(label(user?.fullName ?: getString(R.string.profile_dang_tai_ho_so), 28, true, true).withTop(10))
-        body.addView(label(getString(R.string.profile_thich_da_su_va_truyen_truyen_ky), 14, false, false))
-        tabs(body, listOf(getString(R.string.profile_bai_viet), getString(R.string.profile_danh_gia)), postTab) {
-            postTab = it
-            render()
-        }
-        if (postTab == 0) {
-            card(
-                body,
-                getString(R.string.profile_doc_lai_truyen_kieu),
-                getString(R.string.profile_mot_vai_ghi_chep_sau_lan_doc_thu_hai),
-            )
-        } else {
-            bookCard(body, "truyen-kieu", getString(R.string.profile_doc_lai_van_thay_moi)) { openBook("truyen-kieu") }
-        }
     }
 
     private fun progress(body: LinearLayout) {
@@ -601,109 +585,6 @@ class ProfileFragment : Fragment() {
                 getString(R.string.profile_vi_tri_da_danh_dau),
                 getString(R.string.profile_mo_vi_tri_da_luu),
             ) { openBook("truyen-kieu") }
-        }
-    }
-
-    private fun activity(body: LinearLayout) {
-        previewNote(body)
-        tabs(
-            body,
-            listOf(
-                getString(R.string.profile_binh_luan),
-                getString(R.string.profile_da_thich),
-                getString(R.string.profile_da_luu),
-            ),
-            activityTab,
-        ) {
-            activityTab = it
-            render()
-        }
-        body.addView(button(getString(R.string.profile_loc_theo_thoi_gian), false) { open("filter") }.withTop(16))
-        if (timeFilter == 2) return
-        when (activityTab) {
-            0 ->
-                card(
-                    body,
-                    getString(R.string.profile_doc_lai_truyen_kieu),
-                    getString(R.string.profile_28_11_2026_binh_luan_toi_cung_thich_doan_nay),
-                    getString(R.string.profile_den_binh_luan),
-                ) {
-                    open("posts")
-                }
-            1 ->
-                card(
-                    body,
-                    getString(R.string.profile_ban_ve_thuy_hu),
-                    getString(R.string.profile_27_11_2026_da_thich),
-                    getString(R.string.profile_mo_bai_viet),
-                ) {
-                    open("posts")
-                }
-            else ->
-                card(
-                    body,
-                    getString(R.string.profile_doc_lai_truyen_kieu),
-                    getString(R.string.profile_26_11_2026_da_luu),
-                    getString(R.string.profile_mo_bai_viet),
-                ) {
-                    open("posts")
-                }
-        }
-    }
-
-    private fun filter(body: LinearLayout) {
-        section(body, getString(R.string.profile_khoang_thoi_gian))
-        listOf(
-            getString(R.string.profile_tat_ca_hoat_dong),
-            getString(R.string.profile_30_ngay_gan_day),
-            getString(R.string.profile_hom_nay),
-        ).forEachIndexed {
-            index,
-            text,
-            ->
-            body.addView(
-                choice(text, timeFilter == index) {
-                    timeFilter = index
-                    back()
-                }.withTop(8),
-            )
-        }
-    }
-
-    private fun posts(body: LinearLayout) {
-        previewNote(body)
-        tabs(body, listOf(getString(R.string.profile_bai_viet), getString(R.string.profile_danh_gia)), postTab) {
-            postTab = it
-            render()
-        }
-        if (postTab == 0) {
-            card(
-                body,
-                getString(R.string.profile_doc_lai_truyen_kieu),
-                getString(R.string.profile_da_dang_28_11_2026_mot_vai_ghi_chep_sau_lan_doc_thu_hai),
-            )
-            card(
-                body,
-                getString(R.string.profile_mot_lan_doc_thuy_hu),
-                getString(R.string.profile_cho_duyet_bai_vua_gui_se_xuat_hien_tren_ho_so_sau_khi_duoc_duyet),
-            )
-            card(
-                body,
-                getString(R.string.profile_nhan_vat_trong_tay_du_ky),
-                getString(R.string.profile_can_sua_dieu_chinh_phan_trich_dan_truoc_khi_gui_lai),
-                getString(R.string.profile_xem_ly_do),
-            ) {
-                open("posts")
-            }
-        } else {
-            bookCard(
-                body,
-                "truyen-kieu",
-                getString(R.string.profile_doc_lai_van_thay_moi),
-                getString(R.string.profile_chinh_sua),
-            ) {
-                openBook("truyen-kieu")
-            }
         }
     }
 

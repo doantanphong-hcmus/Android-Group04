@@ -26,6 +26,7 @@ import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.tangkinhcac.app.R
 import com.tangkinhcac.app.TangKinhCacApplication
 import com.tangkinhcac.app.feature.community.CommunityFragment
+import com.tangkinhcac.app.feature.community.openCommunityNotifications
 import com.tangkinhcac.app.feature.library.AudiobookFragment
 import com.tangkinhcac.app.feature.library.AudiobookPlaybackService
 import com.tangkinhcac.app.feature.library.LibraryFragment
@@ -58,6 +59,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
         val homeRoot = view.findViewById<View>(R.id.home_root)
         homeRoot.applySystemBarPadding()
+        view.findViewById<View>(R.id.home_notification_button).setOnClickListener { openCommunityNotifications() }
 
         view.findViewById<View>(R.id.home_rankings_button).setOnClickListener {
             startActivity(Intent(requireContext(), RankingsActivity::class.java))

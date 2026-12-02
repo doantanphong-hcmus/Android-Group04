@@ -34,7 +34,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 **Screen structure:**
 - Auth flow: `LoginFragment` → `RegisterFragment` → `RegistrationSuccessFragment`
 - Post-auth: `HomeFragment` acts as a tab shell with a `BottomNavigationView`, swapping child fragments via `childFragmentManager`. The Library tab back stack is cleared on re-selection.
-  - `CommunityFragment` — social feed with like/repost/bookmark toggles (animated). Post interaction state is kept in `CommunityPostUiStateStore`, a process-scoped in-memory store.
+  - `CommunityFragment` — paginated server feeds, author profiles, and notifications. Community ViewModels own screen state; counts and viewer flags come from the server.
   - `LibraryFragment` — book grid with country and VIP/free filters. Opens `LibrarySearchFragment` on search and `LibraryGenresFragment` on the genres button, both pushed onto `parentFragmentManager` with `addToBackStack`.
   - `EmptyTabFragment` — placeholder for bottom-nav tabs not yet implemented.
 - `RankingsActivity` is a temporary prototype launched from `HomeFragment`; it will be integrated into the main nav flow later.
@@ -56,7 +56,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **Prototype catalogs (replaced by API data when backend features ship):**
 - `LibrarySearchCatalog` — 8 in-memory books used by Library and Rankings. The server seed catalog matches these 8 slugs.
-- `CommunityFeedCatalog` — static posts/comments for Community screens. Community is out of scope for backend v1.
+- Community is connected to the server; see `docs/community_integration.md` for API behavior and tests.
 - `RankingsMockData` — generates ranked entries by cycling catalog books. Rankings is out of scope for backend v1.
 
 **Package structure:** `feature/<name>/` for each screen (Fragment, ViewModel, UiState); `data/model/`, `data/repository/`, `data/local/`, `data/remote/`; `ui/` for shared custom views.
@@ -106,4 +106,4 @@ Naming, layering, and Git rules are in `docs/coding_convention.md`.
 
 Git: branches use `feature/`, `fix/`, `refactor/`, `test/`, `docs/`, `chore/` + kebab-case scope; commits use Conventional Commit prefixes, English imperative subject ≤72 chars, one logical change per commit. CI (`.github/workflows/code-quality.yml`) runs `git diff --check`, `ktlintCheck lintDebug testDebugUnitTest assembleDebug`.
 
-Community, rankings, payments, and real-time features are **out of scope for backend v1**. Those screens remain on in-memory catalog data until their backend requirements are defined. New domain logic must not migrate to the Android client — it goes in the Laravel API.
+Community now uses the server contract in `docs/Guide/community.md`. Rankings, payments, and real-time features remain prototypes. New domain logic must not migrate to the Android client — it goes in the Laravel API. Comment subtree deletion requires a server contract change; the current API retains deleted placeholders and their replies.

@@ -1,0 +1,67 @@
+# Community integration
+
+The Android community uses the public server contract in
+[docs/Guide/community.md](https://github.com/doantanphong-hcmus/Tang-Kinh-Cac-Server/blob/main/docs/Guide/community.md).
+No server implementation files are required by this integration.
+
+## Implemented client flows
+
+- Public, discovery, following, topic, author, own-post, draft, and saved-post feeds.
+- Search and explicit page loading with stale-response protection.
+- Recycled feed/thread rows, cancelled image jobs on recycling, and at most three concurrent image downloads/decodes.
+- Post detail, creation, editing, publication, and author-only deletion.
+- Public/private visibility, up to three server-managed topics, and optional catalog-book association.
+- Upload of up to five JPEG/PNG/WebP images, 5 MiB and 8000 by 8000 pixels each.
+- Protected image loading with same-origin checks and bounded, sampled decoding.
+- Nested comments and replies, paginated at each level, with author-only editing and deletion.
+- Server-owned comment totals, likes, reposts, bookmarks, and follow state.
+- Author profiles, follow/unfollow, notifications, individual read state, and mark-all-read.
+- Vietnamese, Chinese, Korean, and Japanese UI strings.
+
+Presentation state lives in screen ViewModels. Production community sample catalogs and process-global reaction
+counters have been removed. `BackendCommunityRepository` validates input before delegating to
+`RetrofitCommunityGateway`; Retrofit DTOs remain in the remote package. The gateway shares the application's
+authenticated HTTP client. Signed EPUB/audio delivery is unrelated to community images, which require bearer auth.
+
+Writes are not retried automatically. Failed saves retain editor contents and uploaded image IDs. An attached
+image is detached by a successful post update before deletion is requested. Abandoned uploads are cleaned up on
+editor disposal when possible; the server's 24-hour cleanup covers process death and failed cleanup requests.
+
+## Comment deletion contract
+
+The requested product behavior is to remove an entire reply subtree when its parent is deleted. The currently
+published server Guide instead specifies a deleted placeholder with reachable replies. The Android client follows
+the current API response and does not pretend that other readers' replies were deleted.
+
+To support subtree deletion, the server must implement it atomically in `DELETE /community/comments/{comment}`,
+enforce ownership of the selected parent, update the post's aggregate comment count, invalidate affected
+notification targets, and document the new semantics. Calling DELETE on descendants from Android cannot implement
+this rule: readers do not own other readers' replies, pagination may hide descendants, and partial failures would
+leave inconsistent state. The client deletion confirmation, placeholder tests, and thread refresh should then be
+updated to the new contract.
+
+The current Guide also does not provide an endpoint for resolving the ancestor chain of an arbitrary comment ID.
+A notification opens its post and highlights its comment when that comment is loaded; older/deeper replies remain
+reachable through the reply pagination controls.
+
+## Verification
+
+Standard project gates:
+
+```powershell
+.\gradlew.bat ktlintCheck lintDebug testDebugUnitTest assembleDebug
+```
+
+`RetrofitCommunityGatewayTest` uses a loopback HTTP server. ViewModel tests use an isolated fake gateway, including
+out-of-order responses, duplicate taps, failed writes, pagination overlap, nested replies, and server counters.
+
+Run the HTTP/UI smoke test on an isolated emulator (it logs in with a local fixture account):
+
+```powershell
+.\gradlew.bat connectedDebugAndroidTest `
+  -PTANG_KINH_CAC_API_BASE_URL=http://localhost:18080/api/v1/ `
+  -Pandroid.testInstrumentationRunnerArguments.class=com.tangkinhcac.app.community.CommunityFlowTest
+```
+
+The test starts its own loopback API inside the emulator and does not call the real backend. Without that base-URL
+override it is skipped. Rebuild normally afterward to restore the development API URL in the generated APK.

@@ -1,11 +1,11 @@
 package com.tangkinhcac.app.feature.community
 
 import android.os.Bundle
+import android.view.LayoutInflater
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.Button
 import android.widget.EditText
-import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.view.isVisible
@@ -25,7 +25,7 @@ import com.tangkinhcac.app.data.model.CommunityComment
 import com.tangkinhcac.app.ui.applySystemBarPadding
 import kotlinx.coroutines.launch
 
-class CommunityPostDetailFragment : Fragment(R.layout.fragment_community_screen) {
+class CommunityPostDetailFragment : Fragment(R.layout.fragment_community_post_detail) {
     private val viewModel: CommunityDetailViewModel by viewModels {
         viewModelFactory {
             initializer {
@@ -55,22 +55,15 @@ class CommunityPostDetailFragment : Fragment(R.layout.fragment_community_screen)
         view.findViewById<View>(R.id.community_screen_back).setOnClickListener { findNavController().navigateUp() }
         view.findViewById<View>(R.id.community_screen_menu).setOnClickListener { postMenu() }
         view.findViewById<Button>(R.id.community_screen_more).setOnClickListener { viewModel.moreComments() }
-        val controls = view.findViewById<LinearLayout>(R.id.community_screen_controls)
-        controls.addView(communityButton(getString(R.string.social_refresh)) { viewModel.refresh() })
         val footer = view.findViewById<LinearLayout>(R.id.community_screen_footer)
-        val replyLabel = communityButton("") { viewModel.cancelReply() }
-        footer.addView(replyLabel)
-        val input = communityInput(R.string.community_comment_hint, true, 2000)
-        input.id = R.id.community_comment_input
-        input.maxLines = 4
+        val replyLabel = view.findViewById<TextView>(R.id.community_reply_context)
+        replyLabel.setOnClickListener { viewModel.cancelReply() }
+        val input = view.findViewById<EditText>(R.id.community_comment_input)
         input.imeOptions = EditorInfo.IME_ACTION_SEND
         input.setText(viewModel.state.value.input)
         input.doAfterTextChanged { viewModel.input(it.toString()) }
-        val line = communityRow()
-        line.addView(input, LinearLayout.LayoutParams(0, -2, 1f))
-        val submit = communityButton(getString(R.string.social_send)) { viewModel.submitComment() }
-        line.addView(submit)
-        footer.addView(line)
+        val submit = view.findViewById<View>(R.id.community_comment_send)
+        submit.setOnClickListener { viewModel.submitComment() }
         input.setOnEditorActionListener { _, action, _ ->
             if (action == EditorInfo.IME_ACTION_SEND) {
                 viewModel.submitComment()
@@ -150,18 +143,16 @@ class CommunityPostDetailFragment : Fragment(R.layout.fragment_community_screen)
                             post,
                             "post" in state.busy,
                             viewModel::react,
-                            ::postMenu,
+                            detail = true,
+                            more = ::postMenu,
                         ).apply {
                             setOnClickListener(null)
+                            findViewById<TextView>(R.id.community_detail_comment_title).text =
+                                getString(R.string.community_comments_count, post.commentCount)
                             findViewById<View>(R.id.community_post_comment_count).setOnClickListener {
                                 root.findViewById<EditText>(R.id.community_comment_input).requestFocus()
                             }
                         }
-                    },
-                )
-                rows.add(
-                    CommunityRow("comment-title", listOf(post.commentCount)) {
-                        communityLabel(getString(R.string.community_comments_count, post.commentCount), true)
                     },
                 )
             }
@@ -200,63 +191,72 @@ class CommunityPostDetailFragment : Fragment(R.layout.fragment_community_screen)
         depth: Int,
         state: CommunityDetailState,
     ): View {
-        val column = communityColumn().apply { setPadding(dp(12 + depth.coerceAtMost(3) * 14), dp(8), dp(12), dp(8)) }
-        val name = comment.author?.fullName ?: getString(R.string.social_deleted_user)
-        column.addView(
-            communityLabel(getString(R.string.social_author_time, name, communityTime(comment.createdAt)), true).apply {
-                if (comment.author != null) setOnClickListener { openCommunityAuthor(comment.author.id) }
-            },
-        )
-        comment.replyToAuthor?.let { column.addView(communityLabel(getString(R.string.social_replying, it.fullName))) }
-        column.addView(
-            communityLabel(
-                if (comment.isDeleted) getString(R.string.social_deleted_comment) else comment.body.orEmpty(),
-            ),
-        )
-        val actions = communityRow()
+        val row =
+            LayoutInflater
+                .from(
+                    requireContext(),
+                ).inflate(R.layout.item_community_comment, communityColumn(), false)
+        row.setPadding(row.dp(18 + depth.coerceAtMost(3) * 14), row.dp(8), row.dp(18), row.dp(16))
+        val author = row.findViewById<TextView>(R.id.community_comment_author)
+        author.text = comment.author?.fullName ?: getString(R.string.social_deleted_user)
+        author.setOnClickListener { comment.author?.let { openCommunityAuthor(it.id) } }
+        communityImage(row.findViewById(R.id.community_comment_avatar), comment.author?.avatarUrl, true)
+        row.findViewById<TextView>(R.id.community_comment_time).text = communityTime(comment.createdAt)
+        row.findViewById<TextView>(R.id.community_comment_reply_to).apply {
+            isVisible = comment.replyToAuthor != null
+            text = comment.replyToAuthor?.let { getString(R.string.social_replying, it.fullName) }
+        }
+        row.findViewById<TextView>(R.id.community_comment_content).text =
+            if (comment.isDeleted) getString(R.string.social_deleted_comment) else comment.body.orEmpty()
         val busy = "comment:${comment.id}" in state.busy
-        if (!comment.isDeleted) {
-            actions.addView(
-                communityButton(
-                    getString(
-                        R.string.social_action_count,
-                        getString(
-                            if (comment.isLiked) R.string.social_unlike else R.string.social_like,
-                        ),
-                        comment.likeCount,
-                    ),
-                ) {
-                    viewModel.like(comment)
-                }.apply { isEnabled = !busy },
+        row.findViewById<TextView>(R.id.community_comment_like_count).apply {
+            isVisible = !comment.isDeleted
+            isEnabled = !busy
+            text = getString(R.string.community_count_value, comment.likeCount)
+            setCompoundDrawablesRelativeWithIntrinsicBounds(
+                if (comment.isLiked) R.drawable.ic_community_like_active else R.drawable.ic_community_like,
+                0,
+                0,
+                0,
             )
-            actions.addView(
-                communityButton(getString(R.string.social_reply)) {
-                    viewModel.reply(comment)
-                    requireView().findViewById<EditText>(R.id.community_comment_input).requestFocus()
-                },
-            )
-            if (comment.author?.id == state.userId) {
-                actions.addView(
-                    communityButton(getString(R.string.social_edit)) { viewModel.edit(comment) }.apply {
-                        isEnabled =
-                            !busy
-                    },
+            contentDescription =
+                getString(
+                    R.string.social_action_count,
+                    getString(if (comment.isLiked) R.string.social_unlike else R.string.social_like),
+                    comment.likeCount,
                 )
-                actions.addView(
-                    communityButton(getString(R.string.social_delete)) {
-                        communityConfirm(R.string.social_delete_comment_confirm) { viewModel.deleteComment(comment) }
-                    }.apply { isEnabled = !busy },
-                )
+            setOnClickListener { viewModel.like(comment) }
+        }
+        row.findViewById<View>(R.id.community_comment_reply).apply {
+            isVisible = !comment.isDeleted
+            isEnabled = !busy
+            setOnClickListener {
+                viewModel.reply(comment)
+                requireView().findViewById<EditText>(R.id.community_comment_input).requestFocus()
             }
         }
-        if (comment.id in state.thread.moreReplies) {
-            actions.addView(
-                communityButton(getString(R.string.social_more_replies)) { viewModel.replies(comment.id) }
-                    .apply { isEnabled = "replies:${comment.id}" !in state.busy },
-            )
+        row.findViewById<View>(R.id.community_comment_more).apply {
+            isVisible = !comment.isDeleted && comment.author?.id == state.userId
+            isEnabled = !busy
+            setOnClickListener {
+                MaterialAlertDialogBuilder(requireContext())
+                    .setItems(arrayOf(getString(R.string.social_edit), getString(R.string.social_delete))) { _, index ->
+                        if (index == 0) {
+                            viewModel.edit(comment)
+                        } else {
+                            communityConfirm(
+                                R.string.social_delete_comment_confirm,
+                            ) { viewModel.deleteComment(comment) }
+                        }
+                    }.show()
+            }
         }
-        column.addView(HorizontalScrollView(requireContext()).apply { addView(actions) })
-        return column
+        row.findViewById<View>(R.id.community_comment_more_replies).apply {
+            isVisible = comment.id in state.thread.moreReplies
+            isEnabled = "replies:${comment.id}" !in state.busy
+            setOnClickListener { viewModel.replies(comment.id) }
+        }
+        return row
     }
 
     private fun postMenu() {

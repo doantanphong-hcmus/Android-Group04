@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/community_background"
+    android:orientation="vertical"
+    tools:ignore="Overdraw">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="62dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="12dp">
+
+        <ImageButton
+            android:id="@+id/community_screen_back"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/community_back_content_description"
+            android:padding="12dp"
+            android:src="@drawable/ic_community_back" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:fontFamily="serif"
+            android:gravity="center_vertical"
+            android:text="@string/community_discussion_title"
+            android:textColor="@color/community_text_primary"
+            android:textSize="25sp"
+            android:textStyle="bold"
+            android:id="@+id/community_screen_title" />
+
+        <ImageView
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:contentDescription="@string/community_more_content_description"
+            android:padding="12dp"
+            android:src="@drawable/ic_community_more"
+            android:id="@+id/community_screen_menu" />
+    </LinearLayout>
+
+    <ProgressBar
+        android:id="@+id/community_screen_progress"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="4dp"
+        android:indeterminate="true"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/community_screen_status"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="48dp"
+        android:padding="12dp"
+        android:textColor="@color/community_accent"
+        android:visibility="gone" />
+
+    <FrameLayout
+        android:id="@+id/community_screen_list"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:visibility="gone" />
+
+    <Button
+        android:id="@+id/community_screen_more"
+        android:backgroundTint="@android:color/transparent"
+        android:textColor="@color/community_accent"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:text="@string/community_more_content_description"
+        android:visibility="gone" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/community_border" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:id="@+id/community_screen_footer"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:id="@+id/community_reply_context"
+            android:fontFamily="serif"
+            android:padding="12dp"
+            android:textColor="@color/community_accent"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="74dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="16dp">
+
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/community_detail_input_avatar"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:contentDescription="@null"
+                android:scaleType="centerCrop"
+                app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay_TangKinhCac_Circle"
+                app:strokeColor="@color/community_avatar_border"
+                app:strokeWidth="1dp"
+                android:src="@drawable/ic_profile" />
+
+            <FrameLayout
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_community_composer"
+                android:paddingStart="15dp"
+                android:paddingEnd="4dp">
+
+                <EditText
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:fontFamily="serif"
+                    android:gravity="center_vertical"
+                    android:paddingStart="0dp"
+                    android:paddingEnd="44dp"
+                    android:textColor="@color/community_text_primary"
+                    android:textSize="13sp"
+                    android:id="@+id/community_comment_input"
+                    android:hint="@string/community_comment_hint"
+                    android:background="@null"
+                    android:importantForAutofill="no"
+                    android:inputType="textCapSentences|textMultiLine"
+                    android:maxLength="2000"
+                    android:maxLines="4" />
+
+                <ImageButton
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:layout_gravity="center_vertical|end"
+                    android:contentDescription="@string/social_send"
+                    android:padding="10dp"
+                    android:src="@drawable/ic_community_chevron_right"
+                    android:id="@+id/community_comment_send"
+                    android:background="?attr/selectableItemBackgroundBorderless" />
+            </FrameLayout>
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

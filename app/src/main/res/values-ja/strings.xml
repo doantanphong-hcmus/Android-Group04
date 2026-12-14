@@ -21,7 +21,6 @@
     <string name="social_image_unavailable">画像を読み込めません。タップして開き直してください。</string>
     <string name="social_own_posts">自分の投稿</string>
     <string name="social_saved">保存済み</string>
-    <string name="social_feed">フィードを選択</string>
     <string name="social_search">検索</string>
     <string name="social_refresh">再読み込み</string>
     <string name="social_read_all">すべて既読にする</string>
@@ -44,7 +43,6 @@
     <string name="social_send">送信</string>
     <string name="social_deleted_comment">コメントは削除されました</string>
     <string name="social_more_replies">返信をもっと見る</string>
-    <string name="social_author_time">%1$s · %2$s</string>
     <string name="social_delete_comment_confirm">コメントを削除しますか？返信は残ります。</string>
     <string name="social_delete_post_confirm">投稿とすべてのコメントおよび画像を削除しますか？元に戻せません。</string>
     <string name="social_save_changes">変更を保存</string>

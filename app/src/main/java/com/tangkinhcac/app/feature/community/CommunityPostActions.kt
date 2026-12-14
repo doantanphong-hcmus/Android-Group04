@@ -17,16 +17,22 @@ internal fun Fragment.communityPostView(
     post: CommunityPost,
     busy: Boolean,
     react: (CommunityReaction) -> Unit,
+    detail: Boolean = false,
     more: () -> Unit = { openCommunityPost(post.id) },
 ): View {
-    val card = LayoutInflater.from(parent.context).inflate(R.layout.item_community_post, parent, false)
+    val card =
+        LayoutInflater.from(parent.context).inflate(
+            if (detail) R.layout.view_community_post_header else R.layout.item_community_post,
+            parent,
+            false,
+        )
     val author = card.findViewById<TextView>(R.id.community_post_author)
     author.text = post.author.fullName
     author.setOnClickListener { openCommunityAuthor(post.author.id) }
     communityImage(card.findViewById(R.id.community_post_avatar), post.author.avatarUrl, true)
     card.findViewById<TextView>(R.id.community_post_time).text = communityTime(post.createdAt)
     card.findViewById<TextView>(R.id.community_post_content).text = post.body
-    card.findViewById<View>(R.id.community_post_more).setOnClickListener { more() }
+    card.findViewById<View>(R.id.community_post_more)?.setOnClickListener { more() }
     val images = card.findViewById<LinearLayout>(R.id.community_post_images)
     post.images.forEach { image ->
         val thumbnail =

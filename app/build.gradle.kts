@@ -88,6 +88,7 @@ dependencies {
     implementation(libs.retrofit.converter.gson)
     implementation(libs.okhttp)
     implementation(libs.gson)
+    implementation(libs.zxing.core)
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.media3.session)
     ksp(libs.androidx.room.compiler)

@@ -21,6 +21,7 @@ gson = "2.15.0"
 media3 = "1.11.1"
 
 [libraries]
+zxing-core = { module = "com.google.zxing:core", version = "3.5.3" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }

@@ -220,8 +220,6 @@
     <string name="book_review_comment_hint">分享您的感想…</string>
     <string name="book_review_submit">提交评价</string>
     <string name="audiobook_screen_title">有声书</string>
-    <string name="audiobook_mock_title">有声书 · 演示版（无音频）</string>
-    <string name="audiobook_mock_part">第%1$d部分 · 演示</string>
     <string name="audiobook_minimize">最小化播放器</string>
     <string name="audiobook_open_player">打开播放器</string>
     <string name="audiobook_switch_dark">切换深色模式</string>

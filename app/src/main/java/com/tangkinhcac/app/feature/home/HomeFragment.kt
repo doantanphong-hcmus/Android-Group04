@@ -97,18 +97,23 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         super.onSaveInstanceState(outState)
     }
 
-    fun openAudiobook(bookId: String) {
-        val book = LibrarySearchCatalog.books(resources).firstOrNull { it.id == bookId } ?: return
-        if (book.id != "truyen-kieu") {
-            controller?.run {
-                stop()
-                clearMediaItems()
-            }
-        }
-        audiobookId = book.id.takeIf { it == "truyen-kieu" }
+    fun openAudiobook(
+        bookId: String,
+        title: String = "",
+        author: String = "",
+    ) {
+        val book = LibrarySearchCatalog.books(resources).firstOrNull { it.id == bookId }
+        audiobookId = bookId
         renderMiniPlayer(show = false)
         requireView().findViewById<BottomNavigationView>(R.id.bottom_navigation).isVisible = false
-        val fragment = AudiobookFragment.newInstance(book.id)
+        val fragment =
+            AudiobookFragment.newInstance(
+                bookId,
+                title.ifEmpty {
+                    book?.title.orEmpty()
+                },
+                author.ifEmpty { book?.author.orEmpty() },
+            )
         childFragmentManager
             .beginTransaction()
             .replace(R.id.main_content_container, fragment)
@@ -135,6 +140,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             clearMediaItems()
         }
         val repository = (requireActivity().application as TangKinhCacApplication).authRepository
+        (requireActivity().application as TangKinhCacApplication).audiobookRepository.forgetStreamUrls()
         repository.signOut {
             activity?.runOnUiThread {
                 if (isAdded && findNavController().currentDestination?.id == R.id.homeFragment) {
@@ -148,13 +154,14 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     private fun renderMiniPlayer(show: Boolean = audiobookId != null) {
         val root = view ?: return
         val book = LibrarySearchCatalog.books(resources).firstOrNull { it.id == audiobookId }
-        root.findViewById<View>(R.id.audiobook_mini_player).isVisible = show && book != null
+        root.findViewById<View>(R.id.audiobook_mini_player).isVisible = show && audiobookId != null
         if (book != null) {
             root.findViewById<ImageView>(R.id.audiobook_mini_cover).apply {
                 setImageResource(book.coverResId)
                 clipToOutline = true
             }
-            root.findViewById<TextView>(R.id.audiobook_mini_title).text = book.title
+            root.findViewById<TextView>(R.id.audiobook_mini_title).text =
+                book?.title ?: controller?.currentMediaItem?.mediaMetadata?.albumTitle
         }
         renderMiniPlayback()
     }

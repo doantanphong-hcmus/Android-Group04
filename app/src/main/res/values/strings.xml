@@ -240,8 +240,6 @@
     <string name="book_review_comment_hint">Chia sẻ cảm nhận của bạn…</string>
     <string name="book_review_submit">Gửi đánh giá</string>
     <string name="audiobook_screen_title">Sách nói</string>
-    <string name="audiobook_mock_title">Sách nói · bản minh họa (không có âm thanh)</string>
-    <string name="audiobook_mock_part">Phần %1$d · minh họa</string>
     <string name="audiobook_minimize">Thu nhỏ trình nghe sách</string>
     <string name="audiobook_open_player">Mở trình nghe sách</string>
     <string name="audiobook_switch_dark">Chuyển sang giao diện tối</string>

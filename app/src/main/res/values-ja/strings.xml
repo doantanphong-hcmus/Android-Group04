@@ -220,8 +220,6 @@
     <string name="book_review_comment_hint">感想を共有しましょう…</string>
     <string name="book_review_submit">レビューを送信</string>
     <string name="audiobook_screen_title">オーディオブック</string>
-    <string name="audiobook_mock_title">オーディオブック・デモ（音声なし）</string>
-    <string name="audiobook_mock_part">第%1$d部・デモ</string>
     <string name="audiobook_minimize">プレーヤーを最小化</string>
     <string name="audiobook_open_player">プレーヤーを開く</string>
     <string name="audiobook_switch_dark">ダークテーマに切り替え</string>

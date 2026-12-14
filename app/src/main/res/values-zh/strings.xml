@@ -158,9 +158,6 @@
     <string name="book_detail_write_review_button">✎ 写评价</string>
     <string name="book_detail_read_book">阅读</string>
     <string name="book_detail_listen_book">收听</string>
-    <string name="book_detail_vip_required">本书仅限VIP会员阅读。</string>
-    <string name="book_detail_sign_in_required">登录已过期，请重新登录以打开VIP书籍。</string>
-    <string name="book_detail_access_check_failed">无法验证会员权限，请检查网络后重试。</string>
     <string name="reader_loading">正在打开书籍…</string>
     <string name="reader_error_title">无法打开书籍</string>
     <string name="reader_error_message">请检查网络后重试。</string>

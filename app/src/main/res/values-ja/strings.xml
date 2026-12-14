@@ -158,9 +158,6 @@
     <string name="book_detail_write_review_button">✎ レビューを書く</string>
     <string name="book_detail_read_book">読む</string>
     <string name="book_detail_listen_book">聴く</string>
-    <string name="book_detail_vip_required">この書籍はVIP会員限定です。</string>
-    <string name="book_detail_sign_in_required">ログインの有効期限が切れました。VIP書籍を開くには再度ログインしてください。</string>
-    <string name="book_detail_access_check_failed">会員権限を確認できません。接続を確認してお試しください。</string>
     <string name="reader_loading">書籍を開いています…</string>
     <string name="reader_error_title">書籍を開けません</string>
     <string name="reader_error_message">接続を確認してお試しください。</string>

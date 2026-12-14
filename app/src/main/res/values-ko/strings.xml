@@ -158,9 +158,6 @@
     <string name="book_detail_write_review_button">✎ 리뷰 작성</string>
     <string name="book_detail_read_book">읽기</string>
     <string name="book_detail_listen_book">듣기</string>
-    <string name="book_detail_vip_required">VIP 회원 전용 도서입니다.</string>
-    <string name="book_detail_sign_in_required">로그인이 만료되었습니다. VIP 도서를 열려면 다시 로그인해 주세요.</string>
-    <string name="book_detail_access_check_failed">회원 권한을 확인할 수 없습니다. 연결을 확인하고 다시 시도해 주세요.</string>
     <string name="reader_loading">책 여는 중…</string>
     <string name="reader_error_title">책을 열 수 없음</string>
     <string name="reader_error_message">연결을 확인하고 다시 시도해 주세요.</string>

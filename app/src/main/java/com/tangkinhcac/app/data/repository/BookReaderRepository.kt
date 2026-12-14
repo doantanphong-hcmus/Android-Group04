@@ -60,14 +60,7 @@ class BookReaderRepository(
                 try {
                     api.descriptor(bookSlug).execute()
                 } catch (error: IOException) {
-                    // A previously verified edition remains readable without a network connection.
-                    if (cached.isFile && preferences.contains(bookSlug)) {
-                        return@withContext try {
-                            parseEpub(cached)
-                        } catch (parseError: Exception) {
-                            throw ReaderLoadException(ReaderFailure.INVALID_FILE, parseError)
-                        }
-                    }
+                    // Paid content requires a fresh access check, including for a cached edition.
                     throw ReaderLoadException(ReaderFailure.NETWORK, error)
                 }
             if (!response.isSuccessful) {

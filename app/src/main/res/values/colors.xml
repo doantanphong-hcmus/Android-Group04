@@ -54,4 +54,5 @@
     <color name="profile_text">#352B25</color>
     <color name="profile_muted">#806E61</color>
     <color name="profile_accent">#963126</color>
+    <color name="community_accent_dark">#8F241D</color>
 </resources>

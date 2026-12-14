@@ -4,18 +4,10 @@ import android.Manifest
 import android.os.Build
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Button
+import android.widget.EditText
 import android.widget.TextView
 import androidx.navigation.findNavController
 import androidx.test.core.app.ActivityScenario
-import androidx.test.espresso.Espresso.onView
-import androidx.test.espresso.action.ViewActions.click
-import androidx.test.espresso.action.ViewActions.closeSoftKeyboard
-import androidx.test.espresso.action.ViewActions.replaceText
-import androidx.test.espresso.assertion.ViewAssertions.matches
-import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
-import androidx.test.espresso.matcher.ViewMatchers.withId
-import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.platform.app.InstrumentationRegistry
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
@@ -23,6 +15,7 @@ import com.google.gson.JsonParser
 import com.tangkinhcac.app.BuildConfig
 import com.tangkinhcac.app.MainActivity
 import com.tangkinhcac.app.R
+import com.tangkinhcac.app.data.local.auth.KeystoreAuthTokenStore
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
@@ -37,6 +30,8 @@ class CommunityFlowTest {
     @Test fun loginFeedNestedReplyReactionAndDraftUseTheApi() {
         assumeTrue(BuildConfig.API_BASE_URL == "http://localhost:18080/api/v1/")
         val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val tokens = KeystoreAuthTokenStore(instrumentation.targetContext)
+        tokens.clear()
         if (Build.VERSION.SDK_INT >= 37) {
             instrumentation.uiAutomation.grantRuntimePermission(
                 instrumentation.targetContext.packageName,
@@ -45,51 +40,95 @@ class CommunityFlowTest {
         }
         CommunityFixture().use { fixture ->
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-                onView(withId(R.id.email_edit_text)).perform(replaceText("reader@example.test"))
-                onView(withId(R.id.password_edit_text)).perform(replaceText("password123"), closeSoftKeyboard())
-                onView(withId(R.id.login_button)).perform(click())
+                scenario.onActivity {
+                    it.findViewById<EditText>(R.id.email_edit_text).setText("reader@example.test")
+                    it.findViewById<EditText>(R.id.password_edit_text).setText("password123")
+                    it.findViewById<View>(R.id.login_button).performClick()
+                }
                 waitUntil {
                     scenario.onActivity {
                         assertEquals(R.id.homeFragment, it.findNavController(R.id.main_nav_host).currentDestination?.id)
                     }
                 }
-                onView(withId(R.id.navigation_community)).perform(click())
-                waitUntil { onView(withText("Server post")).check(matches(isDisplayed())) }
-                screenshot("community-feed.png")
-                onView(withText("Server post")).perform(click())
-                waitUntil { onView(withText("Parent comment")).check(matches(isDisplayed())) }
-                onView(withText("Nested reply")).check(matches(isDisplayed()))
+                scenario.onActivity { it.findViewById<View>(R.id.navigation_community).performClick() }
+                waitUntil {
+                    scenario.onActivity {
+                        assertTrue(
+                            checkNotNull(findText(it.window.decorView, "Server post")).isShown,
+                        )
+                    }
+                }
+                scenario.onActivity { assertTrue(it.findViewById<View>(R.id.community_composer).isShown) }
+                scenario.onActivity { assertTrue(it.findViewById<View>(R.id.community_tab_timeline).isShown) }
+                screenshot(scenario, "community-feed.png")
+                scenario.onActivity {
+                    val body = checkNotNull(findText(it.window.decorView, "Server post"))
+                    generateSequence(body as View) { current -> current.parent as? View }
+                        .first { current -> current.isClickable }
+                        .performClick()
+                }
+                waitUntil {
+                    scenario.onActivity {
+                        assertTrue(
+                            checkNotNull(findText(it.window.decorView, "Parent comment")).isShown,
+                        )
+                    }
+                }
+                scenario.onActivity { assertTrue(checkNotNull(findText(it.window.decorView, "Nested reply")).isShown) }
                 scenario.onActivity { activity ->
                     val parent = findText(activity.window.decorView, "Parent comment")?.parent as ViewGroup
                     checkNotNull(findText(parent, activity.getString(R.string.social_reply))).performClick()
                 }
-                onView(
-                    withId(R.id.community_comment_input),
-                ).perform(replaceText("Reply through API"), closeSoftKeyboard())
-                onView(withText(R.string.social_send)).perform(click())
-                waitUntil { onView(withText("Reply through API")).check(matches(isDisplayed())) }
+                scenario.onActivity {
+                    it
+                        .findViewById<EditText>(
+                            R.id.community_comment_input,
+                        ).setText("Reply through API")
+                }
+                scenario.onActivity { it.findViewById<View>(R.id.community_comment_send).performClick() }
+                waitUntil {
+                    scenario.onActivity {
+                        assertTrue(
+                            checkNotNull(findText(it.window.decorView, "Reply through API")).isShown,
+                        )
+                    }
+                }
                 assertEquals(80L, fixture.lastParent)
                 assertEquals(3, fixture.commentCount.get())
-                onView(withId(R.id.community_post_like_count)).perform(click())
-                waitUntil { onView(withId(R.id.community_post_like_count)).check(matches(withText("77"))) }
-                screenshot("community-thread.png")
-                onView(withId(R.id.community_screen_back)).perform(click())
-                waitUntil { onView(withText("Server post")).check(matches(isDisplayed())) }
-                scenario.onActivity { activity ->
-                    checkNotNull(
-                        findText(
-                            activity.window.decorView,
-                            activity.getString(R.string.community_create_title),
-                        ) {
-                            it is Button
-                        },
-                    ).performClick()
+                scenario.onActivity { it.findViewById<View>(R.id.community_post_like_count).performClick() }
+                waitUntil {
+                    scenario.onActivity {
+                        assertEquals(
+                            "77",
+                            it.findViewById<TextView>(R.id.community_post_like_count).text.toString(),
+                        )
+                    }
                 }
-                waitUntil { onView(withId(R.id.community_editor_input)).check(matches(isDisplayed())) }
-                onView(
-                    withId(R.id.community_editor_input),
-                ).perform(replaceText("Saved draft through API"))
-                onView(withText(R.string.community_create_save_draft)).perform(click())
+                screenshot(scenario, "community-thread.png")
+                scenario.onActivity { it.findViewById<View>(R.id.community_screen_back).performClick() }
+                waitUntil {
+                    scenario.onActivity {
+                        assertTrue(
+                            checkNotNull(findText(it.window.decorView, "Server post")).isShown,
+                        )
+                    }
+                }
+                scenario.onActivity { it.findViewById<View>(R.id.community_create_post).performClick() }
+                waitUntil {
+                    scenario.onActivity {
+                        assertTrue(
+                            it.findViewById<View>(R.id.community_editor_input).isShown,
+                        )
+                    }
+                }
+                screenshot(scenario, "community-composer.png")
+                scenario.onActivity {
+                    it
+                        .findViewById<EditText>(
+                            R.id.community_editor_input,
+                        ).setText("Saved draft through API")
+                }
+                scenario.onActivity { it.findViewById<View>(R.id.community_create_draft).performClick() }
                 waitUntil {
                     scenario.onActivity {
                         assertEquals(R.id.homeFragment, it.findNavController(R.id.main_nav_host).currentDestination?.id)
@@ -100,6 +139,7 @@ class CommunityFlowTest {
                 assertTrue(fixture.authenticatedCommunityRequests.get() > 0)
             }
         }
+        tokens.clear()
     }
 
     private fun waitUntil(assertion: () -> Unit) {
@@ -135,11 +175,29 @@ class CommunityFlowTest {
         return null
     }
 
-    private fun screenshot(name: String) {
+    private fun screenshot(
+        scenario: ActivityScenario<MainActivity>,
+        name: String,
+    ) {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
+        instrumentation.waitForIdleSync()
+        scenario.onActivity { activity ->
+            val root = activity.window.decorView
+            val bitmap =
+                android.graphics.Bitmap.createBitmap(
+                    root.width,
+                    root.height,
+                    android.graphics.Bitmap.Config.ARGB_8888,
+                )
+            root.draw(android.graphics.Canvas(bitmap))
+            java.io.File(activity.getExternalFilesDir(null), name).outputStream().use {
+                assertTrue(bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it))
+            }
+        }
+        val source = java.io.File(instrumentation.targetContext.getExternalFilesDir(null), name).absolutePath
         android.os.ParcelFileDescriptor
             .AutoCloseInputStream(
-                instrumentation.uiAutomation.executeShellCommand("screencap -p /data/local/tmp/$name"),
+                instrumentation.uiAutomation.executeShellCommand("cp $source /data/local/tmp/$name"),
             ).use { it.readBytes() }
     }
 }

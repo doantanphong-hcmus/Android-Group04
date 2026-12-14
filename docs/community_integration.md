@@ -6,6 +6,15 @@ No server implementation files are required by this integration.
 
 ## Implemented client flows
 
+The feed, discussion, comments, and composer retain the original community layout and artwork from before
+`eb63ec4`. The hero, horizontal tabs, floating compose button, serif typography, editor cards, and bottom
+draft/publish actions bind to the server-backed ViewModels. Search, own posts, drafts, saved posts, notifications,
+and refresh are available from the feed overflow menu. Topic selection and multiple image previews are small
+additions to the original composer. Generic avatar placeholders replace the old sample identities.
+
+Discussion author names open the server profile, where follow/unfollow is available. The comment composer sends
+text; it does not expose the old decorative photo action because the comment API accepts text only.
+
 - Public, discovery, following, topic, author, own-post, draft, and saved-post feeds.
 - Search and explicit page loading with stale-response protection.
 - Recycled feed/thread rows, cancelled image jobs on recycling, and at most three concurrent image downloads/decodes.

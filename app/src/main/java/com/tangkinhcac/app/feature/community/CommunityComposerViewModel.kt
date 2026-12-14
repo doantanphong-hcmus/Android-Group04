@@ -6,6 +6,7 @@ import com.tangkinhcac.app.data.model.CommunityImage
 import com.tangkinhcac.app.data.model.CommunityPostInput
 import com.tangkinhcac.app.data.model.CommunityTopic
 import com.tangkinhcac.app.data.model.CommunityUpload
+import com.tangkinhcac.app.data.repository.AuthRepository
 import com.tangkinhcac.app.data.repository.CommunityError
 import com.tangkinhcac.app.data.repository.CommunityRepository
 import com.tangkinhcac.app.data.repository.CommunityResult
@@ -13,6 +14,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 data class CommunityComposerState(
+    val authorName: String? = null,
     val body: String = "",
     val visibility: String = "public",
     val published: Boolean = false,
@@ -36,6 +38,7 @@ data class CommunityComposerState(
 class CommunityComposerViewModel(
     private val repository: CommunityRepository,
     private val postId: Long?,
+    auth: AuthRepository? = null,
 ) : ViewModel() {
     private val _state = MutableStateFlow(CommunityComposerState(loaded = postId == null))
     val state = _state.asStateFlow()
@@ -45,6 +48,14 @@ class CommunityComposerViewModel(
     private var bookGeneration = 0
     private var cleared = false
     private var retryAt = 0L
+
+    init {
+        auth?.getCurrentUser {
+            if (!cleared && it is AuthRepository.CurrentUserResult.Success) {
+                _state.value = _state.value.copy(authorName = it.user.fullName)
+            }
+        }
+    }
 
     fun load() {
         if (_state.value.isLoading) return

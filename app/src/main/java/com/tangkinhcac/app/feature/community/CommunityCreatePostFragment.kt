@@ -3,7 +3,10 @@ package com.tangkinhcac.app.feature.community
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Bundle
+import android.text.InputFilter
+import android.view.LayoutInflater
 import android.view.View
+import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -30,10 +33,18 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 
-class CommunityCreatePostFragment : Fragment(R.layout.fragment_community_screen) {
+class CommunityCreatePostFragment : Fragment(R.layout.fragment_community_create_post) {
     private val postId get() = arguments?.getLong("post_id")?.takeIf { it > 0 }
     private val viewModel: CommunityComposerViewModel by viewModels {
-        viewModelFactory { initializer { CommunityComposerViewModel(communityApp.communityRepository, postId) } }
+        viewModelFactory {
+            initializer {
+                CommunityComposerViewModel(
+                    communityApp.communityRepository,
+                    postId,
+                    communityApp.authRepository,
+                )
+            }
+        }
     }
     private val imagePicker =
         registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
@@ -52,55 +63,53 @@ class CommunityCreatePostFragment : Fragment(R.layout.fragment_community_screen)
         view.findViewById<View>(R.id.community_screen_back).setOnClickListener { back() }
         view.findViewById<View>(R.id.community_screen_menu).isVisible = false
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner) { back() }
-        val entries = view.findViewById<LinearLayout>(R.id.community_screen_entries)
-        val input =
-            communityInput(R.string.community_create_content_hint, true, 5000).apply {
-                id = R.id.community_editor_input
-                minLines = 5
-                setText(viewModel.state.value.body)
-                doAfterTextChanged { viewModel.body(it.toString()) }
-            }
-        entries.addView(input)
+        val input = view.findViewById<EditText>(R.id.community_editor_input)
+        input.filters = arrayOf(InputFilter.LengthFilter(5000))
+        input.setText(viewModel.state.value.body)
+        input.doAfterTextChanged { viewModel.body(it.toString()) }
         val visibility =
-            communityButton("") {
-                val options =
-                    arrayOf(
-                        getString(R.string.community_create_audience_public),
-                        getString(R.string.community_create_audience_private),
-                    )
-                MaterialAlertDialogBuilder(requireContext())
-                    .setTitle(R.string.community_create_audience)
-                    .setSingleChoiceItems(
-                        options,
-                        if (viewModel.state.value.visibility ==
-                            "private"
-                        ) {
-                            1
-                        } else {
-                            0
-                        },
-                    ) { dialog, index ->
-                        viewModel.visibility(if (index == 0) "public" else "private")
-                        dialog.dismiss()
-                    }.show()
+            view.findViewById<TextView>(R.id.community_create_audience_value).apply {
+                setOnClickListener {
+                    val options =
+                        arrayOf(
+                            getString(R.string.community_create_audience_public),
+                            getString(R.string.community_create_audience_private),
+                        )
+                    MaterialAlertDialogBuilder(requireContext())
+                        .setTitle(R.string.community_create_audience)
+                        .setSingleChoiceItems(
+                            options,
+                            if (viewModel.state.value.visibility ==
+                                "private"
+                            ) {
+                                1
+                            } else {
+                                0
+                            },
+                        ) { dialog, index ->
+                            viewModel.visibility(if (index == 0) "public" else "private")
+                            dialog.dismiss()
+                        }.show()
+                }
             }
-        entries.addView(visibility)
-        val book = communityButton("") { showBookPicker() }
-        entries.addView(book)
-        val topics = communityButton("") { showTopics() }
-        entries.addView(topics)
-        val addImage =
-            communityButton(getString(R.string.community_create_add_photo)) {
-                if (!viewModel.state.value.isPreparingImage) imagePicker.launch("image/*")
-            }
-        entries.addView(addImage)
-        val images = communityColumn()
-        entries.addView(images)
-        val footer = view.findViewById<LinearLayout>(R.id.community_screen_footer)
-        val saveDraft = communityButton(getString(R.string.community_create_save_draft)) { viewModel.save(false) }
-        val publish = communityButton(getString(R.string.community_create_publish)) { viewModel.save(true) }
-        footer.addView(saveDraft)
-        footer.addView(publish)
+        view.findViewById<View>(R.id.community_create_audience_option).setOnClickListener {
+            if (visibility.isEnabled) visibility.performClick()
+        }
+        val book = view.findViewById<TextView>(R.id.community_create_book_value)
+        view.findViewById<View>(R.id.community_create_book_option).setOnClickListener {
+            if (book.isEnabled) showBookPicker()
+        }
+        val topics = view.findViewById<TextView>(R.id.community_create_topics_value)
+        view.findViewById<View>(R.id.community_create_topics_option).setOnClickListener {
+            if (topics.isEnabled) showTopics()
+        }
+        val addImage = view.findViewById<View>(R.id.community_create_photo_option)
+        addImage.setOnClickListener { imagePicker.launch("image/*") }
+        val images = view.findViewById<LinearLayout>(R.id.community_create_images)
+        val saveDraft = view.findViewById<TextView>(R.id.community_create_draft)
+        saveDraft.setOnClickListener { viewModel.save(false) }
+        val publish = view.findViewById<TextView>(R.id.community_create_publish)
+        publish.setOnClickListener { viewModel.save(true) }
         var previousImages = viewModel.state.value.images
         var imagesRendered = false
         viewLifecycleOwner.lifecycleScope.launch {
@@ -121,6 +130,10 @@ class CommunityCreatePostFragment : Fragment(R.layout.fragment_community_screen)
                             !state.isSaving &&
                             !state.isUploading &&
                             !state.isPreparingImage
+                    view.findViewById<TextView>(R.id.community_create_author).apply {
+                        text = state.authorName
+                        isVisible = state.authorName != null
+                    }
                     input.isEnabled = enabled
                     visibility.isEnabled = enabled
                     book.isEnabled = enabled
@@ -141,7 +154,7 @@ class CommunityCreatePostFragment : Fragment(R.layout.fragment_community_screen)
                             R.string.community_create_audience_private
                         },
                     )
-                    book.text = state.book?.title ?: getString(R.string.community_create_work)
+                    book.text = state.book?.title ?: getString(R.string.social_no_book)
                     topics.text = getString(R.string.social_topics_selected, state.selectedTopics.size)
                     view.findViewById<View>(R.id.community_screen_progress).isVisible =
                         state.isLoading ||
@@ -151,20 +164,24 @@ class CommunityCreatePostFragment : Fragment(R.layout.fragment_community_screen)
                     if (!imagesRendered || previousImages != state.images) {
                         images.removeAllViews()
                         state.images.forEach { image ->
-                            val preview =
-                                ImageView(requireContext()).apply {
-                                    layoutParams = LinearLayout.LayoutParams(-1, dp(180))
-                                    scaleType = ImageView.ScaleType.CENTER_CROP
-                                    contentDescription = getString(R.string.community_create_selected_photo)
-                                    setOnClickListener { showCommunityImage(image.url) }
-                                }
+                            val item =
+                                LayoutInflater
+                                    .from(
+                                        requireContext(),
+                                    ).inflate(R.layout.item_community_editor_image, images, false)
+                            val preview = item.findViewById<ImageView>(R.id.community_create_photo_preview)
+                            preview.setOnClickListener { showCommunityImage(image.url) }
                             communityImage(preview, image.url)
-                            images.addView(preview)
-                            images.addView(
-                                communityButton(
-                                    getString(R.string.community_create_remove_photo),
-                                ) { viewModel.removeImage(image.id) },
-                            )
+                            item.findViewById<View>(R.id.community_create_remove_photo).setOnClickListener {
+                                if (viewModel.state.value.isSaving ||
+                                    viewModel.state.value.isUploading ||
+                                    viewModel.state.value.isPreparingImage
+                                ) {
+                                    return@setOnClickListener
+                                }
+                                viewModel.removeImage(image.id)
+                            }
+                            images.addView(item)
                         }
                         previousImages = state.images
                         imagesRendered = true

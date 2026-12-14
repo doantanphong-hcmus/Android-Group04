@@ -19,6 +19,11 @@ class CommunityViewModelsTest {
     private val gateway = FakeCommunityGateway()
     private val repository = BackendCommunityRepository(gateway)
 
+    @Test fun `composer displays the authenticated author`() {
+        val model = CommunityComposerViewModel(repository, null, CommunityTestAuth())
+        assertEquals("Reader", model.state.value.authorName)
+    }
+
     @Test fun `switching feeds ignores late responses from the previous feed`() {
         val model = CommunityFeedViewModel(repository, CommunityTestAuth())
         model.select(CommunityFeed.PUBLIC)

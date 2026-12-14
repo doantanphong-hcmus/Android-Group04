@@ -28,9 +28,10 @@ import com.tangkinhcac.app.feature.community.openCommunityCollection
 import com.tangkinhcac.app.feature.home.HomeFragment
 import com.tangkinhcac.app.feature.library.BookDetailFragment
 import com.tangkinhcac.app.feature.library.LibrarySearchCatalog
+import com.tangkinhcac.app.feature.payment.openPayment
 import java.util.Locale
 
-/** Profile prototype: account and catalog data are live; personal collections and payments are previews. */
+/** Account profile with links to server-backed purchases and membership. */
 class ProfileFragment : Fragment() {
     private lateinit var root: LinearLayout
     private val history = mutableListOf<String>()
@@ -40,12 +41,8 @@ class ProfileFragment : Fragment() {
     private val language: String
         get() = AppCompatDelegate.getApplicationLocales()[0]?.language ?: "vi"
     private var selectedLanguage = language
-    private var shelfTab = 0
     private var progressTab = 0
     private var noteTab = 0
-    private var quantity = 200
-    private var vipMonths = 1
-    private var unlockWithVip = false
     private var selectedPhoto: android.net.Uri? = null
     private var editingCover = false
     private val photoPicker =
@@ -75,7 +72,27 @@ class ProfileFragment : Fragment() {
     ) {
         super.onViewCreated(view, savedInstanceState)
         screen = savedInstanceState?.getString("profile_screen") ?: screen
-        if (screen in setOf("public", "activity", "filter", "posts")) screen = "profile"
+        if (screen in
+            setOf(
+                "public",
+                "activity",
+                "filter",
+                "posts",
+                "wallet",
+                "topup",
+                "pending",
+                "success",
+                "failed",
+                "vip",
+                "renew",
+                "vip_history",
+                "unlock",
+                "insufficient",
+            )
+        ) {
+            screen =
+                "profile"
+        }
         selectedLanguage = savedInstanceState?.getString("profile_selected_language") ?: language
         render()
         requireActivity().onBackPressedDispatcher.addCallback(
@@ -124,6 +141,14 @@ class ProfileFragment : Fragment() {
 
     private fun open(next: String) {
         when (next) {
+            "wallet" -> {
+                openPayment("orders")
+                return
+            }
+            "vip" -> {
+                openPayment("vip")
+                return
+            }
             "public" -> {
                 user?.let { openCommunityAuthor(it.id) }
                 return
@@ -168,37 +193,6 @@ class ProfileFragment : Fragment() {
             "progress" -> progress(body)
             "shelf" -> shelf(body)
             "notes" -> notes(body)
-            "wallet" -> wallet(body)
-            "topup" -> topup(body)
-            "pending" ->
-                result(
-                    body,
-                    getString(R.string.profile_dang_cho_xac_nhan),
-                    getString(R.string.profile_so_du_cap_nhat_sau_khi_thanh_toan_duoc_xac_nhan),
-                    getString(R.string.profile_kiem_tra_trang_thai),
-                    "failed",
-                )
-            "success" ->
-                result(
-                    body,
-                    getString(R.string.profile_nap_thanh_cong),
-                    getString(R.string.profile_so_ngan_luong_vua_nap_da_duoc_cong_vao_vi),
-                    getString(R.string.profile_ve_ngan_luong),
-                    "wallet",
-                )
-            "failed" ->
-                result(
-                    body,
-                    getString(R.string.profile_nap_chua_thanh_cong),
-                    getString(R.string.profile_so_du_vi_chua_thay_doi_kiem_tra_lai_giao_dich_truoc_khi_thu_lai),
-                    getString(R.string.profile_thu_lai),
-                    "topup",
-                )
-            "vip" -> vip(body)
-            "renew" -> renew(body)
-            "vip_history" -> vipHistory(body)
-            "unlock" -> unlock(body)
-            "insufficient" -> insufficient(body)
             "settings" -> settings(body)
             "language" -> language(body)
             "privacy" -> privacy(body)
@@ -234,15 +228,6 @@ class ProfileFragment : Fragment() {
                 "activity" -> getString(R.string.profile_nhat_ky_hoat_dong)
                 "filter" -> getString(R.string.profile_loc_nhat_ky)
                 "posts" -> getString(R.string.profile_bai_viet_danh_gia)
-                "wallet" -> getString(R.string.profile_ngan_luong)
-                "topup" -> getString(R.string.profile_nap_ngan_luong)
-                "pending" -> getString(R.string.profile_xac_nhan_nap)
-                "success", "failed" -> getString(R.string.profile_ket_qua_nap)
-                "vip" -> getString(R.string.profile_hoi_vien_vip)
-                "renew" -> getString(R.string.profile_gia_han_vip)
-                "vip_history" -> getString(R.string.profile_lich_su_vip)
-                "unlock" -> getString(R.string.profile_mo_khoa_tac_pham)
-                "insufficient" -> getString(R.string.profile_mua_le_tac_pham)
                 "settings" -> getString(R.string.profile_cai_dat)
                 "language" -> getString(R.string.profile_ngon_ngu)
                 "privacy" -> getString(R.string.profile_quyen_rieng_tu)
@@ -320,7 +305,7 @@ class ProfileFragment : Fragment() {
         body.addView(actions.withTop(14))
         val summary = horizontal().apply { background = shape(R.color.profile_panel, 14) }
         summary.addView(
-            summaryCell(getString(R.string.profile_120_ngan_luong), getString(R.string.profile_so_du_minh_hoa)) {
+            summaryCell(getString(R.string.payment_history), "") {
                 open("wallet")
             },
             LinearLayout.LayoutParams(0, dp(66), 1f),
@@ -515,50 +500,16 @@ class ProfileFragment : Fragment() {
     }
 
     private fun shelf(body: LinearLayout) {
+        body.addView(button(getString(R.string.payment_owned_books), true) { openPayment("library") }.withTop(12))
         previewNote(body)
-        tabs(body, listOf(getString(R.string.profile_yeu_thich), getString(R.string.profile_da_mua)), shelfTab) {
-            shelfTab = it
-            render()
-        }
-        if (shelfTab == 0) {
-            bookCard(body, "truyen-kieu", "", getString(R.string.profile_doc_tiep)) { openBook("truyen-kieu") }
-            bookCard(
-                body,
-                "truyen-ky-man-luc",
-                "",
-                getString(R.string.profile_mo_tac_pham),
-            ) { openBook("truyen-ky-man-luc") }
-            bookCard(
-                body,
-                "tam-quoc-dien-nghia",
-                getString(R.string.profile_sach_vip),
-                getString(R.string.profile_xem_quyen_truy_cap),
-            ) {
-                open("unlock")
-            }
-        } else {
-            bookCard(
-                body,
-                "thuy-hu",
-                getString(R.string.profile_so_huu_vinh_vien),
-                getString(R.string.profile_doc_nghe),
-            ) {
-                openBook("thuy-hu")
-            }
-            bookCard(
-                body,
-                "tay-du-ky",
-                getString(R.string.profile_so_huu_vinh_vien),
-                getString(R.string.profile_doc_nghe),
-            ) {
-                openBook("tay-du-ky")
-            }
-            card(
-                body,
-                getString(R.string.profile_doc_va_nghe_bat_cu_luc_nao),
-                getString(R.string.profile_cac_tac_pham_tren_van_mo_duoc_sau_khi_vip_het_han),
-            )
-        }
+        section(body, getString(R.string.profile_yeu_thich))
+        bookCard(body, "truyen-kieu", "", getString(R.string.profile_doc_tiep)) { openBook("truyen-kieu") }
+        bookCard(
+            body,
+            "truyen-ky-man-luc",
+            "",
+            getString(R.string.profile_mo_tac_pham),
+        ) { openBook("truyen-ky-man-luc") }
     }
 
     private fun notes(body: LinearLayout) {
@@ -586,218 +537,6 @@ class ProfileFragment : Fragment() {
                 getString(R.string.profile_mo_vi_tri_da_luu),
             ) { openBook("truyen-kieu") }
         }
-    }
-
-    private fun wallet(body: LinearLayout) {
-        previewNote(body)
-        card(
-            body,
-            getString(R.string.profile_so_du_hien_tai),
-            getString(R.string.profile_120_ngan_luong_du_lieu_minh_hoa),
-            getString(R.string.profile_nap_ngan_luong),
-        ) {
-            open("topup")
-        }
-        section(body, getString(R.string.profile_lich_su_giao_dich))
-        group(
-            body,
-            listOf(
-                row(
-                    getString(R.string.profile_mua_thuy_hu),
-                    R.drawable.ic_profile_book,
-                    getString(R.string.profile_27_11_2026_thanh_cong_80),
-                ) {
-                    open("unlock")
-                },
-                row(
-                    getString(R.string.profile_nap_ngan_luong),
-                    R.drawable.ic_profile_coins,
-                    getString(R.string.profile_25_11_2026_thanh_cong_200),
-                ) { open("success") },
-                row(
-                    getString(R.string.profile_nap_ngan_luong),
-                    R.drawable.ic_profile_coins,
-                    getString(R.string.profile_24_11_2026_that_bai_0),
-                ) {
-                    open("failed")
-                },
-            ),
-        )
-    }
-
-    private fun topup(body: LinearLayout) {
-        section(body, getString(R.string.profile_chon_so_luong))
-        listOf(100, 200, 500).forEach { amount ->
-            body.addView(
-                choice(getString(R.string.profile_coins_format, amount), quantity == amount) {
-                    quantity =
-                        amount
-                    ; render()
-                }.withTop(8),
-            )
-        }
-        card(
-            body,
-            getString(R.string.profile_tam_tinh),
-            getString(R.string.profile_price_preview_format, quantity * 200),
-            getString(R.string.profile_tiep_tuc),
-        ) {
-            open("pending")
-        }
-    }
-
-    private fun result(
-        body: LinearLayout,
-        title: String,
-        detail: String,
-        action: String,
-        next: String,
-    ) {
-        body.addView(
-            label(
-                if (screen ==
-                    "failed"
-                ) {
-                    getString(R.string.profile_)
-                } else if (screen == "pending") {
-                    "◷"
-                } else {
-                    "✓"
-                },
-                46,
-                false,
-                false,
-            ).apply {
-                gravity = Gravity.CENTER
-                setTextColor(color(R.color.profile_accent))
-            },
-            LinearLayout.LayoutParams(-1, dp(110)).apply { topMargin = dp(50) },
-        )
-        body.addView(label(title, 24, true, true).apply { gravity = Gravity.CENTER })
-        body.addView(label(detail, 14, false, false).apply { gravity = Gravity.CENTER }.withTop(10))
-        body.addView(button(action, true) { open(next) }.withTop(22))
-        if (screen ==
-            "pending"
-        ) {
-            body.addView(
-                button(getString(R.string.profile_xem_trang_thai_that_bai), false) { open("failed") }.withTop(16),
-            )
-        }
-        if (screen ==
-            "failed"
-        ) {
-            body.addView(
-                button(getString(R.string.profile_ve_lich_su_giao_dich), false) { open("wallet") }.withTop(16),
-            )
-        }
-    }
-
-    private fun vip(body: LinearLayout) {
-        val active = user?.isVip == true
-        card(
-            body,
-            getString(R.string.profile_hoi_vien_tang_kinh_cac),
-            if (active) {
-                getString(
-                    R.string.profile_dang_hoat_dong_quyen_vip_cua_tai_khoan_hien_tai,
-                )
-            } else {
-                getString(R.string.profile_chua_co_hoi_vien_vip)
-            },
-            getString(if (active) R.string.profile_vip_renew else R.string.profile_vip_register),
-        ) {
-            open("renew")
-        }
-        group(
-            body,
-            listOf(
-                row(getString(R.string.profile_lich_su_dang_ky), R.drawable.ic_profile_clock) { open("vip_history") },
-                row(getString(R.string.profile_xem_sach_da_mua), R.drawable.ic_profile_book) {
-                    shelfTab = 1
-                    open("shelf")
-                },
-            ),
-        )
-        section(body, getString(R.string.profile_quyen_truy_cap))
-        card(
-            body,
-            getString(R.string.profile_sach_mua_le_van_thuoc_ve_ban),
-            getString(R.string.profile_mo_tu_sach_da_mua_de_doc_va_nghe_cac_tac_pham_da_so_huu),
-        )
-    }
-
-    private fun renew(body: LinearLayout) {
-        section(body, getString(R.string.profile_chon_thoi_han))
-        listOf(1, 3).forEach { months ->
-            body.addView(
-                choice(getString(R.string.profile_months_format, months), vipMonths == months) {
-                    vipMonths = months
-                    render()
-                }.withTop(8),
-            )
-        }
-        card(
-            body,
-            getString(R.string.profile_gia_chua_chot),
-            getString(R.string.profile_thoi_han_minh_hoa_cho_tai_khoan_con_vip),
-            getString(R.string.profile_xem_xac_nhan_gia_han),
-        ) { open("pending") }
-    }
-
-    private fun vipHistory(body: LinearLayout) {
-        previewNote(body)
-        card(
-            body,
-            "20/11/2026 – 20/12/2026",
-            getString(R.string.profile_hoi_vien_1_thang_dang_hoat_dong_du_lieu_minh_hoa),
-        )
-        card(body, "20/10/2026 – 20/11/2026", getString(R.string.profile_hoi_vien_1_thang_da_het_han_du_lieu_minh_hoa))
-    }
-
-    private fun unlock(body: LinearLayout) {
-        bookCard(body, "tam-quoc-dien-nghia", getString(R.string.profile_sach_vip)) { openBook("tam-quoc-dien-nghia") }
-        body.addView(
-            choice(
-                getString(R.string.profile_mua_le_bang_ngan_luong_doc_va_nghe_vinh_vien_160_ngan_luong),
-                !unlockWithVip,
-            ) {
-                unlockWithVip =
-                    false
-                ; render()
-            }.withTop(12),
-        )
-        body.addView(
-            choice(getString(R.string.profile_dung_hoi_vien_vip_doc_va_nghe_trong_thoi_han_hoi_vien), unlockWithVip) {
-                unlockWithVip =
-                    true
-                ; render()
-            }.withTop(8),
-        )
-        body.addView(
-            button(
-                if (unlockWithVip) {
-                    getString(
-                        R.string.profile_tiep_tuc_voi_vip,
-                    )
-                } else {
-                    getString(R.string.profile_tiep_tuc_mua_le)
-                },
-                true,
-            ) {
-                if (unlockWithVip) open("vip") else open("insufficient")
-            }.withTop(10),
-        )
-    }
-
-    private fun insufficient(body: LinearLayout) {
-        bookCard(body, "tam-quoc-dien-nghia", "") { openBook("tam-quoc-dien-nghia") }
-        card(
-            body,
-            getString(R.string.profile_thieu_40_ngan_luong),
-            getString(R.string.profile_gia_sach_160_so_du_minh_hoa_120_tac_pham_chua_duoc_mo_khoa),
-        )
-        body.addView(button(getString(R.string.profile_nap_them_ngan_luong), true) { open("topup") }.withTop(12))
-        body.addView(button(getString(R.string.profile_xem_hoi_vien_vip), false) { open("vip") }.withTop(8))
     }
 
     private fun settings(body: LinearLayout) {

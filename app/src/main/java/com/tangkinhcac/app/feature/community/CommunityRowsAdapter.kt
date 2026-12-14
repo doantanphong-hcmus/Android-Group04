@@ -82,7 +82,6 @@ internal fun Fragment.communityList(
     root: View,
     adapter: CommunityRowsAdapter,
 ): RecyclerView {
-    root.findViewById<View>(R.id.community_screen_scroll).isVisible = false
     val container = root.findViewById<FrameLayout>(R.id.community_screen_list)
     container.isVisible = true
     return RecyclerView(requireContext()).apply {

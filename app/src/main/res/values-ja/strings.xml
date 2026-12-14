@@ -504,4 +504,9 @@
     <string name="payment_access_vip">VIPで利用中</string>
     <string name="payment_access_locked">この作品を読む・聴く権限がありません。</string>
     <string name="payment_access_loading">価格と利用権を読み込み中…</string>
+    <string name="community_create_post_content_description">投稿を作成</string>
+    <string name="community_subtitle">ともに読み、考え、語り合う。</string>
+    <string name="community_composer_hint">作品について何を考えていますか？</string>
+    <string name="community_add_photo_content_description">画像を追加</string>
+    <string name="community_create_photo">画像</string>
 </resources>

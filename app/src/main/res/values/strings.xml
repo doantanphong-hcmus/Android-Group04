@@ -531,4 +531,9 @@
     <string name="payment_access_vip">Đang truy cập bằng VIP</string>
     <string name="payment_access_locked">Chưa có quyền đọc/nghe tác phẩm này.</string>
     <string name="payment_access_loading">Đang tải giá và quyền truy cập…</string>
+    <string name="community_create_post_content_description">Tạo bài viết</string>
+    <string name="community_subtitle">Cùng đọc, cùng nghĩ, cùng bàn luận.</string>
+    <string name="community_composer_hint">Bạn đang nghĩ gì về một tác phẩm?</string>
+    <string name="community_add_photo_content_description">Thêm ảnh</string>
+    <string name="community_create_photo">Ảnh</string>
 </resources>

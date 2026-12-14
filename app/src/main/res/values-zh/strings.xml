@@ -504,4 +504,9 @@
     <string name="payment_access_vip">通过VIP访问</string>
     <string name="payment_access_locked">尚无本作品的阅读或收听权限。</string>
     <string name="payment_access_loading">正在加载价格和访问权限…</string>
+    <string name="community_create_post_content_description">发帖</string>
+    <string name="community_subtitle">一起阅读、思考、交流。</string>
+    <string name="community_composer_hint">您对哪部作品有想法？</string>
+    <string name="community_add_photo_content_description">添加图片</string>
+    <string name="community_create_photo">图片</string>
 </resources>

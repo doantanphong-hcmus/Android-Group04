@@ -504,4 +504,9 @@
     <string name="payment_access_vip">VIP로 이용 중</string>
     <string name="payment_access_locked">이 작품의 읽기 및 듣기 권한이 없습니다.</string>
     <string name="payment_access_loading">가격 및 이용 권한 불러오는 중…</string>
+    <string name="community_create_post_content_description">글 쓰기</string>
+    <string name="community_subtitle">함께 읽고, 생각하고, 이야기해요.</string>
+    <string name="community_composer_hint">작품에 대해 어떤 생각이 드나요?</string>
+    <string name="community_add_photo_content_description">사진 추가</string>
+    <string name="community_create_photo">사진</string>
 </resources>

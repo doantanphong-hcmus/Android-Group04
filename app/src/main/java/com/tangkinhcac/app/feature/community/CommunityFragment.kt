@@ -1,12 +1,11 @@
 package com.tangkinhcac.app.feature.community
 
 import android.os.Bundle
+import android.view.LayoutInflater
 import android.view.View
-import android.view.inputmethod.EditorInfo
 import android.widget.Button
-import android.widget.HorizontalScrollView
-import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -24,7 +23,7 @@ import com.tangkinhcac.app.data.repository.CommunityFeed
 import com.tangkinhcac.app.ui.applySystemBarPadding
 import kotlinx.coroutines.launch
 
-class CommunityFragment : Fragment(R.layout.fragment_community_screen) {
+class CommunityFragment : Fragment(R.layout.fragment_community) {
     private val viewModel: CommunityFeedViewModel by viewModels {
         viewModelFactory {
             initializer {
@@ -49,26 +48,31 @@ class CommunityFragment : Fragment(R.layout.fragment_community_screen) {
         previous = null
         rowsAdapter = CommunityRowsAdapter()
         rowsView = communityList(view, checkNotNull(rowsAdapter))
+        rowsView?.apply {
+            clipToPadding = false
+            setPadding(0, 0, 0, dp(80))
+        }
         if (parentFragment !is com.tangkinhcac.app.feature.home.HomeFragment) view.applySystemBarPadding()
         view.findViewById<View>(R.id.community_screen_back).apply {
             isVisible = arguments != null
             setOnClickListener { requireActivity().findNavController(R.id.main_nav_host).navigateUp() }
         }
+        view.findViewById<View>(R.id.community_feed_toolbar).isVisible = arguments != null
         view.findViewById<View>(R.id.community_screen_menu).setOnClickListener {
-            if (viewModel.notificationsOnly) viewModel.readAll() else openCommunityNotifications()
+            if (viewModel.notificationsOnly) viewModel.readAll() else showFeedMenu()
         }
-        view.findViewById<View>(R.id.community_screen_menu).isVisible =
-            parentFragment !is com.tangkinhcac.app.feature.home.HomeFragment
         view.findViewById<View>(R.id.community_screen_menu).contentDescription =
             getString(
                 if (viewModel.notificationsOnly) {
                     R.string.social_read_all
                 } else {
-                    R.string.community_notification_content_description
+                    R.string.community_more_content_description
                 },
             )
-        val controls = view.findViewById<LinearLayout>(R.id.community_screen_controls)
-        if (!viewModel.notificationsOnly) bindControls(controls)
+        view.findViewById<View>(R.id.community_create_post).apply {
+            isVisible = !viewModel.notificationsOnly
+            setOnClickListener { openCommunityEditor() }
+        }
         view.findViewById<Button>(R.id.community_screen_more).setOnClickListener { viewModel.more() }
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -96,69 +100,78 @@ class CommunityFragment : Fragment(R.layout.fragment_community_screen) {
         super.onDestroyView()
     }
 
-    private fun bindControls(controls: LinearLayout) {
-        if (arguments?.getString("feed") != "AUTHOR") {
-            val feeds =
-                listOf(
-                    CommunityFeed.PUBLIC,
-                    CommunityFeed.DISCOVER,
-                    CommunityFeed.FOLLOWING,
-                    CommunityFeed.OWN,
-                    CommunityFeed.DRAFTS,
-                    CommunityFeed.SAVED,
+    private fun showFeedMenu() {
+        val labels =
+            arrayOf(
+                R.string.social_search,
+                R.string.social_own_posts,
+                R.string.community_create_save_draft,
+                R.string.social_saved,
+                R.string.community_notification_content_description,
+                R.string.social_refresh,
+            )
+        MaterialAlertDialogBuilder(requireContext())
+            .setItems(labels.map(::getString).toTypedArray()) { _, index ->
+                when (index) {
+                    0 -> {
+                        val query = communityInput(R.string.social_search)
+                        MaterialAlertDialogBuilder(requireContext())
+                            .setTitle(R.string.social_search)
+                            .setView(query)
+                            .setPositiveButton(R.string.social_search) { _, _ ->
+                                viewModel.select(CommunityFeed.SEARCH, query.text.toString())
+                            }.setNegativeButton(R.string.social_cancel, null)
+                            .show()
+                    }
+                    1 -> viewModel.select(CommunityFeed.OWN)
+                    2 -> viewModel.select(CommunityFeed.DRAFTS)
+                    3 -> viewModel.select(CommunityFeed.SAVED)
+                    4 -> openCommunityNotifications()
+                    5 -> viewModel.refresh()
+                }
+            }.show()
+    }
+
+    private fun feedHeader(state: CommunityFeedState): View {
+        val header =
+            LayoutInflater.from(requireContext()).inflate(
+                R.layout.view_community_feed_header,
+                communityColumn(),
+                false,
+            )
+        header.findViewById<View>(R.id.community_composer).setOnClickListener { openCommunityEditor() }
+        header.findViewById<View>(R.id.community_feed_menu).setOnClickListener { showFeedMenu() }
+        val tabs =
+            listOf(
+                R.id.community_tab_timeline to CommunityFeed.PUBLIC,
+                R.id.community_tab_explore to CommunityFeed.DISCOVER,
+                R.id.community_tab_following to CommunityFeed.FOLLOWING,
+                R.id.community_tab_topics to CommunityFeed.TOPIC,
+            )
+        tabs.forEach { (id, feed) ->
+            header.findViewById<TextView>(id).apply {
+                val selected = state.feed == feed
+                isSelected = selected
+                setBackgroundResource(if (selected) R.drawable.bg_community_tab_selected else 0)
+                setTextColor(
+                    ContextCompat.getColor(
+                        context,
+                        if (selected) android.R.color.white else R.color.community_text_primary,
+                    ),
                 )
-            val labels =
-                listOf(
-                    R.string.community_tab_timeline,
-                    R.string.community_tab_explore,
-                    R.string.community_tab_following,
-                    R.string.social_own_posts,
-                    R.string.community_create_save_draft,
-                    R.string.social_saved,
-                )
-            controls.addView(
-                communityButton(getString(R.string.social_feed)) {
-                    MaterialAlertDialogBuilder(requireContext())
-                        .setTitle(R.string.social_feed)
-                        .setItems(labels.map(::getString).toTypedArray()) { _, index -> viewModel.select(feeds[index]) }
-                        .show()
-                },
-            )
-            val searchRow = communityRow()
-            val query = communityInput(R.string.social_search)
-            query.setSingleLine()
-            query.imeOptions = EditorInfo.IME_ACTION_SEARCH
-            query.setText(
-                viewModel.state.value.key
-                    .takeIf { viewModel.state.value.feed == CommunityFeed.SEARCH }
-                    .orEmpty(),
-            )
-            searchRow.addView(query, LinearLayout.LayoutParams(0, -2, 1f))
-            searchRow.addView(
-                communityButton(getString(R.string.social_search)) {
-                    viewModel.select(CommunityFeed.SEARCH, query.text.toString())
-                },
-            )
-            query.setOnEditorActionListener { _, action, _ ->
-                if (action == EditorInfo.IME_ACTION_SEARCH) {
-                    viewModel.select(CommunityFeed.SEARCH, query.text.toString())
-                    true
-                } else {
-                    false
+                if (selected) setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, 0, 0)
+                setOnClickListener {
+                    if (feed == CommunityFeed.TOPIC) {
+                        choosingTopic = true
+                        viewModel.loadTopics()
+                    } else {
+                        viewModel.select(feed)
+                    }
                 }
             }
-            controls.addView(searchRow)
         }
-        val actions = communityRow()
-        actions.addView(communityButton(getString(R.string.community_create_title)) { openCommunityEditor() })
-        actions.addView(
-            communityButton(getString(R.string.community_tab_topics)) {
-                choosingTopic = true
-                viewModel.loadTopics()
-            },
-        )
-        actions.addView(communityButton(getString(R.string.social_refresh)) { viewModel.refresh() })
-        controls.addView(HorizontalScrollView(requireContext()).apply { addView(actions) })
+        header.findViewById<View>(R.id.community_tab_underline).isVisible = state.feed == CommunityFeed.PUBLIC
+        return header
     }
 
     private fun render(
@@ -187,10 +200,21 @@ class CommunityFragment : Fragment(R.layout.fragment_community_screen) {
                 state.feed == CommunityFeed.DISCOVER -> getString(R.string.community_tab_explore)
                 else -> getString(R.string.community_title)
             }
+        root.findViewById<View>(R.id.community_feed_toolbar).isVisible =
+            arguments != null ||
+            state.feed in
+            setOf(
+                CommunityFeed.SEARCH,
+                CommunityFeed.OWN,
+                CommunityFeed.DRAFTS,
+                CommunityFeed.SAVED,
+                CommunityFeed.TOPIC,
+            )
         communityStatus(root, state.error, !state.isLoading && state.posts.isEmpty() && state.notifications.isEmpty()) {
             viewModel.refresh()
         }
-        if (previous?.posts != state.posts ||
+        if (previous?.feed != state.feed ||
+            previous?.posts != state.posts ||
             previous?.notifications != state.notifications ||
             previous?.profile != state.profile ||
             previous?.busy != state.busy ||
@@ -219,6 +243,9 @@ class CommunityFragment : Fragment(R.layout.fragment_community_screen) {
 
     private fun renderEntries(state: CommunityFeedState) {
         val rows = mutableListOf<CommunityRow>()
+        if (!viewModel.notificationsOnly && state.feed != CommunityFeed.AUTHOR) {
+            rows.add(CommunityRow("header", listOf(state.feed)) { feedHeader(state) })
+        }
         state.profile?.let { profile ->
             rows.add(
                 CommunityRow("profile", listOf(profile, state.userId, state.busy)) {

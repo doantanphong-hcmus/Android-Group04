@@ -19,9 +19,13 @@ retrofit = "3.0.0"
 okhttp = "5.5.1"
 gson = "2.15.0"
 media3 = "1.11.1"
+camerax = "1.7.0"
 
 [libraries]
 zxing-core = { module = "com.google.zxing:core", version = "3.5.3" }
+mlkit-barcode = { module = "com.google.mlkit:barcode-scanning", version = "17.3.0" }
+androidx-camera-camera2 = { module = "androidx.camera:camera-camera2", version.ref = "camerax" }
+androidx-camera-view = { module = "androidx.camera:camera-view", version.ref = "camerax" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }

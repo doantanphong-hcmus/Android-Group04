@@ -37,6 +37,137 @@ import kotlin.concurrent.thread
 
 /** Uses only an emulator-local fixture, never a real bank or payment service. */
 class PaymentFlowTest {
+    @Test fun homeShowsDiscoveryAndLibraryShowsServerOwnedBooks() {
+        assumeTrue(BuildConfig.API_BASE_URL == "http://localhost:18080/api/v1/")
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val context = instrumentation.targetContext
+        if (Build.VERSION.SDK_INT >= 37) {
+            instrumentation.uiAutomation.grantRuntimePermission(
+                context.packageName,
+                Manifest.permission.ACCESS_LOCAL_NETWORK,
+            )
+        }
+        val tokens = KeystoreAuthTokenStore(context)
+        assertTrue(tokens.save("fixture-token"))
+        try {
+            PaymentFixture().use { fixture ->
+                fixture.paid.set(true)
+                ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                    waitUntil {
+                        scenario.onActivity { assertTrue(it.findViewById<View>(R.id.library_search_input).isShown) }
+                    }
+                    screenshot(scenario, "home-discovery.png")
+                    scenario.onActivity { it.findViewById<View>(R.id.navigation_library).performClick() }
+                    waitUntil {
+                        scenario.onActivity { activity ->
+                            assertNotNull(
+                                find(activity.window.decorView) {
+                                    it is TextView && it.text.toString() == "Payment fixture book"
+                                },
+                            )
+                        }
+                    }
+                    scenario.onActivity {
+                        val scanner = it.findViewById<View>(R.id.library_scan_button)
+                        assertTrue(!scanner.isEnabled && !scanner.hasOnClickListeners())
+                        assertTrue(!it.findViewById<View>(R.id.home_header_actions).isShown)
+                    }
+                    screenshot(scenario, "personal-library.png")
+                    scenario.onActivity { activity ->
+                        checkNotNull(
+                            find(activity.window.decorView) {
+                                it.contentDescription == context.getString(R.string.personal_library_history)
+                            },
+                        ).performClick()
+                    }
+                    waitUntil { assertText(scenario, R.string.personal_library_in_progress) }
+                    scenario.recreate()
+                    waitUntil { assertText(scenario, R.string.personal_library_in_progress) }
+                    click(scenario, R.string.payment_owned_books)
+                    waitUntil {
+                        scenario.onActivity { activity ->
+                            assertNotNull(
+                                find(activity.window.decorView) {
+                                    it is TextView && it.text.toString() == "Payment fixture book"
+                                },
+                            )
+                        }
+                    }
+                    click(scenario, R.string.profile_doc_nghe)
+                    waitUntil {
+                        scenario.onActivity { assertTrue(it.findViewById<View>(R.id.book_detail_read).isEnabled) }
+                    }
+                    scenario.onActivity { it.findViewById<View>(R.id.book_detail_back).performClick() }
+                    waitUntil {
+                        scenario.onActivity {
+                            assertTrue(
+                                it.findViewById<View>(R.id.library_shortcuts).isShown,
+                            )
+                        }
+                    }
+                    scenario.onActivity { it.findViewById<View>(R.id.navigation_profile).performClick() }
+                    waitUntil {
+                        scenario.onActivity {
+                            assertNotNull(
+                                it.findViewById<View>(R.id.profile_membership_title),
+                            )
+                        }
+                    }
+                    scenario.onActivity { assertTrue(it.findViewById<View>(R.id.library_shortcuts) == null) }
+                    screenshot(scenario, "profile-account-only.png")
+                }
+            }
+        } finally {
+            tokens.clear()
+        }
+    }
+
+    @Test fun profileCardShowsServerIdentityAndMembership() {
+        assumeTrue(BuildConfig.API_BASE_URL == "http://localhost:18080/api/v1/")
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val context = instrumentation.targetContext
+        if (Build.VERSION.SDK_INT >= 37) {
+            instrumentation.uiAutomation.grantRuntimePermission(
+                context.packageName,
+                Manifest.permission.ACCESS_LOCAL_NETWORK,
+            )
+        }
+        val tokens = KeystoreAuthTokenStore(context)
+        assertTrue(tokens.save("fixture-token"))
+        try {
+            PaymentFixture().use {
+                ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                    waitUntil {
+                        scenario.onActivity {
+                            assertEquals(
+                                R.id.homeFragment,
+                                it.findNavController(R.id.main_nav_host).currentDestination?.id,
+                            )
+                        }
+                    }
+                    scenario.onActivity { it.findViewById<View>(R.id.navigation_profile).performClick() }
+                    waitUntil {
+                        scenario.onActivity {
+                            assertEquals(
+                                context.getString(R.string.profile_hoi_vien_thuong),
+                                it.findViewById<TextView>(R.id.profile_membership_title).text.toString(),
+                            )
+                            assertEquals(
+                                context.getString(R.string.profile_account_identity_format, "fixture.reader", "7"),
+                                it.findViewById<TextView>(R.id.profile_account_identity).text.toString(),
+                            )
+                        }
+                    }
+                    screenshot(scenario, "profile-account.png")
+                    scenario.onActivity { it.findViewById<View>(R.id.profile_membership_action).performClick() }
+                    waitUntil { assertText(scenario, R.string.payment_vip_active) }
+                }
+            }
+        } finally {
+            tokens.clear()
+        }
+    }
+
     @Test fun checkoutRestoresOrderAndOpensOwnedBookAfterServerConfirmation() {
         assumeTrue(BuildConfig.API_BASE_URL == "http://localhost:18080/api/v1/")
         val instrumentation = InstrumentationRegistry.getInstrumentation()
@@ -269,7 +400,19 @@ private class PaymentFixture : AutoCloseable {
                         if (headers["authorization"] == "Bearer fixture-token") authenticated.incrementAndGet()
                         val data =
                             when {
+                                path == "/auth/me" ->
+                                    """
+                                    {"id":7,"username":"fixture.reader","full_name":"Fixture Reader",
+                                    "birth_date":"1990-01-01","phone_number":"0900000000",
+                                    "email":"reader@example.test","role":"reader","membership":"standard"}
+                                    """
                                 path == "/books/tay-du-ky" -> book()
+                                path == "/me/library" ->
+                                    """
+                                    [{"book":{"id":12,"slug":"tay-du-ky","title":"Payment fixture book",
+                                    "access_level":"premium"},"acquired_at":"2026-12-10T07:05:00Z",
+                                    "order_reference":"TKC7H2K9QXM"}]
+                                    """
                                 path == "/payments/quote" -> quote()
                                 path == "/payments/orders" && method == "POST" -> {
                                     creates.incrementAndGet()
@@ -294,7 +437,13 @@ private class PaymentFixture : AutoCloseable {
     """
                                 else -> "{}"
                             }
-                        val bytes = """{"data":$data}""".toByteArray(Charsets.UTF_8)
+                        val response =
+                            if (path == "/me/library") {
+                                """{"data":$data,"meta":{"current_page":1,"last_page":1}}"""
+                            } else {
+                                """{"data":$data}"""
+                            }
+                        val bytes = response.toByteArray(Charsets.UTF_8)
                         val output = connection.getOutputStream()
                         output.write(
                             "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: ${bytes.size}\r\nConnection: close\r\n\r\n"

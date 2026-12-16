@@ -29,6 +29,7 @@ import com.tangkinhcac.app.feature.community.CommunityFragment
 import com.tangkinhcac.app.feature.community.openCommunityNotifications
 import com.tangkinhcac.app.feature.library.AudiobookFragment
 import com.tangkinhcac.app.feature.library.AudiobookPlaybackService
+import com.tangkinhcac.app.feature.library.CatalogFragment
 import com.tangkinhcac.app.feature.library.LibraryFragment
 import com.tangkinhcac.app.feature.library.LibrarySearchCatalog
 import com.tangkinhcac.app.feature.library.connectAudiobookController
@@ -74,7 +75,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             true
         }
         bottomNavigation.setOnItemReselectedListener { item ->
-            if (item.itemId == R.id.navigation_library) {
+            if (item.itemId == R.id.navigation_home || item.itemId == R.id.navigation_library) {
                 childFragmentManager.popBackStackImmediate(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
             }
         }
@@ -95,6 +96,10 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         outState.putInt(KEY_SELECTED_TAB_ID, selectedTabId)
         outState.putString(KEY_AUDIOBOOK_ID, audiobookId)
         super.onSaveInstanceState(outState)
+    }
+
+    fun openCatalog() {
+        requireView().findViewById<BottomNavigationView>(R.id.bottom_navigation).selectedItemId = R.id.navigation_home
     }
 
     fun openAudiobook(
@@ -231,7 +236,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             ContextCompat.getColor(
                 requireContext(),
                 if (itemId ==
-                    R.id.navigation_library
+                    R.id.navigation_library ||
+                    itemId == R.id.navigation_home
                 ) {
                     R.color.library_background
                 } else if (itemId ==
@@ -245,6 +251,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         )
         val fragment =
             when (itemId) {
+                R.id.navigation_home -> CatalogFragment()
                 R.id.navigation_community -> CommunityFragment()
                 R.id.navigation_library -> LibraryFragment()
                 R.id.navigation_profile -> ProfileFragment()
@@ -260,7 +267,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
     private fun renderHeaderActions() {
         view?.findViewById<View>(R.id.home_header_actions)?.isVisible =
-            selectedTabId != R.id.navigation_profile &&
+            selectedTabId in setOf(R.id.navigation_home, R.id.navigation_community) &&
             childFragmentManager.backStackEntryCount == 0
     }
 

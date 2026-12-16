@@ -38,7 +38,25 @@ flowchart LR
   loading, empty, and failure states. Opening a book still checks the server's content entitlement.
 - Listening history, download management, book bookmarks/favorites, playlists, and bundles currently show an
   explicit unavailable state because the published Guide has no collection-management APIs for these sections.
-  The book-barcode scanner is visible and disabled. No borrowing API is assumed.
+  The book-barcode button opens `IsbnScannerDialog` with runtime CAMERA permission, CameraX preview, and bundled
+  ML Kit EAN-13 decoding. Analysis prefers 1920x1080 with a lower-resolution fallback, keeps only the latest frame,
+  and preserves frame rotation. Only the candidate region is copied and rotated for independent ZXing decoding,
+  avoiding full-frame pixel copies on every detection. Each candidate is independently decoded using ZXing core
+  with adaptive binarization, rotation, and inverted-polarity retries. Independent agreement permits confirmation
+  after two distinct frames over at least 80 ms; otherwise three matching ML Kit readings over at least 180 ms
+  are required. A missing independent decode does not veto stable readings; conflicting valid codes reset agreement.
+  Brief unreadable frames are tolerated for up to one second, and agreement resets when the camera stops.
+  The full image is searched for candidates. Only unambiguous valid 978/979 ISBN checksums trigger lookup;
+  tap-to-focus and pinch-to-zoom use CameraX where supported by the camera. ZXing core remains for payment QR generation.
+  Confirmation freezes the preview and zooms toward the detected barcode for 240 ms before opening lookup.
+  CameraX coordinate transforms align the zoom with preview cropping and rotation. Lookup shows indeterminate
+  progress and fades in the WebView after its document finishes loading; it does not simulate server progress.
+  A decoded barcode opens `IsbnReviewDialog`, which validates ISBN-10/ISBN-13 and calls the authenticated
+  `POST /books/isbn-lookup` endpoint. Readers can also enter or correct an ISBN manually.
+  `IsbnLookupViewModel` owns loading, errors, results, and the `Retry-After` countdown; the dedicated Retrofit
+  client has a 65-second timeout and no automatic retries. No mock asset or scan history is stored.
+  The server uses Tavily search and AI synthesis; the app renders escaped text in its existing offline WebView.
+  Missing books and books without reviews are distinct normal states. No borrowing API is assumed.
 - Profile contains account identity, membership, transactions, settings, and community links. Prototype reading
   progress, sample bookshelves, and sample notes have been removed from Profile.
 

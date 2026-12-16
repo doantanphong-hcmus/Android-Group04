@@ -26,11 +26,8 @@
             android:id="@+id/library_scan_button"
             android:layout_width="48dp"
             android:layout_height="48dp"
-            android:alpha="0.4"
             android:background="@drawable/bg_community_circle"
-            android:clickable="false"
-            android:contentDescription="@string/personal_library_scan_unavailable"
-            android:enabled="false"
+            android:contentDescription="@string/isbn_scan_title"
             android:padding="12dp"
             android:src="@drawable/ic_library_scan" />
     </LinearLayout>

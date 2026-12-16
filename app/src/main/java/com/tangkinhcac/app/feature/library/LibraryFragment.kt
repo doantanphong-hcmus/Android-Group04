@@ -46,10 +46,19 @@ class LibraryFragment : Fragment(R.layout.fragment_personal_library) {
         savedInstanceState: Bundle?,
     ) {
         super.onViewCreated(view, savedInstanceState)
-        view.findViewById<View>(R.id.library_scan_button).apply {
-            isEnabled = false
-            isClickable = false
-            isFocusable = false
+        childFragmentManager.setFragmentResultListener(IsbnScannerDialog.RESULT, viewLifecycleOwner) { _, result ->
+            if (childFragmentManager.findFragmentByTag(IsbnReviewDialog.TAG) == null) {
+                IsbnReviewDialog
+                    .newInstance(result.getString(IsbnScannerDialog.CODE).orEmpty())
+                    .show(childFragmentManager, IsbnReviewDialog.TAG)
+            }
+        }
+        view.findViewById<View>(R.id.library_scan_button).setOnClickListener {
+            if (childFragmentManager.findFragmentByTag(IsbnScannerDialog.TAG) == null &&
+                childFragmentManager.findFragmentByTag(IsbnReviewDialog.TAG) == null
+            ) {
+                IsbnScannerDialog().showNow(childFragmentManager, IsbnScannerDialog.TAG)
+            }
         }
         section = savedInstanceState?.getString("library_section") ?: section
         val shortcuts = view.findViewById<LinearLayout>(R.id.library_shortcuts)

@@ -10,6 +10,7 @@ import com.tangkinhcac.app.data.remote.auth.AuthApi
 import com.tangkinhcac.app.data.remote.auth.AuthRequestInterceptor
 import com.tangkinhcac.app.data.remote.auth.RetrofitAuthGateway
 import com.tangkinhcac.app.data.remote.community.RetrofitCommunityGateway
+import com.tangkinhcac.app.data.remote.isbn.RetrofitIsbnLookupGateway
 import com.tangkinhcac.app.data.remote.payment.RetrofitPaymentGateway
 import com.tangkinhcac.app.data.repository.AudiobookRepository
 import com.tangkinhcac.app.data.repository.AuthRepository
@@ -17,10 +18,12 @@ import com.tangkinhcac.app.data.repository.BackendAuthRepository
 import com.tangkinhcac.app.data.repository.BackendCommunityRepository
 import com.tangkinhcac.app.data.repository.BookReaderRepository
 import com.tangkinhcac.app.data.repository.CommunityRepository
+import com.tangkinhcac.app.data.repository.IsbnLookupRepository
 import com.tangkinhcac.app.data.repository.PaymentRepository
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
+import java.util.concurrent.TimeUnit
 
 class TangKinhCacApplication : Application() {
     // Storage services stay lazy so application startup does not open resources before a repository needs them.
@@ -54,6 +57,19 @@ class TangKinhCacApplication : Application() {
     }
 
     val audiobookRepository: AudiobookRepository by lazy { AudiobookRepository(retrofit) }
+
+    val isbnLookupRepository: IsbnLookupRepository by lazy {
+        val lookupClient =
+            httpClient
+                .newBuilder()
+                .callTimeout(65, TimeUnit.SECONDS)
+                .readTimeout(65, TimeUnit.SECONDS)
+                .retryOnConnectionFailure(false)
+                .followRedirects(false)
+                .followSslRedirects(false)
+                .build()
+        RetrofitIsbnLookupGateway(retrofit.newBuilder().client(lookupClient).build(), authTokenStore)
+    }
 
     val paymentRepository: PaymentRepository by lazy {
         RetrofitPaymentGateway(

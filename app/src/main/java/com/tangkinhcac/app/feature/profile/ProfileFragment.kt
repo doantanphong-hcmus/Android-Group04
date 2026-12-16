@@ -5,6 +5,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.Gravity
+import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
@@ -18,6 +19,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.ContextCompat
 import androidx.core.os.LocaleListCompat
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import com.tangkinhcac.app.R
 import com.tangkinhcac.app.TangKinhCacApplication
@@ -26,8 +28,6 @@ import com.tangkinhcac.app.data.repository.AuthRepository
 import com.tangkinhcac.app.feature.community.openCommunityAuthor
 import com.tangkinhcac.app.feature.community.openCommunityCollection
 import com.tangkinhcac.app.feature.home.HomeFragment
-import com.tangkinhcac.app.feature.library.BookDetailFragment
-import com.tangkinhcac.app.feature.library.LibrarySearchCatalog
 import com.tangkinhcac.app.feature.payment.openPayment
 import java.util.Locale
 
@@ -41,8 +41,6 @@ class ProfileFragment : Fragment() {
     private val language: String
         get() = AppCompatDelegate.getApplicationLocales()[0]?.language ?: "vi"
     private var selectedLanguage = language
-    private var progressTab = 0
-    private var noteTab = 0
     private var selectedPhoto: android.net.Uri? = null
     private var editingCover = false
     private val photoPicker =
@@ -75,6 +73,9 @@ class ProfileFragment : Fragment() {
         if (screen in
             setOf(
                 "public",
+                "progress",
+                "shelf",
+                "notes",
                 "activity",
                 "filter",
                 "posts",
@@ -190,9 +191,6 @@ class ProfileFragment : Fragment() {
             "profile" -> profile(body)
             "edit" -> edit(body)
             "cover", "avatar" -> photo(body)
-            "progress" -> progress(body)
-            "shelf" -> shelf(body)
-            "notes" -> notes(body)
             "settings" -> settings(body)
             "language" -> language(body)
             "privacy" -> privacy(body)
@@ -222,9 +220,6 @@ class ProfileFragment : Fragment() {
                 "cover" -> getString(R.string.profile_doi_anh_bia)
                 "avatar" -> getString(R.string.profile_doi_anh_dai_dien)
                 "public" -> getString(R.string.profile_xem_ho_so_cong_khai)
-                "progress" -> getString(R.string.profile_doc_nghe_tiep)
-                "shelf" -> getString(R.string.profile_tu_sach_cua_toi)
-                "notes" -> getString(R.string.profile_ghi_chu_danh_dau)
                 "activity" -> getString(R.string.profile_nhat_ky_hoat_dong)
                 "filter" -> getString(R.string.profile_loc_nhat_ky)
                 "posts" -> getString(R.string.profile_bai_viet_danh_gia)
@@ -303,48 +298,7 @@ class ProfileFragment : Fragment() {
             },
         )
         body.addView(actions.withTop(14))
-        val summary = horizontal().apply { background = shape(R.color.profile_panel, 14) }
-        summary.addView(
-            summaryCell(getString(R.string.payment_history), "") {
-                open("wallet")
-            },
-            LinearLayout.LayoutParams(0, dp(66), 1f),
-        )
-        summary.addView(
-            summaryCell(
-                if (user?.isVip ==
-                    true
-                ) {
-                    getString(R.string.profile_hoi_vien_vip)
-                } else {
-                    getString(R.string.profile_hoi_vien_thuong)
-                },
-                if (user?.isVip ==
-                    true
-                ) {
-                    getString(R.string.profile_dang_hoat_dong)
-                } else {
-                    getString(R.string.profile_xem_quyen_loi)
-                },
-            ) { open("vip") },
-            LinearLayout.LayoutParams(0, dp(66), 1f),
-        )
-        body.addView(summary.withTop(18))
-        section(body, getString(R.string.profile_doc_va_nghe))
-        group(
-            body,
-            listOf(
-                row(
-                    getString(R.string.profile_doc_nghe_tiep),
-                    R.drawable.ic_profile_play,
-                    getString(R.string.profile_4_tac_pham),
-                ) {
-                    open("progress")
-                },
-                row(getString(R.string.profile_tu_sach_cua_toi), R.drawable.ic_profile_book) { open("shelf") },
-                row(getString(R.string.profile_ghi_chu_danh_dau), R.drawable.ic_profile_bookmark) { open("notes") },
-            ),
-        )
+        accountCard(body)
         section(body, getString(R.string.profile_cong_dong))
         group(
             body,
@@ -353,6 +307,31 @@ class ProfileFragment : Fragment() {
                 row(getString(R.string.social_own_posts), R.drawable.ic_profile_article) { open("posts") },
             ),
         )
+    }
+
+    private fun accountCard(body: LinearLayout) {
+        val card = LayoutInflater.from(requireContext()).inflate(R.layout.view_profile_account, body, false)
+        card.findViewById<TextView>(R.id.profile_membership_title).setText(
+            when {
+                userError -> R.string.profile_khong_tai_duoc_ho_so
+                user == null -> R.string.profile_dang_tai_ho_so
+                user?.isVip == true -> R.string.profile_hoi_vien_vip
+                else -> R.string.profile_hoi_vien_thuong
+            },
+        )
+        card.findViewById<TextView>(R.id.profile_membership_detail).setText(
+            if (user?.isVip == true) R.string.profile_dang_hoat_dong else R.string.profile_xem_quyen_loi,
+        )
+        card.findViewById<TextView>(R.id.profile_account_identity).apply {
+            isVisible = user != null
+            text = user?.let { getString(R.string.profile_account_identity_format, it.username, it.id.toString()) }
+        }
+        card.findViewById<View>(R.id.profile_membership_action).apply {
+            isEnabled = user != null && !userError
+            setOnClickListener { open("vip") }
+        }
+        card.findViewById<View>(R.id.profile_transactions_action).setOnClickListener { open("wallet") }
+        body.addView(card.withTop(18))
     }
 
     private fun edit(body: LinearLayout) {
@@ -434,109 +413,6 @@ class ProfileFragment : Fragment() {
             }.withTop(12),
         )
         body.addView(button(getString(R.string.profile_dung_anh_nay), true) { back() }.withTop(8))
-    }
-
-    private fun progress(body: LinearLayout) {
-        previewNote(body)
-        tabs(
-            body,
-            listOf(
-                getString(R.string.profile_dang_doc),
-                getString(R.string.profile_dang_nghe),
-                getString(R.string.profile_da_hoan_thanh),
-            ),
-            progressTab,
-        ) {
-            progressTab = it
-            render()
-        }
-        when (progressTab) {
-            0 -> {
-                bookCard(
-                    body,
-                    "truyen-kieu",
-                    getString(R.string.profile_chuong_4_42),
-                    getString(R.string.profile_doc_tiep),
-                ) {
-                    openBook("truyen-kieu")
-                }
-                bookCard(
-                    body,
-                    "truyen-ky-man-luc",
-                    getString(R.string.profile_chuong_2_18),
-                    getString(R.string.profile_doc_tiep),
-                ) {
-                    openBook("truyen-ky-man-luc")
-                }
-            }
-            1 -> {
-                bookCard(
-                    body,
-                    "tam-quoc-dien-nghia",
-                    getString(R.string.profile_hoi_3_18_24_36_10),
-                    getString(R.string.profile_nghe_tiep),
-                ) { openBook("tam-quoc-dien-nghia") }
-                bookCard(
-                    body,
-                    "tay-du-ky",
-                    getString(R.string.profile_hoi_2_06_40_29_10),
-                    getString(R.string.profile_nghe_tiep),
-                ) {
-                    openBook("tay-du-ky")
-                }
-            }
-            else ->
-                empty(
-                    body,
-                    getString(R.string.profile_chua_co_tac_pham_hoan_thanh),
-                    getString(R.string.profile_sach_doc_hoac_nghe_xong_se_xuat_hien_o_day),
-                    getString(R.string.profile_tiep_tuc_doc),
-                ) {
-                    progressTab =
-                        0
-                    ; render()
-                }
-        }
-    }
-
-    private fun shelf(body: LinearLayout) {
-        body.addView(button(getString(R.string.payment_owned_books), true) { openPayment("library") }.withTop(12))
-        previewNote(body)
-        section(body, getString(R.string.profile_yeu_thich))
-        bookCard(body, "truyen-kieu", "", getString(R.string.profile_doc_tiep)) { openBook("truyen-kieu") }
-        bookCard(
-            body,
-            "truyen-ky-man-luc",
-            "",
-            getString(R.string.profile_mo_tac_pham),
-        ) { openBook("truyen-ky-man-luc") }
-    }
-
-    private fun notes(body: LinearLayout) {
-        previewNote(body)
-        tabs(body, listOf(getString(R.string.profile_ghi_chu), getString(R.string.profile_danh_dau)), noteTab) {
-            noteTab = it
-            render()
-        }
-        if (noteTab ==
-            0
-        ) {
-            card(
-                body,
-                getString(R.string.profile_tram_nam_trong_coi_nguoi_ta),
-                getString(R.string.profile_truyen_kieu_chuong_1_ghi_chu_cau_mo_dau),
-                getString(R.string.profile_mo_vi_tri_da_luu),
-            ) {
-                openBook("truyen-kieu")
-            }
-        } else {
-            card(
-                body,
-                getString(R.string.profile_truyen_kieu_chuong_4),
-                getString(R.string.profile_vi_tri_da_danh_dau),
-                getString(R.string.profile_mo_vi_tri_da_luu),
-            ) { openBook("truyen-kieu") }
-        }
     }
 
     private fun settings(body: LinearLayout) {
@@ -662,7 +538,7 @@ class ProfileFragment : Fragment() {
         card(
             body,
             getString(R.string.profile_chi_minh_ban_thay),
-            getString(R.string.profile_so_du_hoi_vien_sach_da_mua_tien_do_ghi_chu_va_nhat_ky_hoat_dong),
+            getString(R.string.profile_private_information),
         )
         body.addView(button(getString(R.string.profile_xem_ho_so_cong_khai), true) { open("public") }.withTop(12))
     }
@@ -710,25 +586,11 @@ class ProfileFragment : Fragment() {
         }
     }
 
-    private fun openBook(id: String) {
-        val detail = BookDetailFragment.newInstance(id)
-        parentFragmentManager
-            .beginTransaction()
-            .replace(R.id.main_content_container, detail)
-            .setPrimaryNavigationFragment(detail)
-            .addToBackStack(null)
-            .commit()
-    }
-
     private fun section(
         parent: LinearLayout,
         title: String,
     ) {
         parent.addView(label(title, 20, true, true).withTop(18))
-    }
-
-    private fun previewNote(parent: LinearLayout) {
-        parent.addView(label(getString(R.string.profile_du_lieu_minh_hoa), 12, false, false))
     }
 
     private fun group(
@@ -780,19 +642,6 @@ class ProfileFragment : Fragment() {
         return line
     }
 
-    private fun summaryCell(
-        title: String,
-        detail: String,
-        click: () -> Unit,
-    ): View =
-        vertical().apply {
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(12), 0, dp(4), 0)
-            addView(label(title, 14, true, false))
-            addView(label(detail, 12, false, false))
-            setOnClickListener { click() }
-        }
-
     private fun card(
         parent: LinearLayout,
         title: String,
@@ -809,110 +658,6 @@ class ProfileFragment : Fragment() {
         box.addView(label(detail, 14, false, false).withTop(6))
         if (action != null && click != null) box.addView(button(action, true, click).withTop(12))
         parent.addView(box.withTop(12))
-    }
-
-    private fun bookCard(
-        parent: LinearLayout,
-        id: String,
-        detail: String,
-        action: String? = null,
-        click: () -> Unit,
-    ) {
-        val book = LibrarySearchCatalog.books(resources).firstOrNull { it.id == id } ?: return
-        val box =
-            horizontal().apply {
-                setPadding(dp(12), dp(12), dp(12), dp(12))
-                background = shape(R.color.profile_surface, 14, R.color.profile_border)
-                gravity = Gravity.TOP
-                setOnClickListener { click() }
-            }
-        box.addView(
-            ImageView(requireContext()).apply {
-                setImageResource(book.coverResId)
-                scaleType = ImageView.ScaleType.CENTER_CROP
-                background = shape(R.color.profile_panel, 7)
-                clipToOutline = true
-                contentDescription = book.title
-            },
-            LinearLayout.LayoutParams(dp(62), dp(90)),
-        )
-        val info = vertical().apply { setPadding(dp(12), 0, 0, 0) }
-        info.addView(label(book.title, 19, true, true))
-        info.addView(label(book.author, 13, false, false))
-        if (detail.isNotBlank()) info.addView(label(detail, 13, false, false).withTop(4))
-        if (action != null) info.addView(button(action, true, click).withTop(8))
-        box.addView(info, LinearLayout.LayoutParams(0, -2, 1f))
-        parent.addView(box.withTop(12))
-    }
-
-    private fun tabs(
-        parent: LinearLayout,
-        options: List<String>,
-        selected: Int,
-        onSelect: (Int) -> Unit,
-    ) {
-        val bar =
-            horizontal().apply {
-                setPadding(dp(4), dp(4), dp(4), dp(4))
-                background = shape(R.color.profile_panel, 12)
-            }
-        options.forEachIndexed { index, option ->
-            val tab =
-                label(option, 13, selected == index, false).apply {
-                    gravity = Gravity.CENTER
-                    if (selected == index) {
-                        setTextColor(color(R.color.profile_accent))
-                        background = shape(R.color.profile_surface, 9)
-                    }
-                    setOnClickListener { onSelect(index) }
-                }
-            bar.addView(tab, LinearLayout.LayoutParams(0, dp(42), 1f))
-        }
-        parent.addView(bar)
-    }
-
-    private fun choice(
-        text: String,
-        selected: Boolean,
-        click: () -> Unit,
-    ): View =
-        horizontal().apply {
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(12), dp(7), dp(12), dp(7))
-            background =
-                shape(
-                    if (selected) R.color.profile_panel else R.color.profile_surface,
-                    12,
-                    if (selected) R.color.profile_accent else R.color.profile_border,
-                )
-            addView(
-                icon(if (selected) R.drawable.ic_profile_radio_on else R.drawable.ic_profile_radio_off, 18),
-                LinearLayout.LayoutParams(dp(26), dp(38)),
-            )
-            addView(label(text, 14, true, false), LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = dp(8) })
-            setOnClickListener { click() }
-        }
-
-    private fun empty(
-        parent: LinearLayout,
-        title: String,
-        detail: String,
-        action: String,
-        click: () -> Unit,
-    ) {
-        parent.addView(
-            label("✓", 40, false, false).apply {
-                gravity = Gravity.CENTER
-                setTextColor(color(R.color.profile_accent))
-            },
-            LinearLayout.LayoutParams(-1, dp(120)).apply {
-                topMargin =
-                    dp(60)
-            },
-        )
-        parent.addView(label(title, 23, true, true).apply { gravity = Gravity.CENTER })
-        parent.addView(label(detail, 14, false, false).apply { gravity = Gravity.CENTER }.withTop(8))
-        parent.addView(button(action, true, click).withTop(16))
     }
 
     private fun button(

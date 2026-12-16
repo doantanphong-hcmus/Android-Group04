@@ -71,7 +71,7 @@ class BookReaderFragment : Fragment(R.layout.fragment_book_reader) {
         view.findViewById<View>(R.id.reader_settings).setOnClickListener { showSettings() }
         view.findViewById<View>(R.id.reader_contents).setOnClickListener { showContents() }
         view.findViewById<View>(R.id.reader_listen).setOnClickListener {
-            (parentFragment as? HomeFragment)?.openAudiobook(bookId)
+            (parentFragment as? HomeFragment)?.openAudiobook(bookId, bookTitle)
         }
         view.findViewById<View>(R.id.reader_book_details).setOnClickListener { parentFragmentManager.popBackStack() }
         view.findViewById<View>(R.id.reader_rate_book).setOnClickListener {

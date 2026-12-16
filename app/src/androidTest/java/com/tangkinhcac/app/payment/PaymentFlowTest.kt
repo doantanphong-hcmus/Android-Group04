@@ -1,0 +1,389 @@
+package com.tangkinhcac.app.payment
+
+import android.Manifest
+import android.os.Build
+import android.view.View
+import android.view.ViewGroup
+import android.widget.Button
+import android.widget.TextView
+import androidx.navigation.findNavController
+import androidx.test.core.app.ActivityScenario
+import androidx.test.platform.app.InstrumentationRegistry
+import com.google.gson.JsonObject
+import com.google.gson.JsonParser
+import com.google.zxing.BinaryBitmap
+import com.google.zxing.MultiFormatReader
+import com.google.zxing.RGBLuminanceSource
+import com.google.zxing.common.HybridBinarizer
+import com.tangkinhcac.app.BuildConfig
+import com.tangkinhcac.app.MainActivity
+import com.tangkinhcac.app.R
+import com.tangkinhcac.app.data.local.auth.KeystoreAuthTokenStore
+import com.tangkinhcac.app.feature.home.HomeFragment
+import com.tangkinhcac.app.feature.library.BookDetailFragment
+import com.tangkinhcac.app.feature.payment.PaymentFragment
+import com.tangkinhcac.app.feature.payment.paymentQr
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
+import org.junit.Test
+import java.net.ServerSocket
+import java.net.SocketException
+import java.time.Instant
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.concurrent.thread
+
+/** Uses only an emulator-local fixture, never a real bank or payment service. */
+class PaymentFlowTest {
+    @Test fun checkoutRestoresOrderAndOpensOwnedBookAfterServerConfirmation() {
+        assumeTrue(BuildConfig.API_BASE_URL == "http://localhost:18080/api/v1/")
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val context = instrumentation.targetContext
+        if (Build.VERSION.SDK_INT >= 37) {
+            instrumentation.uiAutomation.grantRuntimePermission(
+                context.packageName,
+                Manifest.permission.ACCESS_LOCAL_NETWORK,
+            )
+        }
+        val tokens = KeystoreAuthTokenStore(context)
+        assertTrue(tokens.save("fixture-token"))
+        PaymentFixture().use { fixture ->
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                waitUntil {
+                    scenario.onActivity {
+                        assertEquals(R.id.homeFragment, it.findNavController(R.id.main_nav_host).currentDestination?.id)
+                    }
+                }
+                scenario.onActivity { activity ->
+                    val home =
+                        activity.supportFragmentManager
+                            .findFragmentById(R.id.main_nav_host)
+                            ?.childFragmentManager
+                            ?.fragments
+                            ?.filterIsInstance<HomeFragment>()
+                            ?.first()
+                    checkNotNull(home)
+                        .childFragmentManager
+                        .beginTransaction()
+                        .replace(R.id.main_content_container, BookDetailFragment.newInstance("tay-du-ky"))
+                        .addToBackStack(null)
+                        .commit()
+                }
+                waitUntil {
+                    scenario.onActivity {
+                        assertNotNull(find(it.window.decorView) { view -> view is Button && view.text.contains("49") })
+                    }
+                }
+                scenario.onActivity {
+                    checkNotNull(
+                        find(it.window.decorView) { view -> view is Button && view.text.contains("49") },
+                    ).performClick()
+                }
+                waitUntil { assertText(scenario, R.string.payment_create) }
+                screenshot(scenario, "payment-quote.png")
+                click(scenario, R.string.payment_create)
+                waitUntil { assertText(scenario, R.string.payment_pending) }
+                waitUntil {
+                    scenario.onActivity {
+                        val root = it.window.decorView
+                        assertNotNull(
+                            find(root) { view ->
+                                view.contentDescription ==
+                                    context.getString(R.string.payment_qr_description)
+                            },
+                        )
+                        assertNotNull(find(root) { view -> view is TextView && view.text.contains("962470001") })
+                    }
+                }
+                screenshot(scenario, "payment-qr.png")
+                assertEquals(1, fixture.creates.get())
+                scenario.recreate()
+                waitUntil { assertText(scenario, R.string.payment_pending) }
+                assertEquals(1, fixture.creates.get())
+                fixture.paid.set(true)
+                click(scenario, R.string.payment_refresh)
+                waitUntil { assertText(scenario, R.string.payment_paid) }
+                screenshot(scenario, "payment-paid.png")
+                click(scenario, R.string.payment_open_purchase)
+                waitUntil { assertText(scenario, R.string.payment_access_owned) }
+                scenario.onActivity {
+                    assertTrue(it.findViewById<View>(R.id.book_detail_read).isEnabled)
+                    assertTrue(it.findViewById<View>(R.id.book_detail_listen).isEnabled)
+                }
+                scenario.onActivity { activity ->
+                    val home =
+                        activity.supportFragmentManager
+                            .findFragmentById(R.id.main_nav_host)
+                            ?.childFragmentManager
+                            ?.fragments
+                            ?.filterIsInstance<HomeFragment>()
+                            ?.first()
+                    checkNotNull(home)
+                        .childFragmentManager
+                        .beginTransaction()
+                        .replace(R.id.main_content_container, PaymentFragment.newInstance("vip"))
+                        .addToBackStack(null)
+                        .commit()
+                }
+                waitUntil { assertText(scenario, R.string.payment_vip_active) }
+                screenshot(scenario, "payment-vip.png")
+                assertTrue(fixture.authenticated.get() > 0)
+            }
+        }
+        tokens.clear()
+    }
+
+    @Test fun qrPreservesExactServerPayload() {
+        val payload = "000201010212-VietQR-fixture-TKC7H2K9QXM"
+        val bitmap = paymentQr(payload, 640)
+        val pixels = IntArray(bitmap.width * bitmap.height)
+        bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
+        val decoded =
+            MultiFormatReader().decode(
+                BinaryBitmap(HybridBinarizer(RGBLuminanceSource(bitmap.width, bitmap.height, pixels))),
+            )
+        assertEquals(payload, decoded.text)
+    }
+
+    private fun click(
+        scenario: ActivityScenario<MainActivity>,
+        resource: Int,
+    ) {
+        scenario.onActivity { activity ->
+            checkNotNull(
+                find(activity.window.decorView) {
+                    it is Button &&
+                        it.text.toString() == activity.getString(resource)
+                },
+            ).performClick()
+        }
+    }
+
+    private fun assertText(
+        scenario: ActivityScenario<MainActivity>,
+        resource: Int,
+    ) {
+        scenario.onActivity { activity ->
+            assertNotNull(
+                find(activity.window.decorView) {
+                    it is TextView &&
+                        it.text.toString() == activity.getString(resource)
+                },
+            )
+        }
+    }
+
+    private fun find(
+        root: View,
+        matches: (View) -> Boolean,
+    ): View? {
+        if (matches(root)) return root
+        if (root is ViewGroup) for (i in 0 until root.childCount) find(root.getChildAt(i), matches)?.let { return it }
+        return null
+    }
+
+    private fun waitUntil(assertion: () -> Unit) {
+        val deadline = System.currentTimeMillis() + 15_000
+        var last: Throwable? = null
+        while (System.currentTimeMillis() < deadline) {
+            try {
+                assertion()
+                return
+            } catch (error: AssertionError) {
+                last = error
+            } catch (error: Exception) {
+                last =
+                    error
+            }
+            Thread.sleep(100)
+        }
+        throw AssertionError("Timed out waiting for payment UI", last)
+    }
+
+    private fun screenshot(
+        scenario: ActivityScenario<MainActivity>,
+        name: String,
+    ) {
+        InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+        Thread.sleep(150)
+        scenario.onActivity { activity ->
+            val root = activity.window.decorView
+            val bitmap =
+                android.graphics.Bitmap.createBitmap(
+                    root.width,
+                    root.height,
+                    android.graphics.Bitmap.Config.ARGB_8888,
+                )
+            root.draw(android.graphics.Canvas(bitmap))
+            java.io.File(activity.getExternalFilesDir(null), name).outputStream().use {
+                assertTrue(bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it))
+            }
+        }
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val source = java.io.File(context.getExternalFilesDir(null), name).absolutePath
+        android.os.ParcelFileDescriptor
+            .AutoCloseInputStream(
+                InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(
+                    "cp $source /data/local/tmp/$name",
+                ),
+            ).use { it.readBytes() }
+    }
+}
+
+private class PaymentFixture : AutoCloseable {
+    private val socket = ServerSocket(18080)
+    val paid = AtomicBoolean(false)
+    val creates = AtomicInteger()
+    val authenticated = AtomicInteger()
+    private val product = """
+        {"type":"book",
+        "book":{"id":12,
+        "slug":"tay-du-ky",
+        "title":"Payment fixture book",
+        "access_level":"premium"},
+        "vip_package":null}
+    """
+    private val worker =
+        thread(isDaemon = true, name = "Payment fixture") {
+            while (!socket.isClosed) {
+                try {
+                    socket.accept().use { connection ->
+                        connection.soTimeout = 5000
+                        val reader = connection.getInputStream().bufferedReader()
+                        val start = reader.readLine().split(' ')
+                        val method = start[0]
+                        val path = start[1].substringBefore('?').removePrefix("/api/v1")
+                        val headers = mutableMapOf<String, String>()
+                        while (true) {
+                            val line = reader.readLine() ?: break
+                            if (line.isEmpty()) break
+                            headers[line.substringBefore(':').lowercase()] = line.substringAfter(':').trim()
+                        }
+                        var remaining = headers["content-length"]?.toIntOrNull() ?: 0
+                        while (remaining > 0) {
+                            if (reader.read() < 0) break
+                            remaining--
+                        }
+                        if (headers["authorization"] == "Bearer fixture-token") authenticated.incrementAndGet()
+                        val data =
+                            when {
+                                path == "/books/tay-du-ky" -> book()
+                                path == "/payments/quote" -> quote()
+                                path == "/payments/orders" && method == "POST" -> {
+                                    creates.incrementAndGet()
+                                    order()
+                                }
+                                path.startsWith("/payments/orders/") -> order()
+                                path == "/me/membership" ->
+                                    """
+ {"is_active":true,
+ "expires_at":"2099-12-10T07:00:00Z",
+ "periods":[]}
+ """
+                                path == "/payments/vip-packages" ->
+                                    """
+        [{"code":"vip_1m",
+        "name":"VIP fixture",
+        "price_vnd":69000,
+        "duration_days":30,
+        "projected_starts_at":"2099-12-10T07:00:00Z",
+        "projected_expires_at":"2100-01-09T07:00:00Z",
+        "renewal_note":"Extends existing membership"}]
+    """
+                                else -> "{}"
+                            }
+                        val bytes = """{"data":$data}""".toByteArray(Charsets.UTF_8)
+                        val output = connection.getOutputStream()
+                        output.write(
+                            "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: ${bytes.size}\r\nConnection: close\r\n\r\n"
+                                .toByteArray(),
+                        )
+                        output.write(bytes)
+                        output.flush()
+                    }
+                } catch (_: SocketException) {
+                    if (!socket.isClosed) throw IllegalStateException("Fixture socket failed")
+                }
+            }
+        }
+
+    private fun book() =
+        """
+        {"id":12,
+        "slug":"tay-du-ky",
+        "title":"Payment fixture book",
+        "author":{"name":"Fixture author"},
+        "synopsis":"Fixture synopsis",
+        "access_level":"premium",
+        "price_vnd":49000,
+        "vip_price_vnd":44100,
+        "is_purchasable":${!paid.get()},
+        "is_owned":${paid.get()},
+        "can_access":${paid.get()},
+        "access_reason":${if (paid.get()) "\"owned\"" else "null"},
+        "has_epub":true,
+        "has_audiobook":true}
+    """
+
+    private fun quote() =
+        """
+        {"product":$product,
+        "list_price_vnd":49000,
+        "discount_vnd":0,
+        "amount_vnd":49000,
+        "benefits":"Permanent ebook and audiobook",
+        "vip_duration_days":null,
+        "vip_starts_at":null,
+        "vip_expires_at":null}
+    """
+
+    private fun order(): String {
+        val json = JsonParser.parseString(quote()).asJsonObject
+        json.remove("benefits")
+        json.addProperty("reference", "TKC7H2K9QXM")
+        json.addProperty("status", if (paid.get()) "paid" else "pending")
+        json.addProperty("refund_status", "none")
+        json.addProperty("created_at", "2026-12-10T07:00:00Z")
+        json.addProperty("expires_at", Instant.now().plusSeconds(1800).toString())
+        json.addProperty("paid_at", if (paid.get()) Instant.now().toString() else null)
+        json.add(
+            "support",
+            JsonParser.parseString("""{"message":"Do not pay twice","contact":"support@example.test"}"""),
+        )
+        if (paid.get()) {
+            json.add(
+                "fulfilment",
+                JsonParser.parseString(
+                    """
+        {"type":"book_ownership",
+        "book_id":12,
+        "acquired_at":"2026-12-10T07:05:00Z",
+        "starts_at":null,
+        "ends_at":null,
+        "revoked_at":null}
+    """,
+                ),
+            )
+        } else {
+            val instructions =
+                JsonObject().apply {
+                    addProperty("bank_name", "BIDV")
+                    addProperty("account_number", "962470001")
+                    addProperty("account_name", "TEST RECEIVER")
+                    addProperty("amount_vnd", 49000)
+                    addProperty("transfer_content", "TKC7H2K9QXM")
+                    addProperty("qr_payload", "VietQR fixture payload TKC7H2K9QXM")
+                    addProperty("expires_at", Instant.now().plusSeconds(1800).toString())
+                }
+            json.add("instructions", instructions)
+        }
+        return json.toString()
+    }
+
+    override fun close() {
+        socket.close()
+        worker.join(1000)
+    }
+}

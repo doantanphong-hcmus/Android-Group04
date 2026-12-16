@@ -64,6 +64,7 @@
         </LinearLayout>
 
         <ImageView
+            android:id="@+id/community_post_more"
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:contentDescription="@string/community_more_content_description"
@@ -91,6 +92,13 @@
         android:scaleType="centerCrop"
         android:visibility="gone"
         app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay_TangKinhCac_Rounded" />
+
+    <LinearLayout
+        android:id="@+id/community_post_images"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="58dp"
+        android:orientation="vertical" />
 
     <LinearLayout
         android:id="@+id/community_post_tags"

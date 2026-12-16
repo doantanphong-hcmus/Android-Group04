@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:baselineAligned="false"
     android:orientation="horizontal"
-    android:paddingBottom="16dp">
+    android:paddingBottom="16dp"
+    android:paddingHorizontal="18dp">
 
     <LinearLayout
         android:layout_width="46dp"
@@ -46,6 +48,9 @@
 
             <TextView
                 android:id="@+id/community_comment_author"
+                android:maxWidth="120dp"
+                android:maxLines="1"
+                android:ellipsize="end"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="serif"
@@ -75,8 +80,18 @@
                 android:layout_height="36dp"
                 android:contentDescription="@string/community_more_content_description"
                 android:padding="7dp"
-                android:src="@drawable/ic_community_more" />
+                android:src="@drawable/ic_community_more"
+                android:id="@+id/community_comment_more" />
         </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:id="@+id/community_comment_reply_to"
+            android:fontFamily="serif"
+            android:textColor="@color/community_accent"
+            android:textSize="12sp"
+            android:visibility="gone" />
 
         <TextView
             android:id="@+id/community_comment_content"
@@ -104,21 +119,28 @@
                 android:textSize="13sp"
                 app:drawableStartCompat="@drawable/ic_community_like" />
 
-            <ImageView
-                android:layout_width="72dp"
+            <TextView
+                android:id="@+id/community_comment_reply"
+                android:layout_width="wrap_content"
                 android:layout_height="match_parent"
-                android:contentDescription="@null"
-                android:padding="10dp"
-                android:scaleType="centerInside"
-                android:src="@drawable/ic_community_comment" />
-
-            <ImageView
-                android:layout_width="72dp"
-                android:layout_height="match_parent"
-                android:contentDescription="@null"
-                android:padding="10dp"
-                android:scaleType="centerInside"
-                android:src="@drawable/ic_community_repost" />
+                android:gravity="center_vertical"
+                android:drawablePadding="8dp"
+                android:fontFamily="serif"
+                android:text="@string/social_reply"
+                android:textColor="@color/community_text_primary"
+                android:textSize="13sp"
+                app:drawableStartCompat="@drawable/ic_community_comment" />
         </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:id="@+id/community_comment_more_replies"
+            android:minHeight="48dp"
+            android:gravity="center_vertical"
+            android:fontFamily="serif"
+            android:text="@string/social_more_replies"
+            android:textColor="@color/community_accent"
+            android:visibility="gone" />
     </LinearLayout>
 </LinearLayout>

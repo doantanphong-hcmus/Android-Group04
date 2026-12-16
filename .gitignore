@@ -5,6 +5,7 @@ build/
 **/build/
 
 # Local environment
+CLAUDE.md
 local.properties
 *.iml
 

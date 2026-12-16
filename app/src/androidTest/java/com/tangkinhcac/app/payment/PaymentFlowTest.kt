@@ -6,6 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.TextView
+import androidx.camera.view.PreviewView
 import androidx.navigation.findNavController
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
@@ -21,6 +22,10 @@ import com.tangkinhcac.app.R
 import com.tangkinhcac.app.data.local.auth.KeystoreAuthTokenStore
 import com.tangkinhcac.app.feature.home.HomeFragment
 import com.tangkinhcac.app.feature.library.BookDetailFragment
+import com.tangkinhcac.app.feature.library.IsbnFrameAnalyzer
+import com.tangkinhcac.app.feature.library.IsbnReviewDialog
+import com.tangkinhcac.app.feature.library.IsbnScannerDialog
+import com.tangkinhcac.app.feature.library.LibraryFragment
 import com.tangkinhcac.app.feature.payment.PaymentFragment
 import com.tangkinhcac.app.feature.payment.paymentQr
 import org.junit.Assert.assertEquals
@@ -41,6 +46,7 @@ class PaymentFlowTest {
         assumeTrue(BuildConfig.API_BASE_URL == "http://localhost:18080/api/v1/")
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context = instrumentation.targetContext
+        instrumentation.uiAutomation.grantRuntimePermission(context.packageName, Manifest.permission.CAMERA)
         if (Build.VERSION.SDK_INT >= 37) {
             instrumentation.uiAutomation.grantRuntimePermission(
                 context.packageName,
@@ -69,9 +75,96 @@ class PaymentFlowTest {
                     }
                     scenario.onActivity {
                         val scanner = it.findViewById<View>(R.id.library_scan_button)
-                        assertTrue(!scanner.isEnabled && !scanner.hasOnClickListeners())
+                        assertTrue(scanner.isEnabled && scanner.hasOnClickListeners())
                         assertTrue(!it.findViewById<View>(R.id.home_header_actions).isShown)
+                        scanner.performClick()
                     }
+                    waitUntil {
+                        scenario.onActivity { activity ->
+                            val home =
+                                activity.supportFragmentManager
+                                    .findFragmentById(R.id.main_nav_host)
+                                    ?.childFragmentManager
+                                    ?.fragments
+                                    ?.filterIsInstance<HomeFragment>()
+                                    ?.first()
+                            val library =
+                                checkNotNull(
+                                    home,
+                                ).childFragmentManager.fragments.filterIsInstance<LibraryFragment>().first()
+                            val scanner =
+                                library.childFragmentManager.findFragmentByTag(
+                                    IsbnScannerDialog.TAG,
+                                ) as IsbnScannerDialog?
+                            val camera =
+                                checkNotNull(scanner)
+                                    .requireView()
+                                    .findViewById<PreviewView>(R.id.isbn_scan_camera)
+                            assertEquals(PreviewView.StreamState.STREAMING, camera.previewStreamState.value)
+                            listOf(0L, 150L, 300L, 450L, 600L).forEach { timestamp ->
+                                scanner.onBarcodeFrame(
+                                    IsbnFrameAnalyzer.Frame(listOf("9780306406157"), timestamp, true),
+                                )
+                            }
+                        }
+                    }
+                    waitUntil {
+                        scenario.onActivity { activity ->
+                            val home =
+                                activity.supportFragmentManager
+                                    .findFragmentById(R.id.main_nav_host)
+                                    ?.childFragmentManager
+                                    ?.fragments
+                                    ?.filterIsInstance<HomeFragment>()
+                                    ?.first()
+                            val library =
+                                checkNotNull(
+                                    home,
+                                ).childFragmentManager.fragments.filterIsInstance<LibraryFragment>().first()
+                            val sheet =
+                                library.childFragmentManager.findFragmentByTag(
+                                    IsbnReviewDialog.TAG,
+                                ) as IsbnReviewDialog?
+                            val dialog = checkNotNull(sheet).requireDialog()
+                            val web = dialog.findViewById<android.webkit.WebView>(R.id.isbn_review_web)
+                            assertTrue(web.isShown)
+                            assertTrue(!web.settings.javaScriptEnabled)
+                            assertTrue(!web.settings.allowFileAccess && !web.settings.allowContentAccess)
+                            assertTrue(web.settings.blockNetworkLoads)
+                            assertTrue(web.contentHeight > 0)
+                            assertEquals(
+                                context.getString(R.string.isbn_scan_result, "9780306406157"),
+                                dialog.findViewById<TextView>(R.id.isbn_review_scanned_code).text.toString(),
+                            )
+                            assertEquals(
+                                1,
+                                library.childFragmentManager.fragments
+                                    .filterIsInstance<IsbnReviewDialog>()
+                                    .size,
+                            )
+                            assertTrue(library.isVisible)
+                            val root = checkNotNull(dialog.window).decorView
+                            val bitmap =
+                                android.graphics.Bitmap.createBitmap(
+                                    root.width,
+                                    root.height,
+                                    android.graphics.Bitmap.Config.ARGB_8888,
+                                )
+                            root.draw(android.graphics.Canvas(bitmap))
+                            java.io.File(activity.getExternalFilesDir(null), "isbn-review.png").outputStream().use {
+                                assertTrue(bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it))
+                            }
+                            dialog.findViewById<View>(R.id.isbn_review_close).performClick()
+                        }
+                    }
+                    android.os.ParcelFileDescriptor
+                        .AutoCloseInputStream(
+                            instrumentation.uiAutomation.executeShellCommand(
+                                "cp ${context.getExternalFilesDir(
+                                    null,
+                                )}/isbn-review.png /data/local/tmp/isbn-review.png",
+                            ),
+                        ).use { it.readBytes() }
                     screenshot(scenario, "personal-library.png")
                     scenario.onActivity { activity ->
                         checkNotNull(
@@ -400,6 +493,14 @@ private class PaymentFixture : AutoCloseable {
                         if (headers["authorization"] == "Bearer fixture-token") authenticated.incrementAndGet()
                         val data =
                             when {
+                                path == "/books/isbn-lookup" ->
+                                    """
+                                    {"status":"not_found","input_isbn":"9780306406157","language":"vi",
+                                    "book":null,"introduction":null,"reviews":[],"praise":[],"criticism":[],
+                                    "edition_notes":[],"review_coverage":"not_applicable",
+                                    "limitations":["No public record"],"sources":[],
+                                    "grounding":{"search_suggestions_html":null}}
+                                    """
                                 path == "/auth/me" ->
                                     """
                                     {"id":7,"username":"fixture.reader","full_name":"Fixture Reader",

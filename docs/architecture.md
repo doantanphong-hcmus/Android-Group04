@@ -55,6 +55,10 @@ flowchart LR
   `POST /books/isbn-lookup` endpoint. Readers can also enter or correct an ISBN manually.
   `IsbnLookupViewModel` owns loading, errors, results, and the `Retry-After` countdown; the dedicated Retrofit
   client has a 65-second timeout and no automatic retries. No mock asset or scan history is stored.
+  Lookup failures use the server error code with an HTTP fallback. Rate limits retain their countdown,
+  server failures and unexpected HTTP responses have distinct messages, and only unavailability is shown as busy.
+  Errors retain a bounded request identifier from `X-Request-ID` or `error.request_id` for selectable support text.
+  Raw provider messages and response bodies are not displayed.
   The server uses Tavily search and AI synthesis; the app renders escaped text in its existing offline WebView.
   Missing books and books without reviews are distinct normal states. No borrowing API is assumed.
 - Profile contains account identity, membership, transactions, settings, and community links. Prototype reading

@@ -79,6 +79,7 @@ class AudiobookFragment : Fragment(R.layout.fragment_audiobook) {
         view.findViewById<TextView>(R.id.audiobook_book_title).text = book.title
         view.findViewById<TextView>(R.id.audiobook_author).text = book.author
         view.findViewById<TextView>(R.id.audiobook_drive_book_title).text = book.title
+        view.findViewById<TextView>(R.id.audiobook_speed_value).text = speedLabel(1f)
         bindPlayback(view, book)
 
         view.findViewById<View>(R.id.audiobook_minimize).setOnClickListener { minimize() }
@@ -276,9 +277,7 @@ class AudiobookFragment : Fragment(R.layout.fragment_audiobook) {
         listOf(R.id.audiobook_next, R.id.audiobook_drive_next).forEach {
             root.findViewById<View>(it).setAvailable(player.hasNextMediaItem())
         }
-        val speed = player.playbackParameters.speed
-        root.findViewById<TextView>(R.id.audiobook_speed).text =
-            if (speed == 1f) getString(R.string.audiobook_speed) else speedLabel(speed)
+        root.findViewById<TextView>(R.id.audiobook_speed_value).text = speedLabel(player.playbackParameters.speed)
 
         if (player.playerError == null) {
             playbackError?.dismiss()
@@ -405,6 +404,7 @@ class AudiobookFragment : Fragment(R.layout.fragment_audiobook) {
             R.id.audiobook_elapsed,
             R.id.audiobook_duration,
             R.id.audiobook_speed,
+            R.id.audiobook_speed_value,
             R.id.audiobook_timer,
             R.id.audiobook_contents,
             R.id.audiobook_drive_label,
@@ -439,12 +439,6 @@ class AudiobookFragment : Fragment(R.layout.fragment_audiobook) {
             R.id.audiobook_next,
             R.drawable.ic_audiobook_next_light,
             R.drawable.ic_audiobook_next_dark,
-        )
-        setThemedIcon(
-            root,
-            R.id.audiobook_speed_icon,
-            R.drawable.ic_audiobook_speed_light,
-            R.drawable.ic_audiobook_speed_dark,
         )
         setThemedIcon(
             root,

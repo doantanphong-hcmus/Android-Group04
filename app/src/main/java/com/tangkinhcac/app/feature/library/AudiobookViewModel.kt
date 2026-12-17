@@ -5,8 +5,11 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.tangkinhcac.app.data.model.BookProgress
+import com.tangkinhcac.app.data.model.ProgressKind
 import com.tangkinhcac.app.data.repository.AudioTrack
 import com.tangkinhcac.app.data.repository.AudiobookRepository
+import com.tangkinhcac.app.data.repository.ProgressRepository
 import com.tangkinhcac.app.data.repository.ReaderFailure
 import com.tangkinhcac.app.data.repository.ReaderLoadException
 import kotlinx.coroutines.CancellationException
@@ -21,6 +24,8 @@ sealed interface AudiobookLoadState {
 
     data class Ready(
         val tracks: List<AudioTrack>,
+        val userId: Long,
+        val progress: BookProgress?,
     ) : AudiobookLoadState
 
     data class Error(
@@ -31,6 +36,7 @@ sealed interface AudiobookLoadState {
 class AudiobookViewModel(
     private val repository: AudiobookRepository,
     private val bookId: String,
+    private val progressRepository: ProgressRepository,
 ) : ViewModel() {
     private val _state = MutableStateFlow<AudiobookLoadState>(AudiobookLoadState.Idle)
     val state = _state.asStateFlow()
@@ -41,7 +47,9 @@ class AudiobookViewModel(
         viewModelScope.launch {
             _state.value =
                 try {
-                    AudiobookLoadState.Ready(repository.tracks(bookId))
+                    val userId = progressRepository.accountId()
+                    val saved = progressRepository.get(userId, bookId, ProgressKind.LISTENING)
+                    AudiobookLoadState.Ready(repository.tracks(bookId), userId, saved)
                 } catch (error: CancellationException) {
                     throw error
                 } catch (error: ReaderLoadException) {
@@ -56,6 +64,10 @@ class AudiobookViewModel(
         fun factory(
             repository: AudiobookRepository,
             bookId: String,
-        ): ViewModelProvider.Factory = viewModelFactory { initializer { AudiobookViewModel(repository, bookId) } }
+            progressRepository: ProgressRepository,
+        ): ViewModelProvider.Factory =
+            viewModelFactory {
+                initializer { AudiobookViewModel(repository, bookId, progressRepository) }
+            }
     }
 }

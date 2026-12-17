@@ -482,7 +482,7 @@
     <string name="profile_account_heading">탕킨각 계정</string>
     <string name="profile_account_identity_format">%1$s · 계정 번호 %2$s</string>
     <string name="personal_library_subtitle">나만의 독서와 청취 공간</string>
-    <string name="personal_library_history">청취 기록</string>
+    <string name="personal_library_history">기록</string>
     <string name="personal_library_downloads">다운로드</string>
     <string name="personal_library_favorites">좋아요</string>
     <string name="personal_library_playlists">재생목록</string>
@@ -544,4 +544,17 @@
     <string name="profile_image_uploading">사진 저장 중…</string>
     <string name="audiobook_stop">재생 중지</string>
     <string name="audiobook_seek">재생 위치 변경</string>
+    <string name="library_history_reading">읽기</string>
+    <string name="library_history_listening">듣기</string>
+    <string name="library_history_empty_reading">읽기 기록이 없습니다. 책을 열어 시작하세요.</string>
+    <string name="library_history_empty_listening">듣기 기록이 없습니다. 오디오북을 열어 시작하세요.</string>
+    <string name="library_history_error">기기의 기록을 불러오지 못했습니다. 다시 시도하세요.</string>
+    <string name="library_progress_save_error">진행 상황을 저장하지 못했습니다. 다음 저장 시 다시 시도합니다.</string>
+    <string name="library_history_read_position">%1$s · %2$d%%</string>
+    <string name="library_history_listen_position">%1$s · %2$s / %3$s</string>
+    <string name="library_history_completed">완료</string>
+    <string name="library_history_continue_reading">이어서 읽기</string>
+    <string name="library_history_continue_listening">이어서 듣기</string>
+    <string name="library_history_read_again">처음부터 읽기</string>
+    <string name="library_history_listen_again">처음부터 듣기</string>
 </resources>

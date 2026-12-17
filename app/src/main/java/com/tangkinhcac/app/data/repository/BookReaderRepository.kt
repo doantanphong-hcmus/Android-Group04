@@ -26,6 +26,7 @@ import javax.xml.parsers.DocumentBuilderFactory
 data class ReaderChapter(
     val title: String,
     val text: String,
+    val id: String = "",
 )
 
 enum class ReaderFailure {
@@ -170,7 +171,7 @@ class BookReaderRepository(
                         val body = document.getElementsByTagNameNS("*", "body").item(0) ?: return@mapNotNull null
                         val title = firstHeading(body)?.trim().orEmpty().ifEmpty { "Phần ${index + 1}" }
                         val text = collectText(body).trim().removePrefix(title).trimStart()
-                        if (text.isBlank()) null else ReaderChapter(title, text)
+                        if (text.isBlank()) null else ReaderChapter(title, text, path)
                     }
                 if (chapters.isEmpty()) throw IOException("EPUB has no readable chapters")
                 chapters

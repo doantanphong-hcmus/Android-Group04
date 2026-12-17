@@ -509,7 +509,7 @@
     <string name="profile_account_heading">TÀI KHOẢN TÀNG KINH CÁC</string>
     <string name="profile_account_identity_format">%1$s · Mã tài khoản %2$s</string>
     <string name="personal_library_subtitle">Góc đọc và nghe của riêng bạn</string>
-    <string name="personal_library_history">Lịch sử nghe</string>
+    <string name="personal_library_history">Lịch sử</string>
     <string name="personal_library_downloads">Tải về</string>
     <string name="personal_library_favorites">Thích</string>
     <string name="personal_library_playlists">Playlist</string>
@@ -571,4 +571,17 @@
     <string name="profile_image_uploading">Đang lưu ảnh…</string>
     <string name="audiobook_stop">Dừng nghe</string>
     <string name="audiobook_seek">Tua phần đang nghe</string>
+    <string name="library_history_reading">Đọc</string>
+    <string name="library_history_listening">Nghe</string>
+    <string name="library_history_empty_reading">Chưa có lịch sử đọc. Mở một quyển sách để bắt đầu nhé.</string>
+    <string name="library_history_empty_listening">Chưa có lịch sử nghe. Mở sách nói để bắt đầu nhé.</string>
+    <string name="library_history_error">Chưa tải được lịch sử trên máy. Vui lòng thử lại.</string>
+    <string name="library_progress_save_error">Chưa lưu được tiến độ trên máy. Ứng dụng sẽ thử lại ở lần lưu tiếp theo.</string>
+    <string name="library_history_read_position">%1$s · %2$d%%</string>
+    <string name="library_history_listen_position">%1$s · %2$s / %3$s</string>
+    <string name="library_history_completed">Đã hoàn thành</string>
+    <string name="library_history_continue_reading">Đọc tiếp</string>
+    <string name="library_history_continue_listening">Nghe tiếp</string>
+    <string name="library_history_read_again">Đọc lại</string>
+    <string name="library_history_listen_again">Nghe lại</string>
 </resources>

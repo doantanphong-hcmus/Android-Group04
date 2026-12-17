@@ -118,6 +118,10 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     ) {
         val book = LibrarySearchCatalog.books(resources).firstOrNull { it.id == bookId }
         audiobookId = bookId
+        controller
+            ?.takeIf {
+                it.playbackState == Player.STATE_ENDED && AudiobookPlaybackService.isPlayingBook(it, bookId)
+            }?.clearMediaItems()
         renderMiniPlayer(show = false)
         requireView().findViewById<BottomNavigationView>(R.id.bottom_navigation).isVisible = false
         val fragment =

@@ -36,6 +36,7 @@ class RetrofitPaymentGatewayTest {
     private var calls = 0
     private val tokens =
         object : AuthTokenStore {
+            override var accountId: Long? = null
             override var token: String? = "test-token"
 
             override fun save(token: String): Boolean {

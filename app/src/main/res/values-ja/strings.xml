@@ -482,7 +482,7 @@
     <string name="profile_account_heading">タンキンカクのアカウント</string>
     <string name="profile_account_identity_format">%1$s · アカウント番号 %2$s</string>
     <string name="personal_library_subtitle">あなただけの読書とリスニング空間</string>
-    <string name="personal_library_history">再生履歴</string>
+    <string name="personal_library_history">履歴</string>
     <string name="personal_library_downloads">ダウンロード</string>
     <string name="personal_library_favorites">お気に入り</string>
     <string name="personal_library_playlists">プレイリスト</string>
@@ -544,4 +544,17 @@
     <string name="profile_image_uploading">画像を保存中…</string>
     <string name="audiobook_stop">再生を停止</string>
     <string name="audiobook_seek">再生位置を変更</string>
+    <string name="library_history_reading">読む</string>
+    <string name="library_history_listening">聴く</string>
+    <string name="library_history_empty_reading">読書履歴はまだありません。本を開いて始めましょう。</string>
+    <string name="library_history_empty_listening">再生履歴はまだありません。オーディオブックを開いて始めましょう。</string>
+    <string name="library_history_error">端末の履歴を読み込めません。もう一度お試しください。</string>
+    <string name="library_progress_save_error">進捗を保存できません。次の保存時に再試行します。</string>
+    <string name="library_history_read_position">%1$s · %2$d%%</string>
+    <string name="library_history_listen_position">%1$s · %2$s / %3$s</string>
+    <string name="library_history_completed">完了</string>
+    <string name="library_history_continue_reading">読書を再開</string>
+    <string name="library_history_continue_listening">再生を再開</string>
+    <string name="library_history_read_again">最初から読む</string>
+    <string name="library_history_listen_again">最初から聴く</string>
 </resources>

@@ -77,6 +77,126 @@ class CommunityViewModelsTest {
         assertFalse(model.state.value.hasMore)
     }
 
+    @Test fun `near end prefetch loads one page and stops at the final page`() {
+        val model = CommunityFeedViewModel(repository, CommunityTestAuth())
+        model.refresh()
+        gateway.postRequests.last().done(CommunityResult.Success(CommunityPage(listOf(gateway.currentPost), 1, 2)))
+        model.prefetch(-1, 21)
+        model.prefetch(10, 21)
+        assertEquals(1, gateway.postRequests.size)
+        repeat(10) { model.prefetch(17, 21) }
+        assertEquals(2, gateway.postRequests.size)
+        assertEquals(2, gateway.postRequests.last().page)
+        assertEquals(listOf(gateway.currentPost), model.state.value.posts)
+        gateway.postRequests.last().done(
+            CommunityResult.Success(CommunityPage(listOf(gateway.currentPost.copy(id = 41)), 2, 2)),
+        )
+        model.prefetch(40, 41)
+        model.more()
+        assertEquals(2, gateway.postRequests.size)
+    }
+
+    @Test fun `failed append waits for manual retry and keeps the loaded page`() {
+        val model = CommunityFeedViewModel(repository, CommunityTestAuth())
+        model.refresh()
+        gateway.postRequests.last().done(CommunityResult.Success(CommunityPage(listOf(gateway.currentPost), 1, 3)))
+        model.prefetch(1, 2)
+        gateway.postRequests.last().done(CommunityResult.Failure(CommunityError.NETWORK))
+        repeat(5) { model.prefetch(1, 2) }
+        assertEquals(2, gateway.postRequests.size)
+        assertEquals(1, model.state.value.page)
+        assertEquals(2, model.state.value.failedPage)
+        assertEquals(listOf(gateway.currentPost), model.state.value.posts)
+        model.retry()
+        assertEquals(2, gateway.postRequests.last().page)
+        assertTrue(model.state.value.isLoading)
+        assertNull(model.state.value.failedPage)
+    }
+
+    @Test fun `refresh and feed changes discard in flight append responses`() {
+        val model = CommunityFeedViewModel(repository, CommunityTestAuth())
+        model.refresh()
+        gateway.postRequests.last().done(CommunityResult.Success(CommunityPage(listOf(gateway.currentPost), 1, 4)))
+        model.prefetch(1, 2)
+        val oldAppend = gateway.postRequests.last()
+        model.refresh()
+        gateway.postRequests.last().done(
+            CommunityResult.Success(CommunityPage(listOf(gateway.currentPost.copy(id = 100)), 1, 4)),
+        )
+        oldAppend.done(CommunityResult.Success(CommunityPage(listOf(gateway.currentPost.copy(id = 41)), 2, 4)))
+        assertEquals(
+            listOf(100L),
+            model.state.value.posts
+                .map { it.id },
+        )
+        assertEquals(1, model.state.value.page)
+        model.prefetch(1, 2)
+        val previousFeedAppend = gateway.postRequests.last()
+        model.select(CommunityFeed.FOLLOWING)
+        previousFeedAppend.done(CommunityResult.Failure(CommunityError.NETWORK))
+        assertTrue(model.state.value.isLoading)
+        assertNull(model.state.value.failedPage)
+        assertEquals(CommunityFeed.FOLLOWING, model.state.value.feed)
+    }
+
+    @Test fun `server order is preserved rather than sorting by IDs or creation time`() {
+        val model = CommunityFeedViewModel(repository, CommunityTestAuth())
+        val newlyPublished = gateway.currentPost.copy(id = 7, createdAt = "2025-01-01T00:00:00Z")
+        val olderPublished = gateway.currentPost.copy(id = 99, createdAt = "2026-12-01T00:00:00Z")
+        model.refresh()
+        gateway.postRequests.last().done(
+            CommunityResult.Success(CommunityPage(listOf(newlyPublished, olderPublished), 1, 2)),
+        )
+        model.prefetch(2, 3)
+        gateway.postRequests.last().done(
+            CommunityResult.Success(CommunityPage(listOf(olderPublished, gateway.currentPost.copy(id = 50)), 2, 2)),
+        )
+        assertEquals(
+            listOf(7L, 99L, 50L),
+            model.state.value.posts
+                .map { it.id },
+        )
+    }
+
+    @Test fun `empty pages and rate limit failures cannot cause automatic request loops`() {
+        val model = CommunityFeedViewModel(repository, CommunityTestAuth())
+        model.refresh()
+        gateway.postRequests.last().done(CommunityResult.Success(CommunityPage(listOf(gateway.currentPost), 1, 1000)))
+        model.prefetch(1, 2)
+        gateway.postRequests.last().done(CommunityResult.Success(CommunityPage(emptyList(), 2, 1000)))
+        repeat(10) { model.prefetch(1, 2) }
+        assertEquals(2, gateway.postRequests.size)
+        assertFalse(model.state.value.hasMore)
+        model.refresh()
+        gateway.postRequests.last().done(CommunityResult.Failure(CommunityError.RATE_LIMIT, retryAfterSeconds = 60))
+        model.retry()
+        repeat(10) { model.prefetch(1, 2) }
+        assertEquals(3, gateway.postRequests.size)
+    }
+
+    @Test fun `a failed refresh retries page one instead of appending to stale pages`() {
+        val model = CommunityFeedViewModel(repository, CommunityTestAuth())
+        model.refresh()
+        gateway.postRequests.last().done(CommunityResult.Success(CommunityPage(listOf(gateway.currentPost), 1, 1)))
+        model.refresh()
+        gateway.postRequests.last().done(CommunityResult.Failure(CommunityError.NETWORK))
+        model.retry()
+        assertEquals(1, gateway.postRequests.last().page)
+        assertEquals(listOf(gateway.currentPost), model.state.value.posts)
+    }
+
+    @Test fun `a reaction failure does not unlock an in flight page request`() {
+        val model = CommunityFeedViewModel(repository, CommunityTestAuth())
+        model.refresh()
+        gateway.postRequests.last().done(CommunityResult.Success(CommunityPage(listOf(gateway.currentPost), 1, 3)))
+        model.prefetch(1, 2)
+        model.react(gateway.currentPost, CommunityReaction.LIKE)
+        gateway.reactionCallback?.invoke(CommunityResult.Failure(CommunityError.NETWORK))
+        model.more()
+        assertTrue(model.state.value.isLoading)
+        assertEquals(2, gateway.postRequests.size)
+    }
+
     @Test fun `network failure keeps the existing feed visible`() {
         val model = CommunityFeedViewModel(repository, CommunityTestAuth())
         model.refresh()

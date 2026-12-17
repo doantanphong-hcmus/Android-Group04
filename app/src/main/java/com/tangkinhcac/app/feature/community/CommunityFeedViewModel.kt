@@ -26,6 +26,7 @@ data class CommunityFeedState(
     val isLoading: Boolean = false,
     val page: Int = 0,
     val hasMore: Boolean = false,
+    val failedPage: Int? = null,
     val busy: Set<Long> = emptySet(),
     val error: CommunityResult.Failure? = null,
 )
@@ -86,14 +87,32 @@ class CommunityFeedViewModel(
 
     fun more() {
         val current = _state.value
-        if (!current.isLoading && current.hasMore) load(current.page + 1, generation)
+        if (!current.isLoading &&
+            System.currentTimeMillis() >= retryAt &&
+            (current.hasMore || current.failedPage != null)
+        ) {
+            load(current.failedPage ?: (current.page + 1), generation)
+        }
+    }
+
+    fun retry() {
+        if (_state.value.failedPage != null) more() else refresh()
+    }
+
+    fun prefetch(
+        lastVisibleRow: Int,
+        totalRows: Int,
+    ) {
+        val current = _state.value
+        if (current.error != null || current.failedPage != null || lastVisibleRow !in 0 until totalRows) return
+        if (totalRows - lastVisibleRow - 1 <= 3) more()
     }
 
     private fun load(
         page: Int,
         request: Int,
     ) {
-        _state.value = _state.value.copy(isLoading = true, error = null)
+        _state.value = _state.value.copy(isLoading = true, error = null, failedPage = null)
         if (notificationsOnly) {
             repository.notifications(page) { result ->
                 if (cleared || request != generation) return@notifications
@@ -107,10 +126,10 @@ class CommunityFeedViewModel(
                                             result.value.items
                                     ).distinctBy { it.id },
                                 page = result.value.page,
-                                hasMore = result.value.page < result.value.lastPage,
+                                hasMore = result.value.page < result.value.lastPage && result.value.items.isNotEmpty(),
                                 isLoading = false,
                             )
-                    is CommunityResult.Failure -> fail(result)
+                    is CommunityResult.Failure -> fail(result, page)
                 }
             }
         } else {
@@ -125,10 +144,10 @@ class CommunityFeedViewModel(
                                     ((if (page == 1) emptyList() else _state.value.posts) + result.value.items)
                                         .distinctBy { it.id },
                                 page = result.value.page,
-                                hasMore = result.value.page < result.value.lastPage,
+                                hasMore = result.value.page < result.value.lastPage && result.value.items.isNotEmpty(),
                                 isLoading = false,
                             )
-                    is CommunityResult.Failure -> fail(result)
+                    is CommunityResult.Failure -> fail(result, page)
                 }
             }
         }
@@ -266,13 +285,21 @@ class CommunityFeedViewModel(
         return true
     }
 
-    private fun fail(error: CommunityResult.Failure) {
+    private fun fail(
+        error: CommunityResult.Failure,
+        page: Int? = null,
+    ) {
         if (error.reason ==
             CommunityError.RATE_LIMIT
         ) {
             retryAt = System.currentTimeMillis() + error.retryAfterSeconds * 1000
         }
-        _state.value = _state.value.copy(isLoading = false, error = error)
+        _state.value =
+            _state.value.copy(
+                isLoading = if (page != null) false else _state.value.isLoading,
+                error = error,
+                failedPage = page ?: _state.value.failedPage,
+            )
     }
 
     override fun onCleared() {

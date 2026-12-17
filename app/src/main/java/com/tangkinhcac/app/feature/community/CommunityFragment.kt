@@ -15,6 +15,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.findNavController
+import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.tangkinhcac.app.R
@@ -51,6 +52,17 @@ class CommunityFragment : Fragment(R.layout.fragment_community) {
         rowsView?.apply {
             clipToPadding = false
             setPadding(0, 0, 0, dp(80))
+            addOnScrollListener(
+                object : RecyclerView.OnScrollListener() {
+                    override fun onScrolled(
+                        recyclerView: RecyclerView,
+                        dx: Int,
+                        dy: Int,
+                    ) {
+                        if (dy >= 0) prefetchVisibleRows()
+                    }
+                },
+            )
         }
         if (parentFragment !is com.tangkinhcac.app.feature.home.HomeFragment) view.applySystemBarPadding()
         view.findViewById<View>(R.id.community_screen_back).apply {
@@ -93,6 +105,7 @@ class CommunityFragment : Fragment(R.layout.fragment_community) {
     }
 
     override fun onDestroyView() {
+        rowsView?.clearOnScrollListeners()
         rowsView?.adapter = null
         rowsView = null
         rowsAdapter = null
@@ -180,8 +193,9 @@ class CommunityFragment : Fragment(R.layout.fragment_community) {
     ) {
         root.findViewById<View>(R.id.community_screen_progress).isVisible = state.isLoading
         root.findViewById<Button>(R.id.community_screen_more).apply {
-            isVisible = state.hasMore
+            isVisible = state.hasMore || state.failedPage != null
             isEnabled = !state.isLoading
+            setText(if (state.isLoading) R.string.social_loading else R.string.community_more_content_description)
         }
         root.findViewById<TextView>(R.id.community_screen_title).text =
             when {
@@ -211,7 +225,7 @@ class CommunityFragment : Fragment(R.layout.fragment_community) {
                 CommunityFeed.TOPIC,
             )
         communityStatus(root, state.error, !state.isLoading && state.posts.isEmpty() && state.notifications.isEmpty()) {
-            viewModel.refresh()
+            viewModel.retry()
         }
         if (previous?.feed != state.feed ||
             previous?.posts != state.posts ||
@@ -308,7 +322,22 @@ class CommunityFragment : Fragment(R.layout.fragment_community) {
                 },
             )
         }
-        rowsAdapter?.submitList(rows)
+        val adapter = rowsAdapter ?: return
+        val list = rowsView ?: return
+        val hasChangedFeed = previous?.feed != state.feed || previous?.key != state.key
+        adapter.submitList(rows) {
+            if (rowsAdapter === adapter && rowsView === list) {
+                if (hasChangedFeed) list.scrollToPosition(0)
+                list.post { if (rowsView === list) prefetchVisibleRows() }
+            }
+        }
+    }
+
+    private fun prefetchVisibleRows() {
+        val list = rowsView ?: return
+        if (!viewLifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) return
+        val layout = list.layoutManager as? LinearLayoutManager ?: return
+        viewModel.prefetch(layout.findLastVisibleItemPosition(), rowsAdapter?.itemCount ?: 0)
     }
 
     private fun notificationView(

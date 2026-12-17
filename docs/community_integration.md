@@ -16,7 +16,13 @@ Discussion author names open the server profile, where follow/unfollow is availa
 text; it does not expose the old decorative photo action because the comment API accepts text only.
 
 - Public, discovery, following, topic, author, own-post, draft, and saved-post feeds.
-- Search and explicit page loading with stale-response protection.
+- Search and incremental page loading with stale-response protection. Post requests explicitly use `per_page=20`.
+- Scrolling within three rows of the end prefetches one page; an underfilled viewport is checked after rows are
+  committed. In-flight requests, the final page, errors, and rate-limit cooldowns prevent automatic repeat requests.
+  Failed pages preserve the visible feed and retry the same page manually. Empty pages stop further prefetching.
+- Published feeds preserve the server's publish-time descending order and descending-ID tie-breaker across pages.
+  Android does not sort by `created_at`: a draft can be created well before it is published. Drafts and saved posts
+  retain the Guide's creation-time and save-time ordering respectively.
 - Recycled feed/thread rows, cancelled image jobs on recycling, and at most three concurrent image downloads/decodes.
 - Post detail, creation, editing, publication, and author-only deletion.
 - Public/private visibility, up to three server-managed topics, and optional catalog-book association.

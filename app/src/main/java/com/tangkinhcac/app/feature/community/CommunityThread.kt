@@ -52,6 +52,8 @@ data class CommunityThread(
             val (id, depth) = stack.removeLast()
             if (!visited.add(id)) continue
             val comment = comments[id] ?: continue
+            // shortcut: branches are hidden locally, sync totals when the API supports cascading deletion.
+            if (comment.isDeleted) continue
             result.add(comment to depth)
             children[id].orEmpty().asReversed().forEach { stack.addLast(it to depth + 1) }
         }

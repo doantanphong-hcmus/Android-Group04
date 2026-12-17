@@ -41,9 +41,8 @@
     <string name="social_editing">コメントを編集中 · タップしてキャンセル</string>
     <string name="social_replying">%1$sさんに返信</string>
     <string name="social_send">送信</string>
-    <string name="social_deleted_comment">コメントは削除されました</string>
     <string name="social_more_replies">返信をもっと見る</string>
-    <string name="social_delete_comment_confirm">コメントを削除しますか？返信は残ります。</string>
+    <string name="social_delete_comment_confirm">このコメントを削除しますか？コメントとすべての返信が表示されなくなります。</string>
     <string name="social_delete_post_confirm">投稿とすべてのコメントおよび画像を削除しますか？元に戻せません。</string>
     <string name="social_save_changes">変更を保存</string>
     <string name="social_topics_selected">トピック（%1$d/3）</string>
@@ -557,4 +556,11 @@
     <string name="library_history_continue_listening">再生を再開</string>
     <string name="library_history_read_again">最初から読む</string>
     <string name="library_history_listen_again">最初から聴く</string>
+    <string name="notification_intro">コミュニティからの最新の反応。</string>
+    <string name="notification_generic">さんから反応がありました</string>
+    <string name="notification_empty_message">通知はまだありません\n\n新しい反応があると、ここに通知が表示されます。</string>
+    <string name="profile_followers">フォロワー</string>
+    <string name="profile_following">フォロー中</string>
+    <string name="profile_following_posts">フォロー中のユーザーの投稿</string>
+    <string name="profile_social_retry">フォロー情報を読み込めません。タップして再試行</string>
 </resources>

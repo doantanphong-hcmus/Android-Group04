@@ -14,6 +14,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.findNavController
+import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -50,7 +51,19 @@ class CommunityFragment : Fragment(R.layout.fragment_community) {
         rowsView = communityList(view, checkNotNull(rowsAdapter))
         rowsView?.apply {
             clipToPadding = false
-            setPadding(0, 0, 0, dp(80))
+            setPadding(0, 0, 0, dp(if (viewModel.notificationsOnly) 16 else 80))
+            if (viewModel.notificationsOnly) {
+                addItemDecoration(
+                    DividerItemDecoration(context, DividerItemDecoration.VERTICAL).apply {
+                        setDrawable(
+                            android.graphics.drawable.GradientDrawable().apply {
+                                setColor(ContextCompat.getColor(context, R.color.community_border))
+                                setSize(1, dp(1))
+                            },
+                        )
+                    },
+                )
+            }
             addOnScrollListener(
                 object : RecyclerView.OnScrollListener() {
                     override fun onScrolled(
@@ -70,16 +83,16 @@ class CommunityFragment : Fragment(R.layout.fragment_community) {
         }
         view.findViewById<View>(R.id.community_feed_toolbar).isVisible = arguments != null
         view.findViewById<View>(R.id.community_screen_menu).setOnClickListener {
-            if (viewModel.notificationsOnly) viewModel.readAll() else showFeedMenu()
+            if (viewModel.notificationsOnly) {
+                MaterialAlertDialogBuilder(requireContext())
+                    .setItems(arrayOf(getString(R.string.social_refresh))) { _, _ -> viewModel.refresh() }
+                    .show()
+            } else {
+                showFeedMenu()
+            }
         }
-        view.findViewById<View>(R.id.community_screen_menu).contentDescription =
-            getString(
-                if (viewModel.notificationsOnly) {
-                    R.string.social_read_all
-                } else {
-                    R.string.community_more_content_description
-                },
-            )
+        view.findViewById<View>(R.id.community_notifications_header).isVisible = viewModel.notificationsOnly
+        view.findViewById<View>(R.id.notification_read_all).setOnClickListener { viewModel.readAll() }
         view.findViewById<View>(R.id.community_create_post).apply {
             isVisible = !viewModel.notificationsOnly
             setOnClickListener { openCommunityEditor() }
@@ -221,6 +234,24 @@ class CommunityFragment : Fragment(R.layout.fragment_community) {
         communityStatus(root, state.error, !state.isLoading && state.posts.isEmpty() && state.notifications.isEmpty()) {
             viewModel.retry()
         }
+        if (viewModel.notificationsOnly) {
+            root.findViewById<TextView>(R.id.community_screen_status).apply {
+                gravity = android.view.Gravity.START
+                setPadding(dp(20), dp(12), dp(20), dp(12))
+            }
+            root.findViewById<View>(R.id.notification_read_all).apply {
+                isEnabled = 0L !in state.busy
+                alpha = if (isEnabled) 1f else 0.45f
+            }
+            if (state.error == null && !state.isLoading && state.notifications.isEmpty()) {
+                root.findViewById<TextView>(R.id.community_screen_status).apply {
+                    text = getString(R.string.notification_empty_message)
+                    gravity = android.view.Gravity.CENTER
+                    setPadding(dp(32), dp(48), dp(32), dp(48))
+                    contentDescription = text
+                }
+            }
+        }
         if (previous?.feed != state.feed ||
             previous?.posts != state.posts ||
             previous?.notifications != state.notifications ||
@@ -338,22 +369,7 @@ class CommunityFragment : Fragment(R.layout.fragment_community) {
         notification: CommunityNotification,
         state: CommunityFeedState,
     ): View {
-        val type =
-            when (notification.type) {
-                "comment" -> R.string.social_notification_comment
-                "reply" -> R.string.social_notification_reply
-                "post_like", "comment_like" -> R.string.social_notification_like
-                "repost" -> R.string.social_notification_repost
-                else -> R.string.social_notification_follow
-            }
-        val text =
-            getString(
-                R.string.social_notification_format,
-                notification.actor?.fullName ?: getString(R.string.social_deleted_user),
-                getString(type),
-                communityTime(notification.createdAt),
-            )
-        return communityButton(text) {
+        return communityNotificationView(notification, notification.id in state.busy) {
             viewModel.read(notification) { latest ->
                 if (!isResumed || !latest.isAvailable) return@read
                 val postId = latest.postId
@@ -363,16 +379,6 @@ class CommunityFragment : Fragment(R.layout.fragment_community) {
                     latest.actor?.let { openCommunityAuthor(it.id) }
                 }
             }
-        }.apply {
-            isEnabled = notification.id !in state.busy
-            alpha = if (notification.isAvailable) 1f else 0.55f
-            if (notification.readAt == null) setTypeface(typeface, android.graphics.Typeface.BOLD)
-            contentDescription =
-                getString(
-                    R.string.social_notification_status,
-                    text,
-                    getString(if (notification.readAt == null) R.string.social_unread else R.string.social_read),
-                )
         }
     }
 }

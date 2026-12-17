@@ -40,9 +40,8 @@
     <string name="social_editing">Đang sửa bình luận · Chạm để hủy</string>
     <string name="social_replying">Trả lời %1$s</string>
     <string name="social_send">Gửi</string>
-    <string name="social_deleted_comment">Bình luận đã bị xóa</string>
     <string name="social_more_replies">Xem thêm phản hồi</string>
-    <string name="social_delete_comment_confirm">Xóa bình luận này? Các phản hồi sẽ được giữ lại.</string>
+    <string name="social_delete_comment_confirm">Xóa bình luận này? Bình luận và toàn bộ phản hồi sẽ không còn hiển thị.</string>
     <string name="social_delete_post_confirm">Xóa bài viết cùng toàn bộ bình luận và ảnh? Thao tác không thể hoàn tác.</string>
     <string name="social_save_changes">Lưu thay đổi</string>
     <string name="social_topics_selected">Chủ đề (%1$d/3)</string>
@@ -584,4 +583,12 @@
     <string name="library_history_continue_listening">Nghe tiếp</string>
     <string name="library_history_read_again">Đọc lại</string>
     <string name="library_history_listen_again">Nghe lại</string>
+    <string name="notification_intro">Những tương tác mới từ cộng đồng của bạn.</string>
+    <string name="notification_generic">đã tương tác với bạn</string>
+    <string name="notification_empty_message">Chưa có thông báo\n\nKhi có tương tác mới, thông báo sẽ xuất hiện tại đây.</string>
+    <string name="profile_followers">Người theo dõi</string>
+    <string name="profile_following">Đang theo dõi</string>
+    <string name="profile_following_posts">Bài viết từ người đang theo dõi</string>
+    <string name="profile_social_retry">Chưa tải được số liệu theo dõi. Nhấn để thử lại</string>
+    <string name="profile_social_count_pending" translatable="false">—</string>
 </resources>

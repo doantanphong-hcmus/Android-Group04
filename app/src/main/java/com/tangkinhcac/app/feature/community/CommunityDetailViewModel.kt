@@ -78,20 +78,22 @@ class CommunityDetailViewModel(
         repository.comments(postId, page) {
             if (cleared || request != generation) return@comments
             when (it) {
-                is CommunityResult.Success ->
+                is CommunityResult.Success -> {
+                    updateThread((if (page == 1) CommunityThread() else _state.value.thread).merge(it.value.items))
                     _state.value =
                         _state.value.copy(
-                            thread = (if (page == 1) CommunityThread() else _state.value.thread).merge(it.value.items),
                             commentPage = it.value.page,
                             hasMore = it.value.page < it.value.lastPage,
                             commentsLoading = false,
                         )
+                }
                 is CommunityResult.Failure -> fail(it)
             }
         }
     }
 
     fun replies(id: Long) {
+        if (visibleComment(id) == null) return
         if (!begin("replies:$id")) return
         val request = generation
         val page = (_state.value.thread.replyPages[id] ?: 0) + 1
@@ -101,16 +103,14 @@ class CommunityDetailViewModel(
             if (request != generation) return@replies
             when (it) {
                 is CommunityResult.Success ->
-                    _state.value =
-                        _state.value.copy(
-                            thread =
-                                _state.value.thread.merge(
-                                    it.value.items,
-                                    id,
-                                    page,
-                                    it.value.page < it.value.lastPage,
-                                ),
-                        )
+                    updateThread(
+                        _state.value.thread.merge(
+                            it.value.items,
+                            id,
+                            page,
+                            it.value.page < it.value.lastPage,
+                        ),
+                    )
                 is CommunityResult.Failure -> fail(it)
             }
         }
@@ -121,12 +121,14 @@ class CommunityDetailViewModel(
     }
 
     fun reply(comment: CommunityComment) {
-        if (!comment.isDeleted) _state.value = _state.value.copy(replyTo = comment, editing = null)
+        val current = visibleComment(comment.id) ?: return
+        _state.value = _state.value.copy(replyTo = current, editing = null)
     }
 
     fun edit(comment: CommunityComment) {
-        if (!comment.isDeleted && comment.author?.id == _state.value.userId) {
-            _state.value = _state.value.copy(editing = comment, replyTo = null, input = comment.body.orEmpty())
+        val current = visibleComment(comment.id) ?: return
+        if (current.author?.id == _state.value.userId) {
+            _state.value = _state.value.copy(editing = current, replyTo = null, input = current.body.orEmpty())
         }
     }
 
@@ -188,10 +190,12 @@ class CommunityDetailViewModel(
     }
 
     fun like(comment: CommunityComment) {
+        if (visibleComment(comment.id) == null) return
         if (comment.isDeleted || !begin("comment:${comment.id}")) return
         repository.likeComment(comment.id, !comment.isLiked) {
             if (cleared) return@likeComment
             end("comment:${comment.id}")
+            if (visibleComment(comment.id) == null) return@likeComment
             when (it) {
                 is CommunityResult.Success ->
                     _state.value =
@@ -210,12 +214,40 @@ class CommunityDetailViewModel(
 
     fun deleteComment(comment: CommunityComment) {
         val userId = _state.value.userId ?: return
+        if (visibleComment(comment.id) == null) return
         if (comment.author?.id != userId || comment.isDeleted || !begin("comment:${comment.id}")) return
         repository.deleteComment(comment.id) {
             if (cleared) return@deleteComment
             end("comment:${comment.id}")
-            if (it is CommunityResult.Failure) fail(it) else refresh()
+            if (it is CommunityResult.Failure) {
+                fail(it)
+            } else {
+                val thread = _state.value.thread
+                updateThread(
+                    thread.copy(
+                        comments = thread.comments + (comment.id to comment.copy(isDeleted = true)),
+                    ),
+                )
+                _state.value = _state.value.copy(isLoading = false, commentsLoading = false)
+                refresh()
+            }
         }
+    }
+
+    private fun visibleComment(id: Long): CommunityComment? =
+        _state.value.thread
+            .rows()
+            .firstOrNull { it.first.id == id }
+            ?.first
+
+    private fun updateThread(thread: CommunityThread) {
+        val visibleIds = thread.rows().mapTo(mutableSetOf()) { it.first.id }
+        _state.value =
+            _state.value.copy(
+                thread = thread,
+                replyTo = _state.value.replyTo?.takeIf { it.id in visibleIds },
+                editing = _state.value.editing?.takeIf { it.id in visibleIds },
+            )
     }
 
     fun react(reaction: CommunityReaction) {

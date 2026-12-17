@@ -41,9 +41,8 @@
     <string name="social_editing">댓글 수정 중 · 눌러서 취소</string>
     <string name="social_replying">%1$s님에게 답글</string>
     <string name="social_send">보내기</string>
-    <string name="social_deleted_comment">삭제된 댓글입니다</string>
     <string name="social_more_replies">답글 더 보기</string>
-    <string name="social_delete_comment_confirm">댓글을 삭제할까요? 답글은 유지됩니다.</string>
+    <string name="social_delete_comment_confirm">이 댓글을 삭제할까요? 댓글과 모든 답글이 더 이상 표시되지 않습니다.</string>
     <string name="social_delete_post_confirm">게시물과 모든 댓글 및 이미지를 삭제할까요? 되돌릴 수 없습니다.</string>
     <string name="social_save_changes">변경 사항 저장</string>
     <string name="social_topics_selected">주제 (%1$d/3)</string>
@@ -557,4 +556,11 @@
     <string name="library_history_continue_listening">이어서 듣기</string>
     <string name="library_history_read_again">처음부터 읽기</string>
     <string name="library_history_listen_again">처음부터 듣기</string>
+    <string name="notification_intro">커뮤니티의 새로운 소식입니다.</string>
+    <string name="notification_generic">님이 반응했습니다</string>
+    <string name="notification_empty_message">아직 알림이 없습니다\n\n새로운 반응이 있으면 여기에 알림이 표시됩니다.</string>
+    <string name="profile_followers">팔로워</string>
+    <string name="profile_following">팔로잉</string>
+    <string name="profile_following_posts">팔로우 중인 사용자의 게시물</string>
+    <string name="profile_social_retry">팔로우 정보를 불러올 수 없습니다. 눌러서 다시 시도하세요</string>
 </resources>

@@ -1,8 +1,11 @@
 package com.tangkinhcac.app.feature.profile
 
 import androidx.lifecycle.ViewModel
+import com.tangkinhcac.app.data.model.CommunityProfile
 import com.tangkinhcac.app.data.model.UserAccount
 import com.tangkinhcac.app.data.repository.AuthRepository
+import com.tangkinhcac.app.data.repository.CommunityRepository
+import com.tangkinhcac.app.data.repository.CommunityResult
 import com.tangkinhcac.app.data.repository.ProfileImageKind
 import com.tangkinhcac.app.data.repository.ProfileImageRepository
 import com.tangkinhcac.app.data.repository.ProfileImageUpload
@@ -19,11 +22,15 @@ data class ProfileState(
     val error: ProfileImageRepository.Error? = null,
     val retryAfterSeconds: Long = 0,
     val uploadVersion: Int = 0,
+    val socialProfile: CommunityProfile? = null,
+    val isLoadingSocial: Boolean = false,
+    val hasSocialError: Boolean = false,
 )
 
 class ProfileViewModel(
     private val auth: AuthRepository,
     private val images: ProfileImageRepository,
+    private val community: CommunityRepository,
 ) : ViewModel() {
     private val _state = MutableStateFlow(ProfileState())
     val state = _state.asStateFlow()
@@ -32,6 +39,7 @@ class ProfileViewModel(
     private var isSubmitted = false
     private var retryAt = 0L
     private val refreshedImages = mutableSetOf<String>()
+    private var socialGeneration = 0
 
     fun load() {
         if (_state.value.isUploading || _state.value.isLoading) return
@@ -42,8 +50,29 @@ class ProfileViewModel(
             _state.value =
                 when (result) {
                     is AuthRepository.CurrentUserResult.Success ->
-                        _state.value.copy(user = result.user, hasUserError = false, isLoading = false)
+                        _state.value.copy(
+                            user = result.user,
+                            hasUserError = false,
+                            isLoading = false,
+                            socialProfile = _state.value.socialProfile?.takeIf { it.author.id == result.user.id },
+                        )
                     else -> _state.value.copy(hasUserError = true, isLoading = false)
+                }
+            if (result is AuthRepository.CurrentUserResult.Success) refreshSocial()
+        }
+    }
+
+    fun refreshSocial() {
+        val userId = _state.value.user?.id ?: return
+        val request = ++socialGeneration
+        _state.value = _state.value.copy(isLoadingSocial = true, hasSocialError = false)
+        community.profile(userId) { result ->
+            if (cleared || request != socialGeneration || _state.value.user?.id != userId) return@profile
+            _state.value =
+                when (result) {
+                    is CommunityResult.Success ->
+                        _state.value.copy(socialProfile = result.value, isLoadingSocial = false, hasSocialError = false)
+                    is CommunityResult.Failure -> _state.value.copy(isLoadingSocial = false, hasSocialError = true)
                 }
         }
     }

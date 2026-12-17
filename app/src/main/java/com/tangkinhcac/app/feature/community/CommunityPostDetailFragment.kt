@@ -206,8 +206,7 @@ class CommunityPostDetailFragment : Fragment(R.layout.fragment_community_post_de
             isVisible = comment.replyToAuthor != null
             text = comment.replyToAuthor?.let { getString(R.string.social_replying, it.fullName) }
         }
-        row.findViewById<TextView>(R.id.community_comment_content).text =
-            if (comment.isDeleted) getString(R.string.social_deleted_comment) else comment.body.orEmpty()
+        row.findViewById<TextView>(R.id.community_comment_content).text = comment.body.orEmpty()
         val busy = "comment:${comment.id}" in state.busy
         row.findViewById<TextView>(R.id.community_comment_like_count).apply {
             isVisible = !comment.isDeleted

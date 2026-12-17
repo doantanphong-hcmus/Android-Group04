@@ -55,7 +55,7 @@ class ProfileFragment : Fragment() {
         viewModelFactory {
             initializer {
                 val app = requireActivity().application as TangKinhCacApplication
-                ProfileViewModel(app.authRepository, app.profileImageRepository)
+                ProfileViewModel(app.authRepository, app.profileImageRepository, app.communityRepository)
             }
         }
     }
@@ -157,6 +157,10 @@ class ProfileFragment : Fragment() {
                 }
             },
         )
+    }
+
+    override fun onResume() {
+        super.onResume()
         loadUser()
     }
 
@@ -198,6 +202,10 @@ class ProfileFragment : Fragment() {
             }
             "activity" -> {
                 openCommunityCollection("SAVED")
+                return
+            }
+            "following" -> {
+                openCommunityCollection("FOLLOWING")
                 return
             }
         }
@@ -322,6 +330,7 @@ class ProfileFragment : Fragment() {
             ),
         )
         body.addView(label(getString(R.string.profile_thich_da_su_va_truyen_truyen_ky), 14, false, false).withTop(4))
+        if (user != null) socialStats(body)
         if (userError) body.addView(button(getString(R.string.profile_tai_lai_ho_so), false) { loadUser() }.withTop(10))
         val actions = horizontal()
         actions.addView(
@@ -345,8 +354,63 @@ class ProfileFragment : Fragment() {
             listOf(
                 row(getString(R.string.social_saved), R.drawable.ic_profile_bookmark) { open("activity") },
                 row(getString(R.string.social_own_posts), R.drawable.ic_profile_article) { open("posts") },
+                row(getString(R.string.profile_following_posts), R.drawable.ic_community_follow) { open("following") },
             ),
         )
+    }
+
+    private fun socialStats(body: LinearLayout) {
+        val state = viewModel.state.value
+        val stats =
+            horizontal().apply {
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(12), dp(12), dp(12), dp(12))
+                background = shape(R.color.profile_surface, 14, R.color.profile_border)
+            }
+        val counts =
+            listOf(
+                R.string.profile_followers to state.socialProfile?.followerCount,
+                R.string.profile_following to state.socialProfile?.followingCount,
+            )
+        counts.forEachIndexed { index, (title, count) ->
+            if (index > 0) {
+                stats.addView(
+                    View(requireContext()).apply { setBackgroundColor(color(R.color.profile_border)) },
+                    LinearLayout.LayoutParams(dp(1), dp(36)),
+                )
+            }
+            val column = vertical().apply { gravity = Gravity.CENTER }
+            val number =
+                count?.let {
+                    java.text.NumberFormat
+                        .getIntegerInstance()
+                        .format(it)
+                }
+                    ?: getString(R.string.profile_social_count_pending)
+            column.addView(label(number, 23, true, true))
+            column.addView(label(getString(title), 13, false, false).withTop(3))
+            stats.addView(column, LinearLayout.LayoutParams(0, -2, 1f))
+        }
+        body.addView(stats.withTop(14))
+        if (state.isLoadingSocial) {
+            body.addView(
+                android.widget.ProgressBar(requireContext()).apply {
+                    contentDescription = getString(R.string.social_loading)
+                    indeterminateTintList =
+                        android.content.res.ColorStateList
+                            .valueOf(color(R.color.profile_accent))
+                },
+                LinearLayout.LayoutParams(dp(22), dp(22)).apply {
+                    gravity = Gravity.CENTER_HORIZONTAL
+                    topMargin = dp(6)
+                },
+            )
+        }
+        if (state.hasSocialError) {
+            body.addView(
+                button(getString(R.string.profile_social_retry), false) { viewModel.refreshSocial() }.withTop(6),
+            )
+        }
     }
 
     private fun accountCard(body: LinearLayout) {

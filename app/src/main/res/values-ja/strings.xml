@@ -560,4 +560,8 @@
     <string name="notification_intro">コミュニティからの最新の反応。</string>
     <string name="notification_generic">さんから反応がありました</string>
     <string name="notification_empty_message">通知はまだありません\n\n新しい反応があると、ここに通知が表示されます。</string>
+    <string name="profile_followers">フォロワー</string>
+    <string name="profile_following">フォロー中</string>
+    <string name="profile_following_posts">フォロー中のユーザーの投稿</string>
+    <string name="profile_social_retry">フォロー情報を読み込めません。タップして再試行</string>
 </resources>

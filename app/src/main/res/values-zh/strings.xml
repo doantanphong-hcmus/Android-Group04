@@ -560,4 +560,8 @@
     <string name="notification_intro">来自社区的最新互动。</string>
     <string name="notification_generic">与您进行了互动</string>
     <string name="notification_empty_message">暂无通知\n\n有新互动时，通知将显示在这里。</string>
+    <string name="profile_followers">关注者</string>
+    <string name="profile_following">正在关注</string>
+    <string name="profile_following_posts">已关注用户的帖子</string>
+    <string name="profile_social_retry">无法加载关注信息，点击重试</string>
 </resources>

@@ -1,11 +1,17 @@
 package com.tangkinhcac.app.feature.profile
 
+import com.tangkinhcac.app.data.model.CommunityAuthor
+import com.tangkinhcac.app.data.model.CommunityProfile
 import com.tangkinhcac.app.data.model.UserAccount
 import com.tangkinhcac.app.data.repository.AuthRepository
+import com.tangkinhcac.app.data.repository.CommunityError
+import com.tangkinhcac.app.data.repository.CommunityRepository
+import com.tangkinhcac.app.data.repository.CommunityResult
 import com.tangkinhcac.app.data.repository.ProfileImageKind
 import com.tangkinhcac.app.data.repository.ProfileImageRepository
 import com.tangkinhcac.app.data.repository.ProfileImageUpload
 import com.tangkinhcac.app.feature.community.CommunityTestAuth
+import com.tangkinhcac.app.feature.community.FakeCommunityGateway
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -32,7 +38,83 @@ class ProfileViewModelTest {
         )
     private val auth = DeferredAuth()
     private val images = FakeImages()
-    private val model = ProfileViewModel(auth, images)
+    private val community = DeferredCommunity()
+    private val model = ProfileViewModel(auth, images, community)
+
+    @Test fun `profile loads real follow counts for the authenticated user`() {
+        model.load()
+        auth.done?.invoke(AuthRepository.CurrentUserResult.Success(original))
+        assertEquals(original.id, community.requests.single().first)
+        assertTrue(model.state.value.isLoadingSocial)
+        assertEquals(null, model.state.value.socialProfile)
+        val profile = socialProfile()
+        community.requests.single().second(CommunityResult.Success(profile))
+        assertEquals(profile, model.state.value.socialProfile)
+        assertFalse(model.state.value.isLoadingSocial)
+    }
+
+    @Test fun `failed counts do not become zero and can be retried`() {
+        model.load()
+        auth.done?.invoke(AuthRepository.CurrentUserResult.Success(original))
+        community.requests.last().second(CommunityResult.Failure(CommunityError.NETWORK))
+        assertTrue(model.state.value.hasSocialError)
+        assertEquals(null, model.state.value.socialProfile)
+        model.refreshSocial()
+        community.requests.last().second(CommunityResult.Success(socialProfile()))
+        assertFalse(model.state.value.hasSocialError)
+        model.refreshSocial()
+        community.requests.last().second(CommunityResult.Failure(CommunityError.SERVER))
+        assertEquals(socialProfile(), model.state.value.socialProfile)
+        assertFalse(model.state.value.isLoadingSocial)
+    }
+
+    @Test fun `refresh ignores old follow counts and does not undo uploaded images`() {
+        model.load()
+        auth.done?.invoke(AuthRepository.CurrentUserResult.Success(original))
+        val stale = community.requests.last().second
+        model.refreshSocial()
+        val latest = socialProfile().copy(followerCount = 50)
+        community.requests.last().second(CommunityResult.Success(latest))
+        stale(CommunityResult.Success(socialProfile()))
+        assertEquals(latest, model.state.value.socialProfile)
+        model.refreshSocial()
+        model.select("content://photos/avatar")
+        model.beginUpload()
+        model.upload(ProfileImageUpload(byteArrayOf(1), "image/png"))
+        images.done?.invoke(ProfileImageRepository.Result.Success(updated))
+        community.requests.last().second(CommunityResult.Success(latest))
+        assertEquals(updated, model.state.value.user)
+        assertEquals(latest, model.state.value.socialProfile)
+    }
+
+    @Test fun `switching accounts clears counts and ignores previous account response`() {
+        model.load()
+        auth.done?.invoke(AuthRepository.CurrentUserResult.Success(original))
+        community.requests.last().second(CommunityResult.Success(socialProfile()))
+        model.refreshSocial()
+        val stale = community.requests.last().second
+        model.load()
+        auth.done?.invoke(AuthRepository.CurrentUserResult.Success(original.copy(id = 9)))
+        assertEquals(null, model.state.value.socialProfile)
+        stale(CommunityResult.Success(socialProfile()))
+        assertEquals(null, model.state.value.socialProfile)
+        val latest = socialProfile().copy(author = CommunityAuthor(9, "other", "Other"))
+        community.requests.last().second(CommunityResult.Success(latest))
+        assertEquals(latest, model.state.value.socialProfile)
+    }
+
+    private fun socialProfile() = CommunityProfile(CommunityAuthor(original.id, "reader", "Reader"), 12, 3, false)
+
+    private class DeferredCommunity : CommunityRepository by FakeCommunityGateway() {
+        val requests = mutableListOf<Pair<Long, (CommunityResult<CommunityProfile>) -> Unit>>()
+
+        override fun profile(
+            id: Long,
+            done: (CommunityResult<CommunityProfile>) -> Unit,
+        ) {
+            requests.add(id to done)
+        }
+    }
 
     @Test fun `selection is only a preview and confirmation sends a single upload of the chosen kind`() {
         assertFalse(model.beginUpload())

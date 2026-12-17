@@ -560,4 +560,8 @@
     <string name="notification_intro">커뮤니티의 새로운 소식입니다.</string>
     <string name="notification_generic">님이 반응했습니다</string>
     <string name="notification_empty_message">아직 알림이 없습니다\n\n새로운 반응이 있으면 여기에 알림이 표시됩니다.</string>
+    <string name="profile_followers">팔로워</string>
+    <string name="profile_following">팔로잉</string>
+    <string name="profile_following_posts">팔로우 중인 사용자의 게시물</string>
+    <string name="profile_social_retry">팔로우 정보를 불러올 수 없습니다. 눌러서 다시 시도하세요</string>
 </resources>

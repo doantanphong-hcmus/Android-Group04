@@ -36,8 +36,20 @@ flowchart LR
 - Library displays `LibraryFragment`: personal collection shortcuts and books owned by the current account.
   Owned books use `GET /me/library` through the existing payment ViewModel and repository, including pagination,
   loading, empty, and failure states. Opening a book still checks the server's content entitlement.
-- Listening history, download management, book bookmarks/favorites, playlists, and bundles currently show an
+- Download management, book bookmarks/favorites, playlists, and bundles currently show an
   explicit unavailable state because the published Guide has no collection-management APIs for these sections.
+- Reading and listening checkpoints are stored locally in Room, separately for each authenticated account,
+  book, and mode. The session stores the account ID alongside its encrypted token; replacing or clearing the
+  token clears that identity. Existing sessions recover the ID through the normal authenticated user endpoint.
+  Reading uses the EPUB spine path and character offset, not a pixel scroll position; listening uses the track
+  ID, milliseconds, and speed. Active sessions checkpoint every five seconds and on chapter/transport changes
+  or exit. Audio checkpoints are owned by the playback service, including background playback and stop/close.
+  An application-owned writer preserves checkpoint order when a screen closes. Storage failures are visible
+  and later checkpoints can retry. Room migrates schema 1 to 2 without clearing the book cache.
+  Library History has Reading/Listening tabs, newest activity first, progress, completion, and resume actions,
+  loading twenty entries at a time. Opening history still uses the normal server content access checks.
+  Old unscoped reader preferences are not assigned to an account. History is device-local; there is no server
+  synchronization or mock history. Clearing app data removes these checkpoints.
 - The expanded audiobook player hides the app navigation and mini player, including after rotation.
   Landscape driving mode places the cover beside large playback controls and keeps the Back button.
   The mini player shares the media session, supports seeking and available previous/next parts, and closes
@@ -95,3 +107,7 @@ The gateway boundaries, request flows, data ownership, and initial relational mo
 
 The server implementation contract is defined in
 [Backend Requirements Specification](backend_requirements_specification.md).
+
+Account-based synchronization of the local reading/listening history is proposed in
+[Reading and Listening Progress Service Requirements](reading_listening_progress_requirements_specification.md).
+Those endpoints are not called by the current local-only implementation; integration follows the released server Guide.

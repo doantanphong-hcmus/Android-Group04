@@ -43,7 +43,7 @@ class AudiobookFragment : Fragment(R.layout.fragment_audiobook) {
     private val bookId by lazy { requireArguments().getString(ARG_BOOK_ID).orEmpty() }
     private val viewModel: AudiobookViewModel by viewModels {
         val application = requireActivity().application as TangKinhCacApplication
-        AudiobookViewModel.factory(application.audiobookRepository, bookId)
+        AudiobookViewModel.factory(application.audiobookRepository, bookId, application.progressRepository)
     }
     private var controller: MediaController? = null
     private var playbackError: Snackbar? = null
@@ -192,6 +192,21 @@ class AudiobookFragment : Fragment(R.layout.fragment_audiobook) {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch { viewModel.state.collect { renderLoad(root, book, it) } }
+                launch {
+                    val progressRepository =
+                        (requireActivity().application as TangKinhCacApplication)
+                            .progressRepository
+                    progressRepository.hasSaveError.collect { failed ->
+                        if (failed) {
+                            Snackbar
+                                .make(
+                                    root,
+                                    R.string.library_progress_save_error,
+                                    Snackbar.LENGTH_LONG,
+                                ).show()
+                        }
+                    }
+                }
                 while (true) {
                     if (!seeking) renderPlayback(root)
                     delay(PROGRESS_REFRESH_MS)
@@ -210,7 +225,9 @@ class AudiobookFragment : Fragment(R.layout.fragment_audiobook) {
                 tracks = state.tracks
                 val player = controller ?: return
                 if (AudiobookPlaybackService.isPlayingBook(player, book.id)) return
-                player.setMediaItems(state.tracks.map { mediaItem(book, it) })
+                val (index, position) = listeningPosition(state.tracks, state.progress)
+                player.setMediaItems(state.tracks.map { mediaItem(book, it, state.userId) }, index, position)
+                player.setPlaybackSpeed(state.progress?.speed?.takeIf { it.isFinite() && it in 0.5f..2f } ?: 1f)
                 player.prepare()
                 player.play()
             }
@@ -341,6 +358,7 @@ class AudiobookFragment : Fragment(R.layout.fragment_audiobook) {
     private fun mediaItem(
         book: LibraryBook,
         track: AudioTrack,
+        userId: Long,
     ): MediaItem {
         val id = AudiobookPlaybackService.mediaId(book.id, track.id)
         return MediaItem
@@ -355,6 +373,7 @@ class AudiobookFragment : Fragment(R.layout.fragment_audiobook) {
                     .setArtist(book.author)
                     .setAlbumTitle(book.title)
                     .setDurationMs(track.durationSeconds * 1000)
+                    .setExtras(Bundle().apply { putLong(AudiobookPlaybackService.PROGRESS_USER_ID, userId) })
                     .build(),
             ).build()
     }

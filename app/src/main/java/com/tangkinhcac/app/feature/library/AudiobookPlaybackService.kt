@@ -1,6 +1,8 @@
 package com.tangkinhcac.app.feature.library
 
 import android.content.ComponentName
+import android.os.Handler
+import android.os.Looper
 import androidx.annotation.OptIn
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
@@ -30,6 +32,15 @@ import java.io.IOException
 @OptIn(UnstableApi::class)
 class AudiobookPlaybackService : MediaSessionService() {
     private var session: MediaSession? = null
+    private var progressTracker: AudiobookProgressTracker? = null
+    private val progressHandler = Handler(Looper.getMainLooper())
+    private val checkpoint =
+        object : Runnable {
+            override fun run() {
+                session?.player?.let { player -> if (player.isPlaying) progressTracker?.save(player) }
+                progressHandler.postDelayed(this, 5000L)
+            }
+        }
 
     override fun onCreate() {
         super.onCreate()
@@ -59,11 +70,18 @@ class AudiobookPlaybackService : MediaSessionService() {
                 .setSeekBackIncrementMs(SEEK_INCREMENT_MS)
                 .setSeekForwardIncrementMs(SEEK_INCREMENT_MS)
                 .build()
+        progressTracker =
+            AudiobookProgressTracker((application as TangKinhCacApplication).progressRepository).also {
+                player.addListener(it)
+            }
+        progressHandler.postDelayed(checkpoint, 5000L)
         player.addListener(
             object : Player.Listener {
                 private var refreshed = false
 
                 override fun onPlaybackStateChanged(playbackState: Int) {
+                    // Stop and clear can share onEvents; save before the queue loses its current item.
+                    progressTracker?.save(player)
                     if (playbackState == Player.STATE_READY) refreshed = false
                 }
 
@@ -100,7 +118,9 @@ class AudiobookPlaybackService : MediaSessionService() {
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
 
     override fun onDestroy() {
+        progressHandler.removeCallbacks(checkpoint)
         session?.run {
+            progressTracker?.save(player)
             player.release()
             release()
         }
@@ -111,6 +131,7 @@ class AudiobookPlaybackService : MediaSessionService() {
     companion object {
         private const val SCHEME = "audiobook"
         private const val SEEK_INCREMENT_MS = 15_000L
+        internal const val PROGRESS_USER_ID = "progress_user_id"
 
         fun mediaId(
             bookSlug: String,

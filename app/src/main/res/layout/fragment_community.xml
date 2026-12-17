@@ -51,6 +51,13 @@
                 android:src="@drawable/ic_community_more" />
         </LinearLayout>
 
+        <include
+            android:id="@+id/community_notifications_header"
+            layout="@layout/view_community_notifications_header"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone" />
+
         <ProgressBar
             android:id="@+id/community_screen_progress"
             style="?android:attr/progressBarStyleHorizontal"

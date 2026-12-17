@@ -584,4 +584,7 @@
     <string name="library_history_continue_listening">Nghe tiếp</string>
     <string name="library_history_read_again">Đọc lại</string>
     <string name="library_history_listen_again">Nghe lại</string>
+    <string name="notification_intro">Những tương tác mới từ cộng đồng của bạn.</string>
+    <string name="notification_generic">đã tương tác với bạn</string>
+    <string name="notification_empty_message">Chưa có thông báo\n\nKhi có tương tác mới, thông báo sẽ xuất hiện tại đây.</string>
 </resources>

@@ -557,4 +557,7 @@
     <string name="library_history_continue_listening">再生を再開</string>
     <string name="library_history_read_again">最初から読む</string>
     <string name="library_history_listen_again">最初から聴く</string>
+    <string name="notification_intro">コミュニティからの最新の反応。</string>
+    <string name="notification_generic">さんから反応がありました</string>
+    <string name="notification_empty_message">通知はまだありません\n\n新しい反応があると、ここに通知が表示されます。</string>
 </resources>

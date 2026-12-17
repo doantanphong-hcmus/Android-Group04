@@ -557,4 +557,7 @@
     <string name="library_history_continue_listening">继续收听</string>
     <string name="library_history_read_again">重新阅读</string>
     <string name="library_history_listen_again">重新收听</string>
+    <string name="notification_intro">来自社区的最新互动。</string>
+    <string name="notification_generic">与您进行了互动</string>
+    <string name="notification_empty_message">暂无通知\n\n有新互动时，通知将显示在这里。</string>
 </resources>

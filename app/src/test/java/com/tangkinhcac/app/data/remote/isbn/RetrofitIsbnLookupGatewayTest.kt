@@ -64,9 +64,12 @@ class RetrofitIsbnLookupGatewayTest {
                     401 to Reason.UNAUTHENTICATED,
                     422 to Reason.INVALID_ISBN,
                     429 to Reason.RATE_LIMITED,
+                    500 to Reason.SERVER_ERROR,
                     502 to Reason.INVALID_RESPONSE,
                     503 to Reason.UNAVAILABLE,
                     504 to Reason.TIMEOUT,
+                    404 to Reason.UNEXPECTED_RESPONSE,
+                    403 to Reason.UNEXPECTED_RESPONSE,
                 )
             failures.forEach { (status, reason) ->
                 withGateway(status, "{}") { gateway, request ->
@@ -81,9 +84,73 @@ class RetrofitIsbnLookupGatewayTest {
             }
         }
 
+    @Test fun `internal errors retain a support identifier without exposing provider messages`() =
+        runBlocking {
+            withGateway(
+                500,
+                """{"error":{"code":"INTERNAL_SERVER_ERROR","message":"Private provider details","request_id":"body-id"}}""",
+            ) { gateway, request ->
+                val result = gateway.lookup("9780306406157") as Outcome.Failure
+                assertEquals(Reason.SERVER_ERROR, result.reason)
+                assertEquals("body-id", result.requestId)
+                assertEquals(0, result.retryAfterSeconds)
+                assertEquals("1", request[3])
+            }
+        }
+
+    @Test fun `HTML proxy errors preserve HTTP classification and prefer the request header`() =
+        runBlocking {
+            withGateway(
+                500,
+                "<html>Proxy failed</html>",
+                headers = mapOf("X-Request-ID" to "proxy-id"),
+            ) { gateway, _ ->
+                val result = gateway.lookup("9780306406157") as Outcome.Failure
+                assertEquals(Reason.SERVER_ERROR, result.reason)
+                assertEquals("proxy-id", result.requestId)
+            }
+            withGateway(
+                503,
+                """{"error":{"code":"ISBN_LOOKUP_UNAVAILABLE","request_id":"body-id"}}""",
+                headers = mapOf("X-Request-ID" to "header-id"),
+            ) { gateway, _ ->
+                val result = gateway.lookup("9780306406157") as Outcome.Failure
+                assertEquals(Reason.UNAVAILABLE, result.reason)
+                assertEquals("header-id", result.requestId)
+            }
+        }
+
+    @Test fun `unknown errors and malformed request identifiers do not become busy messages`() =
+        runBlocking {
+            listOf("<html>Not found</html>", """{"error":{"request_id":"<private payload>"}}""").forEach { body ->
+                withGateway(404, body, headers = mapOf("X-Request-ID" to "x".repeat(129))) { gateway, _ ->
+                    val result = gateway.lookup("9780306406157") as Outcome.Failure
+                    assertEquals(Reason.UNEXPECTED_RESPONSE, result.reason)
+                    assertNull(result.requestId)
+                }
+            }
+        }
+
+    @Test fun `machine error codes are localized and rate limits retain a finite wait`() =
+        runBlocking {
+            withGateway(
+                400,
+                """{"error":{"code":"TOO_MANY_REQUESTS","request_id":"rate-id"}}""",
+            ) { gateway, _ ->
+                val result = gateway.lookup("9780306406157") as Outcome.Failure
+                assertEquals(Reason.RATE_LIMITED, result.reason)
+                assertEquals(60, result.retryAfterSeconds)
+                assertEquals("rate-id", result.requestId)
+            }
+            withGateway(429, "{}", headers = mapOf("Retry-After" to "invalid")) { gateway, _ ->
+                assertEquals(60, (gateway.lookup("9780306406157") as Outcome.Failure).retryAfterSeconds)
+            }
+        }
+
     private suspend fun withGateway(
         status: Int,
         body: String,
+        headers: Map<String, String> = emptyMap(),
         check: suspend (RetrofitIsbnLookupGateway, List<String>) -> Unit,
     ) {
         val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
@@ -95,7 +162,8 @@ class RetrofitIsbnLookupGatewayTest {
             request[2] = exchange.requestBody.bufferedReader().use { it.readText() }
             request[3] = (++calls).toString()
             exchange.responseHeaders.add("Content-Type", "application/json")
-            if (status == 429) exchange.responseHeaders.add("Retry-After", "17")
+            if (status == 429) exchange.responseHeaders.set("Retry-After", "17")
+            headers.forEach { (name, value) -> exchange.responseHeaders.set(name, value) }
             val bytes = body.toByteArray()
             exchange.sendResponseHeaders(status, bytes.size.toLong())
             exchange.responseBody.use { it.write(bytes) }

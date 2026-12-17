@@ -19,6 +19,7 @@ class IsbnLookupViewModel(
         val result: IsbnLookup? = null,
         val error: Reason? = null,
         val retryAfterSeconds: Int = 0,
+        val requestId: String? = null,
     )
 
     private val _state = MutableStateFlow(State())
@@ -43,7 +44,12 @@ class IsbnLookupViewModel(
             when (val outcome = repository.lookup(isbn)) {
                 is Outcome.Success -> _state.value = State(result = outcome.result)
                 is Outcome.Failure -> {
-                    _state.value = State(error = outcome.reason, retryAfterSeconds = outcome.retryAfterSeconds)
+                    _state.value =
+                        State(
+                            error = outcome.reason,
+                            retryAfterSeconds = outcome.retryAfterSeconds,
+                            requestId = outcome.requestId,
+                        )
                     while (_state.value.retryAfterSeconds > 0) {
                         delay(1000)
                         _state.value = _state.value.copy(retryAfterSeconds = _state.value.retryAfterSeconds - 1)

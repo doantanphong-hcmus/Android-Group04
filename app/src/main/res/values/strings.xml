@@ -565,4 +565,7 @@
     <string name="isbn_scan_reading">Đang đọc mã sách…</string>
     <string name="isbn_scan_verifying">Đang kiểm chứng mã qua nhiều khung hình…</string>
     <string name="isbn_scan_multiple">Phát hiện nhiều mã sách. Chưa chọn mã để tra cứu.</string>
+    <string name="isbn_lookup_server_error">Hệ thống gặp lỗi khi tra cứu. Vui lòng thử lại sau.</string>
+    <string name="isbn_lookup_unexpected_response">Không thể hoàn tất tra cứu. Vui lòng thử lại sau hoặc liên hệ hỗ trợ.</string>
+    <string name="isbn_lookup_request_id">Mã hỗ trợ: %1$s</string>
 </resources>

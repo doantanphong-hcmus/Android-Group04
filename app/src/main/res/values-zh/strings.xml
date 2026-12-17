@@ -538,4 +538,7 @@
     <string name="isbn_scan_reading">正在读取图书条形码…</string>
     <string name="isbn_scan_verifying">正在通过多帧核验条形码…</string>
     <string name="isbn_scan_multiple">检测到多个图书条形码，尚未开始查询。</string>
+    <string name="isbn_lookup_server_error">查询时服务器发生错误，请稍后重试。</string>
+    <string name="isbn_lookup_unexpected_response">无法完成查询，请稍后重试或联系支持。</string>
+    <string name="isbn_lookup_request_id">支持编号：%1$s</string>
 </resources>

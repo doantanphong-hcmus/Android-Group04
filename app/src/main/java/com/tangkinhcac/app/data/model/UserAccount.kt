@@ -9,4 +9,6 @@ data class UserAccount(
     val email: String,
     val role: String,
     val isVip: Boolean,
+    val avatarUrl: String? = null,
+    val coverUrl: String? = null,
 )

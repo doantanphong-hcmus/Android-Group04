@@ -1,6 +1,5 @@
 package com.tangkinhcac.app.feature.community
 
-import android.graphics.BitmapFactory
 import android.os.Bundle
 import android.text.InputFilter
 import android.text.InputType
@@ -23,6 +22,7 @@ import com.tangkinhcac.app.R
 import com.tangkinhcac.app.TangKinhCacApplication
 import com.tangkinhcac.app.data.repository.CommunityError
 import com.tangkinhcac.app.data.repository.CommunityResult
+import com.tangkinhcac.app.ui.decodeSampledImage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -218,42 +218,44 @@ internal fun Fragment.communityImage(
     view: ImageView,
     url: String?,
     avatar: Boolean = false,
-) {
-    view.setImageResource(if (avatar) R.drawable.ic_profile else R.drawable.ic_community_photo)
-    if (url.isNullOrBlank()) return
+    publicProfile: Boolean = avatar,
+    placeholder: Int = if (avatar) R.drawable.ic_profile else R.drawable.ic_community_photo,
+    onUnavailable: (() -> Unit)? = null,
+): kotlinx.coroutines.Job? {
+    view.setImageResource(placeholder)
+    if (url.isNullOrBlank()) return null
     val repository = communityApp.communityRepository
     val job =
         viewLifecycleOwner.lifecycleScope.launch {
             try {
                 communityImagePermits.withPermit {
-                    val bytes = repository.image(url)
+                    val bytes =
+                        if (publicProfile) {
+                            communityApp.profileImageRepository.image(
+                                url,
+                            )
+                        } else {
+                            repository.image(url)
+                        }
                     val bitmap =
                         withContext(Dispatchers.Default) {
-                            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                            BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
-                            require(bounds.outWidth in 1..8000 && bounds.outHeight in 1..8000)
-                            val options =
-                                BitmapFactory.Options().apply {
-                                    var sample = 1
-                                    val target = if (avatar) 128 else 1200
-                                    while (bounds.outWidth / sample > target ||
-                                        bounds.outHeight / sample > target
-                                    ) {
-                                        sample *= 2
-                                    }
-                                    inSampleSize = sample
-                                }
-                            BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
+                            decodeSampledImage(bytes, if (avatar) 128 else 1200)
                         }
                     if (bitmap != null) view.setImageBitmap(bitmap)
                 }
             } catch (error: CancellationException) {
                 throw error
-            } catch (_: Exception) {
+            } catch (error: Exception) {
                 view.contentDescription = getString(R.string.social_image_unavailable)
+                if (error is com.tangkinhcac.app.data.repository.ProfileImageUnavailable &&
+                    error.shouldRefresh
+                ) {
+                    onUnavailable?.invoke()
+                }
             }
         }
     view.setTag(R.id.community_image_job, job)
+    return job
 }
 
 internal fun Fragment.showCommunityImage(url: String) {

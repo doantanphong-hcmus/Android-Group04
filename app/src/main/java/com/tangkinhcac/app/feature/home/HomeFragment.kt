@@ -5,7 +5,7 @@ import android.os.Bundle
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
-import android.widget.ProgressBar
+import android.widget.SeekBar
 import android.widget.TextView
 import androidx.annotation.OptIn
 import androidx.core.content.ContextCompat
@@ -44,6 +44,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     private var selectedTabId = R.id.navigation_home
     private var audiobookId: String? = null
     private var controller: MediaController? = null
+    private var seeking = false
+    private var seekingMediaId: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -96,6 +98,13 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         outState.putInt(KEY_SELECTED_TAB_ID, selectedTabId)
         outState.putString(KEY_AUDIOBOOK_ID, audiobookId)
         super.onSaveInstanceState(outState)
+    }
+
+    override fun onDestroyView() {
+        controller = null
+        seeking = false
+        seekingMediaId = null
+        super.onDestroyView()
     }
 
     fun openCatalog() {
@@ -159,19 +168,57 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     private fun renderMiniPlayer(show: Boolean = audiobookId != null) {
         val root = view ?: return
         val book = LibrarySearchCatalog.books(resources).firstOrNull { it.id == audiobookId }
-        root.findViewById<View>(R.id.audiobook_mini_player).isVisible = show && audiobookId != null
-        if (book != null) {
-            root.findViewById<ImageView>(R.id.audiobook_mini_cover).apply {
-                setImageResource(book.coverResId)
-                clipToOutline = true
-            }
-            root.findViewById<TextView>(R.id.audiobook_mini_title).text =
-                book?.title ?: controller?.currentMediaItem?.mediaMetadata?.albumTitle
+        val expanded = childFragmentManager.findFragmentById(R.id.main_content_container) is AudiobookFragment
+        root.findViewById<View>(R.id.audiobook_mini_player).isVisible = show && audiobookId != null && !expanded
+        root.findViewById<ImageView>(R.id.audiobook_mini_cover).apply {
+            setImageResource(book?.coverResId ?: R.drawable.ic_library)
+            clipToOutline = true
         }
+        root.findViewById<TextView>(R.id.audiobook_mini_title).text =
+            book?.title ?: controller?.currentMediaItem?.mediaMetadata?.albumTitle
         renderMiniPlayback()
     }
 
     private fun bindMiniPlayback(root: View) {
+        root.findViewById<View>(R.id.audiobook_mini_previous).setOnClickListener {
+            miniPlayer()?.seekToPreviousMediaItem()
+            renderMiniPlayback()
+        }
+        root.findViewById<View>(R.id.audiobook_mini_close).setOnClickListener {
+            val player = miniPlayer()
+            audiobookId = null
+            seeking = false
+            seekingMediaId = null
+            player?.stop()
+            player?.clearMediaItems()
+            renderMiniPlayer(show = false)
+        }
+        root.findViewById<SeekBar>(R.id.audiobook_mini_progress).setOnSeekBarChangeListener(
+            object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(
+                    seekBar: SeekBar,
+                    progress: Int,
+                    fromUser: Boolean,
+                ) {
+                    if (fromUser && !seeking) miniPlayer()?.seekTo(progress * 1000L)
+                }
+
+                override fun onStartTrackingTouch(seekBar: SeekBar) {
+                    seeking = true
+                    seekingMediaId = miniPlayer()?.currentMediaItem?.mediaId
+                }
+
+                override fun onStopTrackingTouch(seekBar: SeekBar) {
+                    val player = miniPlayer()
+                    if (player?.currentMediaItem?.mediaId == seekingMediaId) {
+                        player?.seekTo(seekBar.progress * 1000L)
+                    }
+                    seeking = false
+                    seekingMediaId = null
+                    renderMiniPlayback()
+                }
+            },
+        )
         root.findViewById<View>(R.id.audiobook_mini_play).setOnClickListener {
             miniPlayer()?.let(Util::handlePlayPauseButtonAction)
             renderMiniPlayback()
@@ -212,6 +259,9 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         val root = view ?: return
         if (!root.findViewById<View>(R.id.audiobook_mini_player).isVisible) return
         val player = miniPlayer()
+        root.findViewById<TextView>(R.id.audiobook_mini_title).text =
+            player?.currentMediaItem?.mediaMetadata?.albumTitle
+                ?: LibrarySearchCatalog.books(resources).firstOrNull { it.id == audiobookId }?.title
         root.findViewById<TextView>(R.id.audiobook_mini_chapter).text =
             player?.currentMediaItem?.mediaMetadata?.title
         val showPlay = player == null || Util.shouldShowPlayButton(player)
@@ -219,13 +269,22 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             setImageResource(if (showPlay) R.drawable.ic_audiobook_play_dark else R.drawable.ic_audiobook_pause_dark)
             contentDescription = getString(if (showPlay) R.string.audiobook_play else R.string.audiobook_pause)
         }
-        root.findViewById<View>(R.id.audiobook_mini_next).apply {
-            isEnabled = player?.hasNextMediaItem() == true
-            alpha = if (isEnabled) 1f else MINI_DISABLED_ALPHA
+        root.findViewById<View>(R.id.audiobook_mini_previous).isVisible = player?.hasPreviousMediaItem() == true
+        root.findViewById<View>(R.id.audiobook_mini_next).isVisible = player?.hasNextMediaItem() == true
+        val duration =
+            player?.duration?.takeIf { it != C.TIME_UNSET && it > 0 }
+                ?: player
+                    ?.currentMediaItem
+                    ?.mediaMetadata
+                    ?.durationMs
+                    ?.takeIf { it > 0 }
+        root.findViewById<SeekBar>(R.id.audiobook_mini_progress).apply {
+            isEnabled = duration != null && player?.isCurrentMediaItemSeekable == true
+            if (!seeking) {
+                max = ((duration ?: 0) / 1000).toInt()
+                progress = ((player?.currentPosition ?: 0) / 1000).toInt()
+            }
         }
-        val duration = player?.duration?.takeIf { it != C.TIME_UNSET && it > 0 }
-        root.findViewById<ProgressBar>(R.id.audiobook_mini_progress).progress =
-            if (duration == null) 0 else (player.currentPosition * MINI_PROGRESS_MAX / duration).toInt()
     }
 
     private fun showTab(itemId: Int) {
@@ -266,6 +325,10 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     }
 
     private fun renderHeaderActions() {
+        if (childFragmentManager.findFragmentById(R.id.main_content_container) is AudiobookFragment) {
+            view?.findViewById<View>(R.id.bottom_navigation)?.isVisible = false
+            renderMiniPlayer(show = false)
+        }
         view?.findViewById<View>(R.id.home_header_actions)?.isVisible =
             selectedTabId in setOf(R.id.navigation_home, R.id.navigation_community) &&
             childFragmentManager.backStackEntryCount == 0
@@ -275,7 +338,5 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         private const val KEY_SELECTED_TAB_ID = "selected_tab_id"
         private const val KEY_AUDIOBOOK_ID = "audiobook_id"
         private const val MINI_PROGRESS_REFRESH_MS = 500L
-        private const val MINI_PROGRESS_MAX = 1000L
-        private const val MINI_DISABLED_ALPHA = 0.35f
     }
 }

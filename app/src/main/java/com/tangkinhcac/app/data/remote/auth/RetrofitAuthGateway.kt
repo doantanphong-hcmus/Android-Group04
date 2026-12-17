@@ -148,21 +148,22 @@ internal class RetrofitAuthGateway(
     private fun Throwable.toFailure(): AuthGatewayResult.Failure =
         AuthGatewayResult.Failure(isNetworkError = this is IOException)
 
-    private fun UserApiModel.toUserAccount(): UserAccount =
-        UserAccount(
-            id = id,
-            fullName = fullName,
-            username = username,
-            birthDate = birthDate,
-            phoneNumber = phoneNumber,
-            email = email,
-            role = role,
-            isVip = membership == MEMBERSHIP_VIP,
-        )
-
     private companion object {
         const val REQUEST_ID_HEADER = "X-Request-ID"
         const val BEARER_TOKEN_TYPE = "Bearer"
-        const val MEMBERSHIP_VIP = "vip"
     }
 }
+
+internal fun UserApiModel.toUserAccount(): UserAccount =
+    UserAccount(
+        id = id,
+        fullName = fullName,
+        username = username,
+        birthDate = birthDate,
+        phoneNumber = phoneNumber,
+        email = email,
+        role = role,
+        isVip = membership == "vip",
+        avatarUrl = avatarUrl,
+        coverUrl = coverUrl,
+    )

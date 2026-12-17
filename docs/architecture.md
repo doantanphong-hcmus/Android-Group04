@@ -38,6 +38,11 @@ flowchart LR
   loading, empty, and failure states. Opening a book still checks the server's content entitlement.
 - Listening history, download management, book bookmarks/favorites, playlists, and bundles currently show an
   explicit unavailable state because the published Guide has no collection-management APIs for these sections.
+- The expanded audiobook player hides the app navigation and mini player, including after rotation.
+  Landscape driving mode places the cover beside large playback controls and keeps the Back button.
+  The mini player shares the media session, supports seeking and available previous/next parts, and closes
+  by stopping playback and clearing the queue. Community pagination is automatic, with a bottom spinner
+  while additional pages load and the existing status action for retrying failures.
   The book-barcode button opens `IsbnScannerDialog` with runtime CAMERA permission, CameraX preview, and bundled
   ML Kit EAN-13 decoding. Analysis prefers 1920x1080 with a lower-resolution fallback, keeps only the latest frame,
   and preserves frame rotation. Only the candidate region is copied and rotated for independent ZXing decoding,
@@ -63,6 +68,12 @@ flowchart LR
   Missing books and books without reviews are distinct normal states. No borrowing API is assumed.
 - Profile contains account identity, membership, transactions, settings, and community links. Prototype reading
   progress, sample bookshelves, and sample notes have been removed from Profile.
+  Avatar and cover editing uploads the `image` multipart field to `POST /me/avatar` or `POST /me/cover`.
+  `ProfileViewModel` retains selection and upload state across view recreation, blocks duplicate submissions,
+  and adopts the updated user only after success. Failed uploads retain the previous user and selected URI.
+  User URLs come from auth responses and are loaded without bearer credentials through a public image client.
+  Invalid image links trigger at most one user refresh per URL. Files are bounded to 5 MiB and 8000 by 8000 pixels;
+  previews are sampled and decoded off the UI thread. Name and biography editing remain a local UI preview.
 
 ## Backend Capabilities
 

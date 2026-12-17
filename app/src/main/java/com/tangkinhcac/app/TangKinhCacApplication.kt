@@ -9,6 +9,7 @@ import com.tangkinhcac.app.data.local.auth.KeystoreAuthTokenStore
 import com.tangkinhcac.app.data.remote.auth.AuthApi
 import com.tangkinhcac.app.data.remote.auth.AuthRequestInterceptor
 import com.tangkinhcac.app.data.remote.auth.RetrofitAuthGateway
+import com.tangkinhcac.app.data.remote.auth.RetrofitProfileImageGateway
 import com.tangkinhcac.app.data.remote.community.RetrofitCommunityGateway
 import com.tangkinhcac.app.data.remote.isbn.RetrofitIsbnLookupGateway
 import com.tangkinhcac.app.data.remote.payment.RetrofitPaymentGateway
@@ -20,6 +21,7 @@ import com.tangkinhcac.app.data.repository.BookReaderRepository
 import com.tangkinhcac.app.data.repository.CommunityRepository
 import com.tangkinhcac.app.data.repository.IsbnLookupRepository
 import com.tangkinhcac.app.data.repository.PaymentRepository
+import com.tangkinhcac.app.data.repository.ProfileImageRepository
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
@@ -57,6 +59,17 @@ class TangKinhCacApplication : Application() {
     }
 
     val audiobookRepository: AudiobookRepository by lazy { AudiobookRepository(retrofit) }
+
+    val profileImageRepository: ProfileImageRepository by lazy {
+        val uploadClient =
+            httpClient
+                .newBuilder()
+                .retryOnConnectionFailure(false)
+                .followRedirects(false)
+                .followSslRedirects(false)
+                .build()
+        RetrofitProfileImageGateway(retrofit.newBuilder().client(uploadClient).build(), authTokenStore)
+    }
 
     val isbnLookupRepository: IsbnLookupRepository by lazy {
         val lookupClient =

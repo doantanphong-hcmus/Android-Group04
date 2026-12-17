@@ -50,6 +50,8 @@ internal data class UserApiModel(
     val role: String,
     // "standard" | "vip"; absent on servers that predate membership, which means standard.
     val membership: String? = null,
+    @SerializedName("avatar_url") val avatarUrl: String? = null,
+    @SerializedName("cover_url") val coverUrl: String? = null,
 )
 
 internal data class ErrorApiResponse(

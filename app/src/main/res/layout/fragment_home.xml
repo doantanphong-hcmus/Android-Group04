@@ -52,7 +52,7 @@
     <LinearLayout
         android:id="@+id/audiobook_mini_player"
         android:layout_width="0dp"
-        android:layout_height="66dp"
+        android:layout_height="wrap_content"
         android:background="@drawable/bg_audiobook_mini"
         android:clickable="true"
         android:contentDescription="@string/audiobook_open_player"
@@ -106,9 +106,19 @@
                     android:textSize="12sp" />
             </LinearLayout>
 
-            <ImageView
+            <ImageButton
+                android:id="@+id/audiobook_mini_previous"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/audiobook_previous_chapter"
+                android:padding="13dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_audiobook_previous_dark" />
+
+            <ImageButton
                 android:id="@+id/audiobook_mini_play"
-                android:layout_width="40dp"
+                android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="@string/audiobook_pause"
@@ -116,23 +126,35 @@
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_audiobook_pause_dark" />
 
-            <ImageView
+            <ImageButton
                 android:id="@+id/audiobook_mini_next"
-                android:layout_width="36dp"
+                android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="@string/audiobook_next_chapter"
                 android:padding="9dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_audiobook_next_dark" />
+
+            <ImageButton
+                android:id="@+id/audiobook_mini_close"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/audiobook_stop"
+                android:padding="13dp"
+                android:src="@drawable/ic_community_close" />
         </LinearLayout>
 
-        <ProgressBar
+        <SeekBar
             android:id="@+id/audiobook_mini_progress"
-            style="?android:attr/progressBarStyleHorizontal"
             android:layout_width="match_parent"
-            android:layout_height="4dp"
-            android:max="1000"
+            android:layout_height="48dp"
+            android:contentDescription="@string/audiobook_seek"
+            android:paddingHorizontal="16dp"
+            android:splitTrack="false"
+            android:thumb="@drawable/bg_audiobook_seek_thumb"
+            android:thumbTint="@color/audiobook_dark_text"
             android:progressBackgroundTint="@color/audiobook_mini_track"
             android:progressTint="@color/audiobook_accent" />
     </LinearLayout>

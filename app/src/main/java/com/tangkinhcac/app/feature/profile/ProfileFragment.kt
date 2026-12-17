@@ -18,17 +18,32 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import androidx.core.os.LocaleListCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import com.tangkinhcac.app.R
 import com.tangkinhcac.app.TangKinhCacApplication
 import com.tangkinhcac.app.data.model.UserAccount
-import com.tangkinhcac.app.data.repository.AuthRepository
+import com.tangkinhcac.app.data.repository.ProfileImageKind
+import com.tangkinhcac.app.data.repository.ProfileImageRepository
+import com.tangkinhcac.app.feature.community.communityImage
 import com.tangkinhcac.app.feature.community.openCommunityAuthor
 import com.tangkinhcac.app.feature.community.openCommunityCollection
 import com.tangkinhcac.app.feature.home.HomeFragment
 import com.tangkinhcac.app.feature.payment.openPayment
+import com.tangkinhcac.app.ui.decodeSampledImage
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.Locale
 
 /** Account profile with links to server-backed purchases and membership. */
@@ -36,18 +51,29 @@ class ProfileFragment : Fragment() {
     private lateinit var root: LinearLayout
     private val history = mutableListOf<String>()
     private var screen = "profile"
-    private var user: UserAccount? = null
-    private var userError = false
+    private val viewModel: ProfileViewModel by viewModels {
+        viewModelFactory {
+            initializer {
+                val app = requireActivity().application as TangKinhCacApplication
+                ProfileViewModel(app.authRepository, app.profileImageRepository)
+            }
+        }
+    }
+    private val user: UserAccount? get() = viewModel.state.value.user
+    private val userError: Boolean get() = viewModel.state.value.hasUserError
+    private val imageJobs = mutableListOf<Job>()
+    private var handledUploadVersion = 0
     private val language: String
         get() = AppCompatDelegate.getApplicationLocales()[0]?.language ?: "vi"
     private var selectedLanguage = language
-    private var selectedPhoto: android.net.Uri? = null
-    private var editingCover = false
+    private val selectedPhoto: android.net.Uri? get() =
+        viewModel.state.value.selectedUri
+            ?.toUri()
+    private val editingCover: Boolean get() = viewModel.state.value.kind == ProfileImageKind.COVER
     private val photoPicker =
         registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
             if (uri != null) {
-                selectedPhoto = uri
-                render()
+                viewModel.select(uri.toString())
             }
         }
 
@@ -95,7 +121,29 @@ class ProfileFragment : Fragment() {
                 "profile"
         }
         selectedLanguage = savedInstanceState?.getString("profile_selected_language") ?: language
+        val restoredKind =
+            when (screen) {
+                "cover" -> ProfileImageKind.COVER
+                "avatar" -> ProfileImageKind.AVATAR
+                else -> null
+            }
+        if (restoredKind != null && viewModel.state.value.kind != restoredKind) viewModel.choose(restoredKind)
+        handledUploadVersion = savedInstanceState?.getInt("profile_upload_version") ?: 0
         render()
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.state.collect { state ->
+                    if (state.uploadVersion > handledUploadVersion) {
+                        handledUploadVersion = state.uploadVersion
+                        if (screen == "avatar" || screen == "cover") {
+                            back()
+                            return@collect
+                        }
+                    }
+                    render()
+                }
+            }
+        }
         requireActivity().onBackPressedDispatcher.addCallback(
             viewLifecycleOwner,
             object : OnBackPressedCallback(true) {
@@ -115,29 +163,19 @@ class ProfileFragment : Fragment() {
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putString("profile_screen", screen)
         outState.putString("profile_selected_language", selectedLanguage)
+        outState.putInt("profile_upload_version", handledUploadVersion)
         super.onSaveInstanceState(outState)
     }
 
     override fun onDestroyView() {
+        imageJobs.forEach { it.cancel() }
+        imageJobs.clear()
         (parentFragment as? HomeFragment)?.setProfileNavigationVisible(true)
         super.onDestroyView()
     }
 
     private fun loadUser() {
-        val repository = (requireActivity().application as TangKinhCacApplication).authRepository
-        repository.getCurrentUser { result ->
-            activity?.runOnUiThread {
-                if (!isAdded || view == null) return@runOnUiThread
-                when (result) {
-                    is AuthRepository.CurrentUserResult.Success -> {
-                        user = result.user
-                        userError = false
-                    }
-                    else -> userError = true
-                }
-                render()
-            }
-        }
+        viewModel.load()
     }
 
     private fun open(next: String) {
@@ -176,6 +214,8 @@ class ProfileFragment : Fragment() {
     // A callback prevents Fragment lint from recursively expanding the render/navigation call graph.
     private val render: () -> Unit = fun() {
         if (!::root.isInitialized) return
+        imageJobs.forEach { it.cancel() }
+        imageJobs.clear()
         root.removeAllViews()
         (parentFragment as? HomeFragment)?.setProfileNavigationVisible(screen == "profile")
         header()
@@ -251,7 +291,7 @@ class ProfileFragment : Fragment() {
         val picture = FrameLayout(requireContext())
         picture.addView(
             ImageView(requireContext()).apply {
-                setImageResource(R.drawable.community_header_art)
+                displayPhoto(this, user?.coverUrl, ProfileImageKind.COVER)
                 scaleType = ImageView.ScaleType.CENTER_CROP
                 background = shape(R.color.profile_panel, 16)
                 clipToOutline = true
@@ -260,7 +300,7 @@ class ProfileFragment : Fragment() {
         )
         picture.addView(
             ImageView(requireContext()).apply {
-                setImageResource(R.drawable.community_avatar_minh_quan)
+                displayPhoto(this, user?.avatarUrl, ProfileImageKind.AVATAR)
                 scaleType = ImageView.ScaleType.CENTER_CROP
                 background = shape(R.color.profile_surface, 50)
                 clipToOutline = true
@@ -337,7 +377,7 @@ class ProfileFragment : Fragment() {
     private fun edit(body: LinearLayout) {
         body.addView(
             ImageView(requireContext()).apply {
-                setImageResource(R.drawable.community_header_art)
+                displayPhoto(this, user?.coverUrl, ProfileImageKind.COVER)
                 scaleType = ImageView.ScaleType.CENTER_CROP
                 background = shape(R.color.profile_panel, 16)
                 clipToOutline = true
@@ -347,18 +387,16 @@ class ProfileFragment : Fragment() {
         val photos = horizontal()
         photos.addView(
             button(getString(R.string.profile_doi_anh_bia), false) {
-                editingCover = true
-                selectedPhoto = null
+                viewModel.choose(ProfileImageKind.COVER)
                 open("cover")
-            },
+            }.apply { isEnabled = !viewModel.state.value.isUploading },
             LinearLayout.LayoutParams(0, dp(46), 1f),
         )
         photos.addView(
             button(getString(R.string.profile_doi_anh_dai_dien), false) {
-                editingCover = false
-                selectedPhoto = null
+                viewModel.choose(ProfileImageKind.AVATAR)
                 open("avatar")
-            },
+            }.apply { isEnabled = !viewModel.state.value.isUploading },
             LinearLayout.LayoutParams(0, dp(46), 1f).apply {
                 leftMargin =
                     dp(8)
@@ -366,7 +404,7 @@ class ProfileFragment : Fragment() {
         )
         body.addView(photos.withTop(8))
         body.addView(
-            ImageView(requireContext()).apply { setImageResource(R.drawable.community_avatar_minh_quan) },
+            ImageView(requireContext()).apply { displayPhoto(this, user?.avatarUrl, ProfileImageKind.AVATAR) },
             LinearLayout.LayoutParams(dp(76), dp(76)).apply {
                 topMargin =
                     dp(24)
@@ -392,13 +430,14 @@ class ProfileFragment : Fragment() {
     private fun photo(body: LinearLayout) {
         val image =
             ImageView(requireContext()).apply {
-                if (selectedPhoto !=
-                    null
-                ) {
-                    setImageURI(selectedPhoto)
+                val uri = selectedPhoto
+                if (uri != null) {
+                    previewPhoto(this, uri)
                 } else {
-                    setImageResource(
-                        if (editingCover) R.drawable.community_header_art else R.drawable.community_avatar_minh_quan,
+                    displayPhoto(
+                        this,
+                        if (editingCover) user?.coverUrl else user?.avatarUrl,
+                        viewModel.state.value.kind,
                     )
                 }
                 scaleType = ImageView.ScaleType.CENTER_CROP
@@ -410,9 +449,97 @@ class ProfileFragment : Fragment() {
         body.addView(
             button(getString(R.string.profile_chon_anh_tu_thiet_bi), false) {
                 photoPicker.launch("image/*")
-            }.withTop(12),
+            }.apply { isEnabled = !viewModel.state.value.isUploading }.withTop(12),
         )
-        body.addView(button(getString(R.string.profile_dung_anh_nay), true) { back() }.withTop(8))
+        val state = viewModel.state.value
+        state.error?.let { error ->
+            val message =
+                when (error) {
+                    ProfileImageRepository.Error.INVALID_IMAGE -> getString(R.string.social_error_image)
+                    ProfileImageRepository.Error.UNAUTHENTICATED -> getString(R.string.social_error_sign_in)
+                    ProfileImageRepository.Error.NETWORK -> getString(R.string.social_error_network)
+                    ProfileImageRepository.Error.RATE_LIMITED ->
+                        getString(
+                            R.string.social_error_rate,
+                            state.retryAfterSeconds.toString(),
+                        )
+                    ProfileImageRepository.Error.SERVER -> getString(R.string.social_error_server)
+                }
+            body.addView(label(message, 14, false, false).withTop(12))
+        }
+        body.addView(
+            button(
+                getString(if (state.isUploading) R.string.profile_image_uploading else R.string.profile_dung_anh_nay),
+                true,
+            ) {
+                uploadPhoto()
+            }.apply { isEnabled = selectedPhoto != null && !state.isUploading }.withTop(8),
+        )
+    }
+
+    private fun displayPhoto(
+        image: ImageView,
+        url: String?,
+        kind: ProfileImageKind,
+    ) {
+        communityImage(
+            image,
+            url,
+            avatar = kind == ProfileImageKind.AVATAR,
+            publicProfile = true,
+            placeholder =
+                if (kind ==
+                    ProfileImageKind.COVER
+                ) {
+                    R.drawable.community_header_art
+                } else {
+                    R.drawable.community_avatar_minh_quan
+                },
+            onUnavailable = { url?.let(viewModel::refreshImage) },
+        )?.let(imageJobs::add)
+    }
+
+    private fun previewPhoto(
+        image: ImageView,
+        uri: android.net.Uri,
+    ) {
+        val resolver = requireContext().contentResolver
+        imageJobs.add(
+            viewLifecycleOwner.lifecycleScope.launch {
+                try {
+                    val bitmap =
+                        withContext(Dispatchers.IO) {
+                            val upload = readProfileImage(resolver, uri)
+                            decodeSampledImage(upload.bytes, 1200)
+                        }
+                    if (bitmap != null) image.setImageBitmap(bitmap)
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (_: Exception) {
+                    if (!viewModel.state.value.isUploading) viewModel.invalidImage()
+                }
+            },
+        )
+    }
+
+    private fun uploadPhoto() {
+        val uri = selectedPhoto ?: return
+        if (!viewModel.beginUpload()) return
+        val resolver = requireContext().contentResolver
+        viewLifecycleOwner.lifecycleScope.launch {
+            var isSubmitted = false
+            try {
+                val image = withContext(Dispatchers.IO) { readProfileImage(resolver, uri) }
+                viewModel.upload(image)
+                isSubmitted = true
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                viewModel.invalidImage()
+            } finally {
+                if (!isSubmitted) viewModel.cancelPreparation()
+            }
+        }
     }
 
     private fun settings(body: LinearLayout) {

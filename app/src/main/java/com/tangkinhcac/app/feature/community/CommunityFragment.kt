@@ -3,7 +3,6 @@ package com.tangkinhcac.app.feature.community
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
-import android.widget.Button
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
@@ -85,7 +84,6 @@ class CommunityFragment : Fragment(R.layout.fragment_community) {
             isVisible = !viewModel.notificationsOnly
             setOnClickListener { openCommunityEditor() }
         }
-        view.findViewById<Button>(R.id.community_screen_more).setOnClickListener { viewModel.more() }
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.state.collect { render(view, it) }
@@ -191,12 +189,8 @@ class CommunityFragment : Fragment(R.layout.fragment_community) {
         root: View,
         state: CommunityFeedState,
     ) {
-        root.findViewById<View>(R.id.community_screen_progress).isVisible = state.isLoading
-        root.findViewById<Button>(R.id.community_screen_more).apply {
-            isVisible = state.hasMore || state.failedPage != null
-            isEnabled = !state.isLoading
-            setText(if (state.isLoading) R.string.social_loading else R.string.community_more_content_description)
-        }
+        root.findViewById<View>(R.id.community_screen_progress).isVisible = state.isLoading && state.page == 0
+        root.findViewById<View>(R.id.community_feed_append_progress).isVisible = state.isLoading && state.page > 0
         root.findViewById<TextView>(R.id.community_screen_title).text =
             when {
                 viewModel.notificationsOnly -> getString(R.string.community_notification_content_description)

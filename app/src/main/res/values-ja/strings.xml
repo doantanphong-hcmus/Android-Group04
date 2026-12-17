@@ -544,4 +544,5 @@
     <string name="profile_image_uploading">画像を保存中…</string>
     <string name="audiobook_stop">再生を停止</string>
     <string name="audiobook_seek">再生位置を変更</string>
+    <string name="library_progress_save_error">進捗を保存できません。次の保存時に再試行します。</string>
 </resources>

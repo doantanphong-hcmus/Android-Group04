@@ -6,7 +6,10 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.tangkinhcac.app.data.model.BookProgress
+import com.tangkinhcac.app.data.model.ProgressKind
 import com.tangkinhcac.app.data.repository.BookReaderRepository
+import com.tangkinhcac.app.data.repository.ProgressRepository
 import com.tangkinhcac.app.data.repository.ReaderChapter
 import com.tangkinhcac.app.data.repository.ReaderFailure
 import com.tangkinhcac.app.data.repository.ReaderLoadException
@@ -20,6 +23,8 @@ sealed interface ReaderState {
 
     data class Ready(
         val chapters: List<ReaderChapter>,
+        val userId: Long,
+        val progress: BookProgress?,
     ) : ReaderState
 
     data class Error(
@@ -30,9 +35,13 @@ sealed interface ReaderState {
 class BookReaderViewModel(
     private val repository: BookReaderRepository,
     private val bookId: String,
+    private val progressRepository: ProgressRepository,
+    private val bookTitle: String,
+    private val restart: Boolean,
 ) : ViewModel() {
     private val _state = MutableStateFlow<ReaderState>(ReaderState.Error(ReaderFailure.SERVER))
     val state = _state.asStateFlow()
+    val hasSaveError = progressRepository.hasSaveError
 
     init {
         retry()
@@ -44,7 +53,9 @@ class BookReaderViewModel(
         viewModelScope.launch {
             _state.value =
                 try {
-                    ReaderState.Ready(repository.load(bookId))
+                    val userId = progressRepository.accountId()
+                    val saved = if (restart) null else progressRepository.get(userId, bookId, ProgressKind.READING)
+                    ReaderState.Ready(repository.load(bookId), userId, saved)
                 } catch (error: CancellationException) {
                     throw error
                 } catch (error: ReaderLoadException) {
@@ -60,10 +71,43 @@ class BookReaderViewModel(
         }
     }
 
+    fun save(
+        chapter: Int,
+        offset: Int,
+        completed: Boolean,
+    ) {
+        val ready = _state.value as? ReaderState.Ready ?: return
+        val content = ready.chapters.getOrNull(chapter) ?: return
+        val progress =
+            BookProgress(
+                userId = ready.userId,
+                bookId = bookId,
+                kind = ProgressKind.READING,
+                title = bookTitle,
+                chapterId = content.id,
+                chapterTitle = content.title,
+                chapterIndex = chapter,
+                chapterCount = ready.chapters.size,
+                position = offset.coerceIn(0, content.text.length).toLong(),
+                duration = content.text.length.toLong(),
+                fraction = if (completed) 1f else readingFraction(ready.chapters, chapter, offset),
+                completed = completed,
+                updatedAt = System.currentTimeMillis(),
+            )
+        progressRepository.save(progress)
+        _state.value = ready.copy(progress = progress)
+    }
+
     companion object {
         fun factory(
             repository: BookReaderRepository,
             bookId: String,
-        ): ViewModelProvider.Factory = viewModelFactory { initializer { BookReaderViewModel(repository, bookId) } }
+            progressRepository: ProgressRepository,
+            bookTitle: String,
+            restart: Boolean,
+        ): ViewModelProvider.Factory =
+            viewModelFactory {
+                initializer { BookReaderViewModel(repository, bookId, progressRepository, bookTitle, restart) }
+            }
     }
 }

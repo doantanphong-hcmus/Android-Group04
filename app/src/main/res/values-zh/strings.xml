@@ -544,4 +544,5 @@
     <string name="profile_image_uploading">正在保存图片…</string>
     <string name="audiobook_stop">停止播放</string>
     <string name="audiobook_seek">调整播放进度</string>
+    <string name="library_progress_save_error">无法保存进度，将在下次保存时重试。</string>
 </resources>

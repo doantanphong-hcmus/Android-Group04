@@ -15,6 +15,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.core.content.edit
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.core.view.doOnLayout
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -23,12 +24,14 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.snackbar.Snackbar
 import com.tangkinhcac.app.R
 import com.tangkinhcac.app.TangKinhCacApplication
 import com.tangkinhcac.app.data.repository.ReaderChapter
 import com.tangkinhcac.app.data.repository.ReaderFailure
 import com.tangkinhcac.app.feature.home.HomeFragment
 import com.tangkinhcac.app.ui.applySystemBarPadding
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 class BookReaderFragment : Fragment(R.layout.fragment_book_reader) {
@@ -38,7 +41,13 @@ class BookReaderFragment : Fragment(R.layout.fragment_book_reader) {
             ?: requireArguments().getString(ARG_BOOK_TITLE).orEmpty()
     private val viewModel: BookReaderViewModel by viewModels {
         val application = requireActivity().application as TangKinhCacApplication
-        BookReaderViewModel.factory(application.bookReaderRepository, bookId)
+        BookReaderViewModel.factory(
+            application.bookReaderRepository,
+            bookId,
+            application.progressRepository,
+            bookTitle,
+            requireArguments().getBoolean(ARG_RESTART),
+        )
     }
     private val preferences by lazy {
         requireContext().getSharedPreferences("reader_preferences", Context.MODE_PRIVATE)
@@ -49,6 +58,7 @@ class BookReaderFragment : Fragment(R.layout.fragment_book_reader) {
     private var fontSize = 20
     private var wideSpacing = false
     private var readerTheme = 1
+    private var restoringPosition = true
 
     override fun onViewCreated(
         view: View,
@@ -62,7 +72,6 @@ class BookReaderFragment : Fragment(R.layout.fragment_book_reader) {
         fontSize = preferences.getInt("font_size", 20)
         wideSpacing = preferences.getBoolean("wide_spacing", false)
         readerTheme = preferences.getInt("theme", 1)
-        chapterIndex = preferences.getInt("$bookId.chapter", 0)
         applyReadingStyle(view)
 
         view.findViewById<ImageButton>(R.id.reader_back).setOnClickListener { parentFragmentManager.popBackStack() }
@@ -84,55 +93,78 @@ class BookReaderFragment : Fragment(R.layout.fragment_book_reader) {
                 .commit()
         }
         val readerScroll = view.findViewById<ReaderScrollView>(R.id.reader_scroll)
+        readerScroll.isSaveEnabled = false
         readerScroll.setOnClickListener { toggleControls() }
         readerScroll.onPageTurn = { direction -> turnPage(readerScroll, direction) }
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.state.collect { state ->
-                    view.findViewById<View>(R.id.reader_loading).isVisible = state == ReaderState.Loading
-                    view.findViewById<View>(R.id.reader_error).isVisible = state is ReaderState.Error
-                    view.findViewById<View>(R.id.reader_screen).isVisible = state is ReaderState.Ready
-                    if (state is ReaderState.Error) {
-                        val message =
-                            when (state.reason) {
-                                ReaderFailure.SIGN_IN -> R.string.reader_error_sign_in
-                                ReaderFailure.UNAVAILABLE -> R.string.reader_error_unavailable
-                                ReaderFailure.ACCESS_DENIED -> R.string.reader_error_access_denied
-                                ReaderFailure.NETWORK -> R.string.reader_error_message
-                                ReaderFailure.INVALID_FILE -> R.string.reader_error_invalid_file
-                                ReaderFailure.SERVER -> R.string.reader_error_server
+                launch {
+                    viewModel.state.collect { state ->
+                        view.findViewById<View>(R.id.reader_loading).isVisible = state == ReaderState.Loading
+                        view.findViewById<View>(R.id.reader_error).isVisible = state is ReaderState.Error
+                        view.findViewById<View>(R.id.reader_screen).isVisible = state is ReaderState.Ready
+                        if (state is ReaderState.Error) {
+                            val message =
+                                when (state.reason) {
+                                    ReaderFailure.SIGN_IN -> R.string.reader_error_sign_in
+                                    ReaderFailure.UNAVAILABLE -> R.string.reader_error_unavailable
+                                    ReaderFailure.ACCESS_DENIED -> R.string.reader_error_access_denied
+                                    ReaderFailure.NETWORK -> R.string.reader_error_message
+                                    ReaderFailure.INVALID_FILE -> R.string.reader_error_invalid_file
+                                    ReaderFailure.SERVER -> R.string.reader_error_server
+                                }
+                            view.findViewById<TextView>(R.id.reader_error_message).setText(message)
+                        }
+                        if (state is ReaderState.Ready && chapters !== state.chapters) {
+                            chapters = state.chapters
+                            val position = readingPosition(chapters, state.progress)
+                            chapterIndex = position.chapter
+                            showChapter(position.offset)
+                            if (position.completed) showEndPage()
+                            if (position.offset >
+                                0
+                            ) {
+                                Toast.makeText(requireContext(), R.string.reader_resumed, Toast.LENGTH_SHORT).show()
                             }
-                        view.findViewById<TextView>(R.id.reader_error_message).setText(message)
+                        }
                     }
-                    if (state is ReaderState.Ready && chapters !== state.chapters) {
-                        chapters = state.chapters
-                        chapterIndex = chapterIndex.coerceIn(chapters.indices)
-                        showChapter(restorePosition = true)
+                }
+                launch {
+                    viewModel.hasSaveError.collect { failed ->
+                        if (failed) {
+                            Snackbar
+                                .make(
+                                    view,
+                                    R.string.library_progress_save_error,
+                                    Snackbar.LENGTH_LONG,
+                                ).show()
+                        }
                     }
+                }
+                while (true) {
+                    delay(5000L)
+                    saveProgress()
                 }
             }
         }
     }
 
     override fun onPause() {
-        if (chapters.isNotEmpty()) {
-            preferences.edit {
-                putInt("$bookId.chapter", chapterIndex)
-                putInt("$bookId.scroll", requireView().findViewById<ScrollView>(R.id.reader_scroll).scrollY)
-            }
-        }
+        saveProgress()
         super.onPause()
     }
 
     override fun onDestroyView() {
+        chapters = emptyList()
+        restoringPosition = true
         val window = requireActivity().window
         WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars = true
         setBottomNavigationVisible(parentFragmentManager.backStackEntryCount == 0)
         super.onDestroyView()
     }
 
-    private fun showChapter(restorePosition: Boolean = false) {
+    private fun showChapter(offset: Int = 0) {
         val view = requireView()
         endPage = false
         view.findViewById<LinearLayout>(R.id.reader_content).gravity = Gravity.CENTER_HORIZONTAL
@@ -145,12 +177,33 @@ class BookReaderFragment : Fragment(R.layout.fragment_book_reader) {
         view.findViewById<TextView>(R.id.reader_chapter_title).text = chapters[chapterIndex].title
         view.findViewById<TextView>(R.id.reader_chapter_text).text = chapters[chapterIndex].text
         view.findViewById<View>(R.id.reader_listen).isVisible = true
-        val scroll = view.findViewById<ScrollView>(R.id.reader_scroll)
-        val position = if (restorePosition) preferences.getInt("$bookId.scroll", 0) else 0
-        scroll.post { scroll.scrollTo(0, position) }
-        if (restorePosition && position > 0) {
-            Toast.makeText(requireContext(), R.string.reader_resumed, Toast.LENGTH_SHORT).show()
+        restorePosition(offset)
+    }
+
+    private fun characterOffset(): Int {
+        val root = view ?: return 0
+        val text = root.findViewById<TextView>(R.id.reader_chapter_text)
+        val scroll = root.findViewById<ScrollView>(R.id.reader_scroll)
+        return text.visibleCharacterOffset(scroll)
+    }
+
+    private fun restorePosition(offset: Int) {
+        val root = view ?: return
+        val text = root.findViewById<TextView>(R.id.reader_chapter_text)
+        val scroll = root.findViewById<ScrollView>(R.id.reader_scroll)
+        val chapter = chapterIndex
+        restoringPosition = true
+        text.doOnLayout {
+            if (view !== root || chapter != chapterIndex || endPage) return@doOnLayout
+            text.scrollToCharacterOffset(scroll, offset)
+            restoringPosition = false
+            saveProgress()
         }
+    }
+
+    private fun saveProgress() {
+        if (chapters.isEmpty() || (restoringPosition && !endPage)) return
+        viewModel.save(chapterIndex, if (endPage) chapters[chapterIndex].text.length else characterOffset(), endPage)
     }
 
     private fun nextChapter() {
@@ -159,17 +212,23 @@ class BookReaderFragment : Fragment(R.layout.fragment_book_reader) {
             chapterIndex++
             showChapter()
         } else {
-            endPage = true
-            requireView().findViewById<LinearLayout>(R.id.reader_content).gravity = Gravity.CENTER
-            requireView().findViewById<View>(R.id.reader_chapter_title).isVisible = false
-            requireView().findViewById<View>(R.id.reader_chapter_text).isVisible = false
-            requireView().findViewById<View>(R.id.reader_end_actions).isVisible = true
-            requireView().findViewById<ScrollView>(R.id.reader_scroll).scrollTo(0, 0)
-            requireView().findViewById<View>(R.id.reader_listen).isVisible = false
-            requireView().findViewById<View>(R.id.reader_toolbar).isVisible = false
-            requireView().findViewById<View>(R.id.reader_toolbar_divider).isVisible = false
-            requireView().findViewById<View>(R.id.reader_footer).isVisible = false
+            showEndPage()
         }
+    }
+
+    private fun showEndPage() {
+        endPage = true
+        restoringPosition = false
+        requireView().findViewById<LinearLayout>(R.id.reader_content).gravity = Gravity.CENTER
+        requireView().findViewById<View>(R.id.reader_chapter_title).isVisible = false
+        requireView().findViewById<View>(R.id.reader_chapter_text).isVisible = false
+        requireView().findViewById<View>(R.id.reader_end_actions).isVisible = true
+        requireView().findViewById<ScrollView>(R.id.reader_scroll).scrollTo(0, 0)
+        requireView().findViewById<View>(R.id.reader_listen).isVisible = false
+        requireView().findViewById<View>(R.id.reader_toolbar).isVisible = false
+        requireView().findViewById<View>(R.id.reader_toolbar_divider).isVisible = false
+        requireView().findViewById<View>(R.id.reader_footer).isVisible = false
+        saveProgress()
     }
 
     private fun turnPage(
@@ -185,12 +244,10 @@ class BookReaderFragment : Fragment(R.layout.fragment_book_reader) {
         } else if (scroll.canScrollVertically(-1)) {
             scroll.smoothScrollBy(0, -scroll.height)
         } else if (endPage) {
-            showChapter()
-            scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
+            showChapter(chapters[chapterIndex].text.length)
         } else if (chapterIndex > 0) {
             chapterIndex--
-            showChapter()
-            scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
+            showChapter(chapters[chapterIndex].text.length)
         }
     }
 
@@ -301,12 +358,14 @@ class BookReaderFragment : Fragment(R.layout.fragment_book_reader) {
     }
 
     private fun saveStyle() {
+        val offset = characterOffset()
         preferences.edit {
             putInt("font_size", fontSize)
             putBoolean("wide_spacing", wideSpacing)
             putInt("theme", readerTheme)
         }
         applyReadingStyle(requireView())
+        if (!endPage && chapters.isNotEmpty()) restorePosition(offset)
     }
 
     private fun applyReadingStyle(view: View) {
@@ -406,15 +465,18 @@ class BookReaderFragment : Fragment(R.layout.fragment_book_reader) {
     companion object {
         private const val ARG_BOOK_ID = "book_id"
         private const val ARG_BOOK_TITLE = "book_title"
+        private const val ARG_RESTART = "restart"
 
         fun newInstance(
             bookId: String,
             title: String,
+            restart: Boolean = false,
         ) = BookReaderFragment().apply {
             arguments =
                 Bundle().apply {
                     putString(ARG_BOOK_ID, bookId)
                     putString(ARG_BOOK_TITLE, title)
+                    putBoolean(ARG_RESTART, restart)
                 }
         }
     }

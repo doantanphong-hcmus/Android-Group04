@@ -542,4 +542,6 @@
     <string name="isbn_lookup_unexpected_response">조회를 완료하지 못했습니다. 나중에 다시 시도하거나 고객 지원에 문의해 주세요.</string>
     <string name="isbn_lookup_request_id">지원 문의 번호: %1$s</string>
     <string name="profile_image_uploading">사진 저장 중…</string>
+    <string name="audiobook_stop">재생 중지</string>
+    <string name="audiobook_seek">재생 위치 변경</string>
 </resources>

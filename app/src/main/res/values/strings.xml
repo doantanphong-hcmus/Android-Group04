@@ -569,4 +569,6 @@
     <string name="isbn_lookup_unexpected_response">Không thể hoàn tất tra cứu. Vui lòng thử lại sau hoặc liên hệ hỗ trợ.</string>
     <string name="isbn_lookup_request_id">Mã hỗ trợ: %1$s</string>
     <string name="profile_image_uploading">Đang lưu ảnh…</string>
+    <string name="audiobook_stop">Dừng nghe</string>
+    <string name="audiobook_seek">Tua phần đang nghe</string>
 </resources>

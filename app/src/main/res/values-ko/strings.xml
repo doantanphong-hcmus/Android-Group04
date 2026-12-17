@@ -41,9 +41,8 @@
     <string name="social_editing">댓글 수정 중 · 눌러서 취소</string>
     <string name="social_replying">%1$s님에게 답글</string>
     <string name="social_send">보내기</string>
-    <string name="social_deleted_comment">삭제된 댓글입니다</string>
     <string name="social_more_replies">답글 더 보기</string>
-    <string name="social_delete_comment_confirm">댓글을 삭제할까요? 답글은 유지됩니다.</string>
+    <string name="social_delete_comment_confirm">이 댓글을 삭제할까요? 댓글과 모든 답글이 더 이상 표시되지 않습니다.</string>
     <string name="social_delete_post_confirm">게시물과 모든 댓글 및 이미지를 삭제할까요? 되돌릴 수 없습니다.</string>
     <string name="social_save_changes">변경 사항 저장</string>
     <string name="social_topics_selected">주제 (%1$d/3)</string>

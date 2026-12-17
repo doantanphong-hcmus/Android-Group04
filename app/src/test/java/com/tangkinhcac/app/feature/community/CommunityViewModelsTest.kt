@@ -227,11 +227,13 @@ class CommunityViewModelsTest {
         assertEquals("", model.state.value.input)
     }
 
-    @Test fun `deleted parents keep their children according to the server contract`() {
+    @Test fun `deleted parents hide their complete reply branch even when the server retains it`() {
         val child = CommunityComment(81, 42, 80, gateway.author, body = "Reply")
         gateway.currentComments = listOf(gateway.currentComments.single().copy(replyCount = 1, replies = listOf(child)))
         val model = CommunityDetailViewModel(repository, CommunityTestAuth(), 42)
         model.refresh()
+        model.reply(child)
+        model.input("Unsent reply")
         model.deleteComment(gateway.currentComments.single())
         assertTrue(
             model.state.value.thread.comments
@@ -239,11 +241,17 @@ class CommunityViewModelsTest {
                 .isDeleted,
         )
         assertEquals(
-            listOf(80L, 81L),
+            emptyList<Long>(),
             model.state.value.thread
                 .rows()
                 .map { it.first.id },
         )
+        assertNull(model.state.value.replyTo)
+        assertEquals("Unsent reply", model.state.value.input)
+        model.reply(child)
+        assertNull(model.state.value.replyTo)
+        model.edit(child)
+        assertNull(model.state.value.editing)
         model.reply(
             model.state.value.thread.comments
                 .getValue(80),

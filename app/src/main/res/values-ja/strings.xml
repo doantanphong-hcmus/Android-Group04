@@ -41,9 +41,8 @@
     <string name="social_editing">コメントを編集中 · タップしてキャンセル</string>
     <string name="social_replying">%1$sさんに返信</string>
     <string name="social_send">送信</string>
-    <string name="social_deleted_comment">コメントは削除されました</string>
     <string name="social_more_replies">返信をもっと見る</string>
-    <string name="social_delete_comment_confirm">コメントを削除しますか？返信は残ります。</string>
+    <string name="social_delete_comment_confirm">このコメントを削除しますか？コメントとすべての返信が表示されなくなります。</string>
     <string name="social_delete_post_confirm">投稿とすべてのコメントおよび画像を削除しますか？元に戻せません。</string>
     <string name="social_save_changes">変更を保存</string>
     <string name="social_topics_selected">トピック（%1$d/3）</string>

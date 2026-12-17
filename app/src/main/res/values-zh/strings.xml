@@ -41,9 +41,8 @@
     <string name="social_editing">正在编辑评论 · 点击取消</string>
     <string name="social_replying">回复%1$s</string>
     <string name="social_send">发送</string>
-    <string name="social_deleted_comment">评论已删除</string>
     <string name="social_more_replies">查看更多回复</string>
-    <string name="social_delete_comment_confirm">删除此评论？回复将保留。</string>
+    <string name="social_delete_comment_confirm">删除此评论？该评论及其所有回复将不再显示。</string>
     <string name="social_delete_post_confirm">删除帖子及其全部评论和图片？此操作无法撤销。</string>
     <string name="social_save_changes">保存更改</string>
     <string name="social_topics_selected">话题（%1$d/3）</string>

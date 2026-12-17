@@ -31,6 +31,7 @@ class RetrofitCommunityGatewayTest {
     private lateinit var client: OkHttpClient
     private val tokenStore =
         object : AuthTokenStore {
+            override var accountId: Long? = null
             override var token: String? = "test-token"
 
             override fun save(token: String): Boolean {

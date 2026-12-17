@@ -28,6 +28,7 @@ class BackendAuthRepository(
                 when (result) {
                     is AuthGatewayResult.Success ->
                         if (tokenStore.save(result.value.token)) {
+                            tokenStore.accountId = result.value.user.id
                             AuthRepository.SignInResult.Success
                         } else {
                             // Do not leave a previous account's token active after a failed save.
@@ -66,10 +67,17 @@ class BackendAuthRepository(
             return
         }
 
+        val requestedToken = tokenStore.token
         gateway.getCurrentUser { result ->
+            if (tokenStore.token != requestedToken) {
+                onResult(AuthRepository.CurrentUserResult.Unauthenticated)
+                return@getCurrentUser
+            }
             when (result) {
-                is AuthGatewayResult.Success ->
+                is AuthGatewayResult.Success -> {
+                    tokenStore.accountId = result.value.id
                     onResult(AuthRepository.CurrentUserResult.Success(result.value))
+                }
 
                 is AuthGatewayResult.Failure -> {
                     if (result.errorCode == ERROR_UNAUTHENTICATED || result.httpStatus == HTTP_UNAUTHORIZED) {

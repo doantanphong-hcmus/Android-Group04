@@ -37,8 +37,30 @@ class BackendAuthRepositoryTest {
 
         assertEquals(AuthRepository.SignInResult.Success, result)
         assertEquals("secret-token", tokenStore.token)
+        assertEquals(user.id, tokenStore.accountId)
         assertTrue(repository.hasAuthenticatedUser)
         assertEquals("JUnit device", gateway.lastDeviceName)
+    }
+
+    @Test
+    fun `loading an existing session recovers the account id for local progress`() {
+        tokenStore.save("existing-token")
+        repository.getCurrentUser { }
+        assertEquals(user.id, tokenStore.accountId)
+        repository.signOut { }
+        assertNull(tokenStore.accountId)
+    }
+
+    @Test
+    fun `a late user response cannot attach the previous account to a new token`() {
+        tokenStore.save("old-token")
+        gateway.delayCurrentUser = true
+        repository.getCurrentUser { }
+        tokenStore.save("new-token")
+        tokenStore.accountId = 2
+        gateway.pendingCurrentUser?.invoke(AuthGatewayResult.Success(user))
+        assertEquals("new-token", tokenStore.token)
+        assertEquals(2L, tokenStore.accountId)
     }
 
     @Test
@@ -127,16 +149,19 @@ class BackendAuthRepositoryTest {
         )
 
     private class FakeAuthTokenStore : AuthTokenStore {
+        override var accountId: Long? = null
         override var token: String? = null
             private set
 
         override fun save(token: String): Boolean {
             this.token = token
+            accountId = null
             return true
         }
 
         override fun clear() {
             token = null
+            accountId = null
         }
     }
 
@@ -149,6 +174,8 @@ class BackendAuthRepositoryTest {
         var logoutResult: AuthGatewayResult<Unit> = AuthGatewayResult.Success(Unit)
         var lastDeviceName: String? = null
             private set
+        var delayCurrentUser = false
+        var pendingCurrentUser: ((AuthGatewayResult<UserAccount>) -> Unit)? = null
 
         override fun register(
             request: RegistrationRequest,
@@ -168,7 +195,7 @@ class BackendAuthRepositoryTest {
         }
 
         override fun getCurrentUser(onResult: (AuthGatewayResult<UserAccount>) -> Unit) {
-            onResult(currentUserResult)
+            if (delayCurrentUser) pendingCurrentUser = onResult else onResult(currentUserResult)
         }
 
         override fun logout(onResult: (AuthGatewayResult<Unit>) -> Unit) {

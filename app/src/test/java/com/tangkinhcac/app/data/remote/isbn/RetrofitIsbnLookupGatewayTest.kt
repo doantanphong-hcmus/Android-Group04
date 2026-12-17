@@ -171,6 +171,7 @@ class RetrofitIsbnLookupGatewayTest {
         server.start()
         val tokens =
             object : AuthTokenStore {
+                override var accountId: Long? = null
                 override var token: String? = "test-token"
 
                 override fun save(token: String): Boolean = true.also { this.token = token }

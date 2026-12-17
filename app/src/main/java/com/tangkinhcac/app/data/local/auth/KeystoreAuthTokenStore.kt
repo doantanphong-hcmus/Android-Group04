@@ -22,6 +22,21 @@ class KeystoreAuthTokenStore(
     private val preferences =
         context.applicationContext.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
 
+    override var accountId: Long?
+        get() =
+            if (token != null &&
+                preferences.contains(KEY_ACCOUNT_ID)
+            ) {
+                preferences.getLong(KEY_ACCOUNT_ID, 0L)
+            } else {
+                null
+            }
+        set(value) {
+            preferences.edit(commit = true) {
+                if (value != null && value > 0) putLong(KEY_ACCOUNT_ID, value) else remove(KEY_ACCOUNT_ID)
+            }
+        }
+
     override val token: String?
         get() {
             val encodedCiphertext = preferences.getString(KEY_CIPHERTEXT, null) ?: return null
@@ -66,6 +81,7 @@ class KeystoreAuthTokenStore(
                 .edit()
                 .putString(KEY_CIPHERTEXT, Base64.encodeToString(ciphertext, Base64.NO_WRAP))
                 .putString(KEY_IV, Base64.encodeToString(cipher.iv, Base64.NO_WRAP))
+                .remove(KEY_ACCOUNT_ID)
                 .commit()
         } catch (_: GeneralSecurityException) {
             false
@@ -113,6 +129,7 @@ class KeystoreAuthTokenStore(
         const val PREFERENCES_NAME = "auth_credentials"
         const val KEY_CIPHERTEXT = "access_token_ciphertext"
         const val KEY_IV = "access_token_iv"
+        const val KEY_ACCOUNT_ID = "account_id"
         const val KEY_ALIAS = "tang_kinh_cac_auth_token"
         const val ANDROID_KEYSTORE = "AndroidKeyStore"
         const val TRANSFORMATION = "AES/GCM/NoPadding"

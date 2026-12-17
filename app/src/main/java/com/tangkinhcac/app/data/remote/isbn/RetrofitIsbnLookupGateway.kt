@@ -1,6 +1,7 @@
 package com.tangkinhcac.app.data.remote.isbn
 
 import com.google.gson.JsonObject
+import com.google.gson.JsonParser
 import com.tangkinhcac.app.data.local.auth.AuthTokenStore
 import com.tangkinhcac.app.data.model.IsbnLookup
 import com.tangkinhcac.app.data.repository.IsbnLookupRepository
@@ -25,19 +26,52 @@ internal class RetrofitIsbnLookupGateway(
                 require(result.isbn == isbn)
                 Outcome.Success(result)
             } else {
-                if (response.code() == 401) tokenStore.clear()
+                // A proxy may return HTML; keep the HTTP classification when the JSON envelope is absent.
+                val error =
+                    runCatching {
+                        response.errorBody()?.string()?.let {
+                            JsonParser
+                                .parseString(
+                                    it,
+                                ).asJsonObject
+                                .getAsJsonObject("error")
+                        }
+                    }.getOrNull()
+                val errorCode = runCatching { error?.optionalString("code") }.getOrNull()
+                val requestId =
+                    response.headers()["X-Request-ID"].toRequestId()
+                        ?: runCatching { error?.optionalString("request_id") }.getOrNull().toRequestId()
+                val reason =
+                    when (errorCode) {
+                        "UNAUTHENTICATED" -> Reason.UNAUTHENTICATED
+                        "ISBN_INVALID" -> Reason.INVALID_ISBN
+                        "TOO_MANY_REQUESTS" -> Reason.RATE_LIMITED
+                        "ISBN_LOOKUP_INVALID_RESPONSE" -> Reason.INVALID_RESPONSE
+                        "ISBN_LOOKUP_UNAVAILABLE", "SERVICE_UNAVAILABLE" -> Reason.UNAVAILABLE
+                        "ISBN_LOOKUP_TIMEOUT" -> Reason.TIMEOUT
+                        "INTERNAL_SERVER_ERROR" -> Reason.SERVER_ERROR
+                        else ->
+                            when (response.code()) {
+                                401 -> Reason.UNAUTHENTICATED
+                                422 -> Reason.INVALID_ISBN
+                                429 -> Reason.RATE_LIMITED
+                                502 -> Reason.INVALID_RESPONSE
+                                503 -> Reason.UNAVAILABLE
+                                504 -> Reason.TIMEOUT
+                                in 500..599 -> Reason.SERVER_ERROR
+                                else -> Reason.UNEXPECTED_RESPONSE
+                            }
+                    }
+                if (response.code() == 401 || reason == Reason.UNAUTHENTICATED) tokenStore.clear()
                 Outcome.Failure(
-                    when (response.code()) {
-                        401 -> Reason.UNAUTHENTICATED
-                        422 -> Reason.INVALID_ISBN
-                        429 -> Reason.RATE_LIMITED
-                        502 -> Reason.INVALID_RESPONSE
-                        503 -> Reason.UNAVAILABLE
-                        504 -> Reason.TIMEOUT
-                        else -> Reason.UNAVAILABLE
-                    },
-                    response.headers()["Retry-After"]?.toIntOrNull()?.coerceIn(0, 3600)
-                        ?: if (response.code() == 429) 60 else 0,
+                    reason = reason,
+                    retryAfterSeconds =
+                        if (reason == Reason.RATE_LIMITED) {
+                            response.headers()["Retry-After"]?.toIntOrNull()?.coerceIn(0, 3600) ?: 60
+                        } else {
+                            0
+                        },
+                    requestId = requestId,
                 )
             }
         } catch (cancelled: CancellationException) {
@@ -50,6 +84,8 @@ internal class RetrofitIsbnLookupGateway(
             Outcome.Failure(Reason.INVALID_RESPONSE)
         }
 }
+
+private fun String?.toRequestId(): String? = this?.takeIf { it.matches(Regex("[A-Za-z0-9][A-Za-z0-9._:-]{0,127}")) }
 
 internal fun JsonObject.toLookup(): IsbnLookup {
     val status = get("status").asString

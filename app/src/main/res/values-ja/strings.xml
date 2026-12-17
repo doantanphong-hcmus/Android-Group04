@@ -538,4 +538,7 @@
     <string name="isbn_scan_reading">書籍コードを読み取り中…</string>
     <string name="isbn_scan_verifying">複数のフレームでコードを確認中…</string>
     <string name="isbn_scan_multiple">複数の書籍コードを検出しました。まだ検索していません。</string>
+    <string name="isbn_lookup_server_error">検索中にサーバーエラーが発生しました。しばらくしてから再度お試しください。</string>
+    <string name="isbn_lookup_unexpected_response">検索を完了できませんでした。後でもう一度試すか、サポートにお問い合わせください。</string>
+    <string name="isbn_lookup_request_id">お問い合わせ番号: %1$s</string>
 </resources>

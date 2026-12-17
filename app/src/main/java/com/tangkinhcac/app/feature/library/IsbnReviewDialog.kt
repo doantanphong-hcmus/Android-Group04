@@ -180,9 +180,15 @@ class IsbnReviewDialog : BottomSheetDialogFragment(R.layout.dialog_isbn_review) 
                             Reason.TIMEOUT -> R.string.isbn_lookup_timeout
                             Reason.NETWORK -> R.string.isbn_lookup_network
                             Reason.INVALID_RESPONSE -> R.string.isbn_lookup_response_error
+                            Reason.SERVER_ERROR -> R.string.isbn_lookup_server_error
+                            Reason.UNEXPECTED_RESPONSE -> R.string.isbn_lookup_unexpected_response
                             null -> R.string.isbn_lookup_loading
                         },
                     )
+                    view.findViewById<TextView>(R.id.isbn_review_request_id).apply {
+                        isVisible = state.error != null && state.requestId != null
+                        text = state.requestId?.let { getString(R.string.isbn_lookup_request_id, it) }
+                    }
                     web.animate().cancel()
                     web.isVisible = false
                     state.result?.let {

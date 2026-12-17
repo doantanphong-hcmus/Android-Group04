@@ -13,8 +13,19 @@ interface IsbnLookupRepository {
         data class Failure(
             val reason: Reason,
             val retryAfterSeconds: Int = 0,
+            val requestId: String? = null,
         ) : Outcome
     }
 
-    enum class Reason { INVALID_ISBN, UNAUTHENTICATED, RATE_LIMITED, INVALID_RESPONSE, UNAVAILABLE, TIMEOUT, NETWORK }
+    enum class Reason {
+        INVALID_ISBN,
+        UNAUTHENTICATED,
+        RATE_LIMITED,
+        INVALID_RESPONSE,
+        UNAVAILABLE,
+        TIMEOUT,
+        NETWORK,
+        SERVER_ERROR,
+        UNEXPECTED_RESPONSE,
+    }
 }

@@ -21,6 +21,7 @@ internal interface CommunityApi {
         @Path("path", encoded = true) path: String,
         @Query("page") page: Int,
         @Query("q") query: String?,
+        @Query("per_page") perPage: Int = 20,
     ): Call<CommunityEnvelope<List<PostApiModel>>>
 
     @GET("community/posts/{id}")

@@ -85,7 +85,7 @@ class RetrofitCommunityGatewayTest {
         responseBody = """{"data":[],"meta":{"current_page":2,"last_page":3}}"""
         val result = await { done -> gateway.posts(CommunityFeed.FOLLOWING, "", 2, done) }
         assertTrue(result is CommunityResult.Success)
-        assertEquals("/api/v1/community/following-feed?page=2", path)
+        assertEquals("/api/v1/community/following-feed?page=2&per_page=20", path)
         assertEquals("Bearer test-token", authorization)
     }
 

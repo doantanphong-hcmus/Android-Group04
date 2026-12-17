@@ -1,10 +1,12 @@
 package com.tangkinhcac.app.feature.library
 
 import android.os.Bundle
+import android.text.format.DateUtils
 import android.view.Gravity
 import android.view.View
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
@@ -17,6 +19,8 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.tangkinhcac.app.R
 import com.tangkinhcac.app.TangKinhCacApplication
+import com.tangkinhcac.app.data.model.BookProgress
+import com.tangkinhcac.app.data.model.ProgressKind
 import com.tangkinhcac.app.feature.home.HomeFragment
 import com.tangkinhcac.app.feature.payment.PaymentState
 import com.tangkinhcac.app.feature.payment.PaymentViewModel
@@ -40,6 +44,15 @@ class LibraryFragment : Fragment(R.layout.fragment_personal_library) {
         }
     }
     private var section = "owned"
+    private val historyViewModel: LibraryHistoryViewModel by viewModels {
+        viewModelFactory {
+            initializer {
+                LibraryHistoryViewModel(
+                    (requireActivity().application as TangKinhCacApplication).progressRepository,
+                )
+            }
+        }
+    }
 
     override fun onViewCreated(
         view: View,
@@ -102,6 +115,12 @@ class LibraryFragment : Fragment(R.layout.fragment_personal_library) {
                 viewModel.state.collect { render(view, it) }
             }
         }
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                historyViewModel.state.collect { if (section == "history") render(view, viewModel.state.value) }
+            }
+        }
+        if (section == "history") historyViewModel.select(historyViewModel.state.value.kind)
         viewModel.start("library", null, null)
         render(view, viewModel.state.value)
     }
@@ -118,6 +137,7 @@ class LibraryFragment : Fragment(R.layout.fragment_personal_library) {
 
     private fun select(key: String) {
         section = key
+        if (section == "history") historyViewModel.select(historyViewModel.state.value.kind)
         view?.let { render(it, viewModel.state.value) }
     }
 
@@ -144,11 +164,19 @@ class LibraryFragment : Fragment(R.layout.fragment_personal_library) {
         )
         val tabs = root.findViewById<LinearLayout>(R.id.library_collection_tabs)
         tabs.removeAllViews()
-        listOf("owned", "playlist", "combo").forEach { key ->
+        val tabKeys = if (section == "history") listOf("reading", "listening") else listOf("owned", "playlist", "combo")
+        tabKeys.forEach { key ->
+            val kind = if (key == "reading") ProgressKind.READING else ProgressKind.LISTENING
+            val title =
+                when (key) {
+                    "reading" -> R.string.library_history_reading
+                    "listening" -> R.string.library_history_listening
+                    else -> titles.getValue(key)
+                }
             tabs.addView(
-                requireContext().paymentText(getString(titles.getValue(key))).apply {
+                requireContext().paymentText(getString(title)).apply {
                     setTextIsSelectable(false)
-                    isSelected = section == key
+                    isSelected = if (section == "history") historyViewModel.state.value.kind == kind else section == key
                     isFocusable = true
                     textSize = 13f
                     setPadding(
@@ -166,13 +194,19 @@ class LibraryFragment : Fragment(R.layout.fragment_personal_library) {
                             if (isSelected) android.R.color.white else R.color.profile_text,
                         ),
                     )
-                    setOnClickListener { select(key) }
+                    setOnClickListener {
+                        if (section == "history") historyViewModel.select(kind) else select(key)
+                    }
                 },
                 LinearLayout.LayoutParams(-2, -2).apply { marginEnd = requireContext().paymentDp(8) },
             )
         }
         val content = root.findViewById<LinearLayout>(R.id.library_collection_content)
         content.removeAllViews()
+        if (section == "history") {
+            renderHistory(content, historyViewModel.state.value)
+            return
+        }
         // shortcut: collection APIs are absent from the Guide, connect each section when its contract is published.
         if (section != "owned") {
             content.paymentCard().apply {
@@ -215,6 +249,119 @@ class LibraryFragment : Fragment(R.layout.fragment_personal_library) {
             content
                 .paymentButton(getString(R.string.community_more_content_description)) { viewModel.refresh(true) }
                 .isEnabled = !state.isLoading
+        }
+    }
+
+    private fun renderHistory(
+        content: LinearLayout,
+        state: LibraryHistoryState,
+    ) {
+        if (state.isLoading) content.addView(requireContext().paymentText(getString(R.string.social_loading)))
+        if (state.hasSaveError) {
+            content.addView(
+                requireContext().paymentText(getString(R.string.library_progress_save_error)),
+            )
+        }
+        if (state.hasError) {
+            content.addView(requireContext().paymentText(getString(R.string.library_history_error)))
+            content.paymentButton(getString(R.string.reader_retry)) { historyViewModel.refresh() }
+        }
+        if (!state.isLoading && !state.hasError && state.entries.isEmpty()) {
+            content.paymentCard().addView(
+                requireContext().paymentText(
+                    getString(
+                        if (state.kind == ProgressKind.READING) {
+                            R.string.library_history_empty_reading
+                        } else {
+                            R.string.library_history_empty_listening
+                        },
+                    ),
+                ),
+            )
+        }
+        state.entries.forEach { entry ->
+            content.paymentCard().apply {
+                val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
+                val cover = LibrarySearchCatalog.books(resources).firstOrNull { it.id == entry.bookId }?.coverResId
+                row.addView(
+                    ImageView(context).apply {
+                        setImageResource(cover ?: R.drawable.ic_library)
+                        scaleType = ImageView.ScaleType.FIT_CENTER
+                        contentDescription = null
+                    },
+                    LinearLayout.LayoutParams(context.paymentDp(54), context.paymentDp(80)),
+                )
+                row.addView(
+                    LinearLayout(context).apply {
+                        orientation = LinearLayout.VERTICAL
+                        setPadding(context.paymentDp(12), 0, 0, 0)
+                        addView(context.paymentText(entry.title.ifBlank { entry.bookId }, true))
+                        val position =
+                            if (entry.kind == ProgressKind.READING) {
+                                getString(
+                                    R.string.library_history_read_position,
+                                    entry.chapterTitle,
+                                    (entry.fraction * 100).toInt(),
+                                )
+                            } else {
+                                getString(
+                                    R.string.library_history_listen_position,
+                                    entry.chapterTitle,
+                                    DateUtils.formatElapsedTime(entry.position / 1000),
+                                    DateUtils.formatElapsedTime(
+                                        entry.duration / 1000,
+                                    ),
+                                )
+                            }
+                        addView(
+                            context.paymentText(
+                                if (entry.completed) getString(R.string.library_history_completed) else position,
+                            ),
+                        )
+                        addView(context.paymentText(DateUtils.getRelativeTimeSpanString(entry.updatedAt).toString()))
+                    },
+                    LinearLayout.LayoutParams(0, -2, 1f),
+                )
+                addView(row)
+                addView(
+                    ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal).apply {
+                        max = 1000
+                        progress = (entry.fraction * 1000).toInt()
+                        progressTintList =
+                            android.content.res.ColorStateList.valueOf(
+                                ContextCompat.getColor(context, R.color.library_accent),
+                            )
+                    },
+                    LinearLayout.LayoutParams(-1, context.paymentDp(8)),
+                )
+                val action =
+                    when {
+                        entry.kind == ProgressKind.READING && entry.completed -> R.string.library_history_read_again
+                        entry.kind == ProgressKind.READING -> R.string.library_history_continue_reading
+                        entry.completed -> R.string.library_history_listen_again
+                        else -> R.string.library_history_continue_listening
+                    }
+                paymentButton(getString(action)) { continueBook(entry) }
+            }
+        }
+        if (state.hasMore) {
+            content.paymentButton(getString(R.string.community_more_content_description)) {
+                historyViewModel.more()
+            }
+        }
+    }
+
+    private fun continueBook(entry: BookProgress) {
+        if (entry.kind == ProgressKind.LISTENING) {
+            (parentFragment as? HomeFragment)?.openAudiobook(entry.bookId, entry.title)
+        } else {
+            val fragment = BookReaderFragment.newInstance(entry.bookId, entry.title, restart = entry.completed)
+            parentFragmentManager
+                .beginTransaction()
+                .replace(R.id.main_content_container, fragment)
+                .setPrimaryNavigationFragment(fragment)
+                .addToBackStack(null)
+                .commit()
         }
     }
 }

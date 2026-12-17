@@ -482,7 +482,7 @@
     <string name="profile_account_heading">藏经阁账户</string>
     <string name="profile_account_identity_format">%1$s · 账户编号 %2$s</string>
     <string name="personal_library_subtitle">专属阅读与聆听空间</string>
-    <string name="personal_library_history">收听历史</string>
+    <string name="personal_library_history">历史记录</string>
     <string name="personal_library_downloads">下载</string>
     <string name="personal_library_favorites">喜欢</string>
     <string name="personal_library_playlists">播放列表</string>
@@ -544,5 +544,17 @@
     <string name="profile_image_uploading">正在保存图片…</string>
     <string name="audiobook_stop">停止播放</string>
     <string name="audiobook_seek">调整播放进度</string>
+    <string name="library_history_reading">阅读</string>
+    <string name="library_history_listening">收听</string>
+    <string name="library_history_empty_reading">暂无阅读记录，打开一本书开始阅读吧。</string>
+    <string name="library_history_empty_listening">暂无收听记录，打开有声书开始收听吧。</string>
+    <string name="library_history_error">无法加载本机历史记录，请重试。</string>
     <string name="library_progress_save_error">无法保存进度，将在下次保存时重试。</string>
+    <string name="library_history_read_position">%1$s · %2$d%%</string>
+    <string name="library_history_listen_position">%1$s · %2$s / %3$s</string>
+    <string name="library_history_completed">已完成</string>
+    <string name="library_history_continue_reading">继续阅读</string>
+    <string name="library_history_continue_listening">继续收听</string>
+    <string name="library_history_read_again">重新阅读</string>
+    <string name="library_history_listen_again">重新收听</string>
 </resources>

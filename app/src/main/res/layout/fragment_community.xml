@@ -75,13 +75,15 @@
             android:layout_weight="1"
             android:visibility="gone" />
 
-        <Button
-            android:id="@+id/community_screen_more"
-            android:backgroundTint="@android:color/transparent"
-            android:textColor="@color/community_accent"
-            android:layout_width="match_parent"
+        <ProgressBar
+            android:id="@+id/community_feed_append_progress"
+            android:layout_width="48dp"
             android:layout_height="48dp"
-            android:text="@string/community_more_content_description"
+            android:layout_gravity="center_horizontal"
+            android:padding="8dp"
+            android:indeterminate="true"
+            android:indeterminateTint="@color/community_accent"
+            android:contentDescription="@string/social_loading"
             android:visibility="gone" />
     </LinearLayout>
 

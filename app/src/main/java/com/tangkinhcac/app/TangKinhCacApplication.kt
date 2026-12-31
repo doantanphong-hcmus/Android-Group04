@@ -4,6 +4,7 @@ import android.app.Application
 import android.os.Build
 import androidx.appcompat.app.AppCompatDelegate
 import com.google.gson.Gson
+import com.tangkinhcac.app.data.local.LocalArticleRepository
 import com.tangkinhcac.app.data.local.LocalProgressRepository
 import com.tangkinhcac.app.data.local.LocalReadingNoteRepository
 import com.tangkinhcac.app.data.local.TangKinhCacDatabase
@@ -16,6 +17,7 @@ import com.tangkinhcac.app.data.remote.auth.RetrofitProfileImageGateway
 import com.tangkinhcac.app.data.remote.community.RetrofitCommunityGateway
 import com.tangkinhcac.app.data.remote.isbn.RetrofitIsbnLookupGateway
 import com.tangkinhcac.app.data.remote.payment.RetrofitPaymentGateway
+import com.tangkinhcac.app.data.repository.ArticleRepository
 import com.tangkinhcac.app.data.repository.AudiobookRepository
 import com.tangkinhcac.app.data.repository.AuthRepository
 import com.tangkinhcac.app.data.repository.BackendAuthRepository
@@ -71,6 +73,10 @@ class TangKinhCacApplication : Application() {
 
     val progressRepository: ProgressRepository by lazy {
         LocalProgressRepository(localDatabase.bookProgressDao(), authTokenStore, authRepository)
+    }
+
+    val articleRepository: ArticleRepository by lazy {
+        LocalArticleRepository(applicationContext) { authTokenStore.accountId }
     }
 
     val readingNoteRepository: ReadingNoteRepository by lazy {

@@ -54,6 +54,9 @@ internal class CommunityRowsAdapter : ListAdapter<CommunityRow, CommunityRowsAda
     }
 
     private fun clearImages(root: View) {
+        (root.getTag(R.id.community_follow_job) as? Job)?.cancel()
+        root.setTag(R.id.community_follow_job, null)
+        root.animate().cancel()
         if (root is ImageView) {
             (root.getTag(R.id.community_image_job) as? Job)?.cancel()
             root.setTag(R.id.community_image_job, null)

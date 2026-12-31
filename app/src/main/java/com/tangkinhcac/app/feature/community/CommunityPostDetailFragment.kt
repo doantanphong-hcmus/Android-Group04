@@ -11,6 +11,7 @@ import android.widget.TextView
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -26,6 +27,9 @@ import com.tangkinhcac.app.ui.applySystemBarPadding
 import kotlinx.coroutines.launch
 
 class CommunityPostDetailFragment : Fragment(R.layout.fragment_community_post_detail) {
+    private val follows: CommunityFollowViewModel by activityViewModels {
+        viewModelFactory { initializer { CommunityFollowViewModel(communityApp.communityRepository) } }
+    }
     private val viewModel: CommunityDetailViewModel by viewModels {
         viewModelFactory {
             initializer {
@@ -100,6 +104,7 @@ class CommunityPostDetailFragment : Fragment(R.layout.fragment_community_post_de
                                     .orEmpty(),
                             )
                         }
+                    follows.identify(state.userId)
                     render(view, state)
                 }
             }
@@ -137,12 +142,14 @@ class CommunityPostDetailFragment : Fragment(R.layout.fragment_community_post_de
             val rows = mutableListOf<CommunityRow>()
             state.post?.let { post ->
                 rows.add(
-                    CommunityRow("post", listOf(post, "post" in state.busy)) {
+                    CommunityRow("post", listOf(post, "post" in state.busy, state.userId)) {
                         communityPostView(
                             communityColumn(),
                             post,
                             "post" in state.busy,
                             viewModel::react,
+                            follows = follows,
+                            viewerId = state.userId,
                             detail = true,
                             more = ::postMenu,
                         ).apply {

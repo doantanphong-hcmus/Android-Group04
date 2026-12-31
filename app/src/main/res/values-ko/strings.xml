@@ -592,6 +592,8 @@
     <string name="payment_invoice_method">계정 잔액으로 결제</string>
     <string name="payment_invoice_error">완료된 거래만 영수증을 발급할 수 있습니다.</string>
     <string name="payment_invoice_print_error">인쇄를 시작할 수 없습니다. 다시 시도해 주세요.</string>
+    <string name="community_follow_author">%1$s 팔로우</string>
+    <string name="community_author_followed">%1$s 팔로우 중</string>
     <string name="reading_note_title">인용문 메모</string>
     <string name="reading_note_cancel">취소</string>
     <string name="reading_note_save">메모 저장</string>

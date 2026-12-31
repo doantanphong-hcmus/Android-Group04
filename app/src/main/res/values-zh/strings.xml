@@ -592,6 +592,8 @@
     <string name="payment_invoice_method">使用账户余额支付</string>
     <string name="payment_invoice_error">交易确认完成后才能导出收据。</string>
     <string name="payment_invoice_print_error">暂时无法启动打印，请重试。</string>
+    <string name="community_follow_author">关注%1$s</string>
+    <string name="community_author_followed">已关注%1$s</string>
     <string name="reading_note_title">摘录笔记</string>
     <string name="reading_note_cancel">取消</string>
     <string name="reading_note_save">保存笔记</string>

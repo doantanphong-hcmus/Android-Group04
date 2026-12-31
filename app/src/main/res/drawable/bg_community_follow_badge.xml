@@ -1,0 +1,7 @@
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:insetLeft="14dp" android:insetTop="14dp" android:insetRight="14dp" android:insetBottom="14dp">
+    <shape android:shape="oval">
+        <solid android:color="@color/community_accent" />
+        <stroke android:width="2dp" android:color="@color/community_surface" />
+    </shape>
+</inset>

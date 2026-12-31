@@ -41,6 +41,9 @@ internal class FakeCommunityGateway : CommunityGateway {
     var commentBody: String? = null
     var deleteCommentCalls = 0
     var uploadCalls = 0
+    var followCalls = 0
+    var deferFollow = false
+    var followCallback: ((CommunityResult<CommunityProfile>) -> Unit)? = null
     val removedImages = mutableListOf<Long>()
 
     override fun posts(
@@ -157,7 +160,11 @@ internal class FakeCommunityGateway : CommunityGateway {
         id: Long,
         enabled: Boolean,
         done: (CommunityResult<CommunityProfile>) -> Unit,
-    ) = done(CommunityResult.Success(CommunityProfile(author.copy(id = id), 11, 2, enabled)))
+    ) {
+        followCalls++
+        followCallback = done
+        if (!deferFollow) done(CommunityResult.Success(CommunityProfile(author.copy(id = id), 11, 2, enabled)))
+    }
 
     override fun notifications(
         page: Int,

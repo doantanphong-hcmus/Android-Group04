@@ -592,6 +592,8 @@
     <string name="payment_invoice_method">アカウント残高からのお支払い</string>
     <string name="payment_invoice_error">取引が完了してから明細を発行できます。</string>
     <string name="payment_invoice_print_error">印刷を開始できません。もう一度お試しください。</string>
+    <string name="community_follow_author">%1$sをフォロー</string>
+    <string name="community_author_followed">%1$sをフォロー中</string>
     <string name="reading_note_title">引用にメモ</string>
     <string name="reading_note_cancel">キャンセル</string>
     <string name="reading_note_save">メモを保存</string>

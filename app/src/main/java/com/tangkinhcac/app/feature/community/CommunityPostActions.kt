@@ -17,6 +17,8 @@ internal fun Fragment.communityPostView(
     post: CommunityPost,
     busy: Boolean,
     react: (CommunityReaction) -> Unit,
+    follows: CommunityFollowViewModel,
+    viewerId: Long?,
     detail: Boolean = false,
     more: () -> Unit = { openCommunityPost(post.id) },
 ): View {
@@ -30,6 +32,8 @@ internal fun Fragment.communityPostView(
     author.text = post.author.fullName
     author.setOnClickListener { openCommunityAuthor(post.author.id) }
     communityImage(card.findViewById(R.id.community_post_avatar), post.author.avatarUrl, true)
+    card.findViewById<View>(R.id.community_post_avatar).setOnClickListener { openCommunityAuthor(post.author.id) }
+    communityFollowBadge(card.findViewById(R.id.community_post_follow), post.author, viewerId, follows)
     card.findViewById<TextView>(R.id.community_post_time).text = communityTime(post.createdAt)
     card.findViewById<TextView>(R.id.community_post_content).text = post.body
     card.findViewById<View>(R.id.community_post_more)?.setOnClickListener { more() }

@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/article_editor_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/library_background"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="4dp"
+        android:paddingEnd="12dp">
+
+        <ImageButton
+            android:id="@+id/article_editor_back"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/article_back"
+            android:src="@drawable/ic_community_back" />
+
+        <TextView
+            android:id="@+id/article_editor_status"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/library_text_secondary"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/article_editor_discard"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_marginEnd="4dp"
+            android:background="?attr/selectableItemBackground"
+            android:gravity="center"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:text="@string/article_editor_discard"
+            android:textColor="@color/library_text_secondary"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/article_editor_publish"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:background="@drawable/bg_library_primary_button"
+            android:fontFamily="serif"
+            android:minHeight="40dp"
+            android:gravity="center"
+            android:text="@string/article_editor_publish"
+            android:textColor="@android:color/white"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <ScrollView
+        android:id="@+id/article_editor_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:paddingBottom="24dp">
+
+            <ImageView
+                android:id="@+id/article_editor_cover"
+                android:layout_width="match_parent"
+                android:layout_height="180dp"
+                android:layout_marginTop="8dp"
+                android:contentDescription="@string/article_cover"
+                android:scaleType="centerCrop"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/article_editor_add_cover"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_library_outline_button"
+                    android:minHeight="40dp"
+                    android:gravity="center"
+                    android:text="@string/article_editor_add_cover"
+                    android:textColor="@color/library_accent"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/article_editor_remove_cover"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="8dp"
+                    android:background="?attr/selectableItemBackground"
+                    android:gravity="center"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
+                    android:text="@string/article_editor_remove_cover"
+                    android:textColor="@color/library_text_secondary"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <EditText
+                android:id="@+id/article_editor_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:background="@null"
+                android:fontFamily="serif"
+                android:hint="@string/article_editor_title_hint"
+                android:importantForAutofill="no"
+                android:inputType="textCapSentences|textMultiLine"
+                android:maxLength="150"
+                android:minHeight="48dp"
+                android:textColor="@color/library_text_primary"
+                android:textColorHint="@color/library_text_secondary"
+                android:textSize="25sp"
+                android:textStyle="bold" />
+
+            <EditText
+                android:id="@+id/article_editor_subtitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@null"
+                android:fontFamily="serif"
+                android:hint="@string/article_editor_subtitle_hint"
+                android:importantForAutofill="no"
+                android:inputType="textCapSentences|textMultiLine"
+                android:maxLength="200"
+                android:minHeight="48dp"
+                android:textColor="@color/library_text_secondary"
+                android:textColorHint="@color/library_text_secondary"
+                android:textSize="17sp" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="8dp"
+                android:background="@color/library_border" />
+
+            <EditText
+                android:id="@+id/article_editor_body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@null"
+                android:fontFamily="serif"
+                android:gravity="top|start"
+                android:hint="@string/article_editor_body_hint"
+                android:importantForAutofill="no"
+                android:inputType="textCapSentences|textMultiLine"
+                android:lineSpacingMultiplier="1.45"
+                android:minHeight="320dp"
+                android:textColor="@color/library_text_primary"
+                android:textColorHint="@color/library_text_secondary"
+                android:textSize="17sp" />
+        </LinearLayout>
+    </ScrollView>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/library_border" />
+
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/library_surface"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingStart="6dp"
+            android:paddingEnd="6dp">
+
+            <TextView android:id="@+id/article_tool_h2" style="@style/ArticleTool" android:contentDescription="@string/article_tool_h2" android:text="@string/article_glyph_h2" android:textStyle="bold" />
+            <TextView android:id="@+id/article_tool_h3" style="@style/ArticleTool" android:contentDescription="@string/article_tool_h3" android:text="@string/article_glyph_h3" android:textSize="15sp" android:textStyle="bold" />
+            <TextView android:id="@+id/article_tool_bold" style="@style/ArticleTool" android:contentDescription="@string/article_tool_bold" android:text="@string/article_glyph_bold" android:textStyle="bold" />
+            <TextView android:id="@+id/article_tool_italic" style="@style/ArticleTool" android:contentDescription="@string/article_tool_italic" android:text="@string/article_glyph_italic" android:textStyle="italic" />
+            <TextView android:id="@+id/article_tool_quote" style="@style/ArticleTool" android:contentDescription="@string/article_tool_quote" android:text="@string/article_glyph_quote" android:textSize="22sp" />
+            <TextView android:id="@+id/article_tool_bullet" style="@style/ArticleTool" android:contentDescription="@string/article_tool_bullet" android:text="@string/article_glyph_bullet" android:textSize="22sp" />
+            <TextView android:id="@+id/article_tool_numbered" style="@style/ArticleTool" android:contentDescription="@string/article_tool_numbered" android:text="@string/article_glyph_numbered" />
+            <ImageButton android:id="@+id/article_tool_image" android:layout_width="48dp" android:layout_height="48dp" android:background="?attr/selectableItemBackgroundBorderless" android:contentDescription="@string/article_tool_image" android:src="@drawable/ic_community_photo" />
+            <TextView android:id="@+id/article_tool_divider" style="@style/ArticleTool" android:contentDescription="@string/article_tool_divider" android:text="@string/article_glyph_divider" />
+            <TextView android:id="@+id/article_tool_link" style="@style/ArticleTool" android:contentDescription="@string/article_tool_link" android:text="@string/article_glyph_link" />
+        </LinearLayout>
+    </HorizontalScrollView>
+</LinearLayout>

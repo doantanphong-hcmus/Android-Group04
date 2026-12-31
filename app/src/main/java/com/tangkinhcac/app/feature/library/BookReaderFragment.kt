@@ -6,7 +6,13 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.BackgroundColorSpan
+import android.view.ActionMode
 import android.view.Gravity
+import android.view.Menu
+import android.view.MenuItem
 import android.view.View
 import android.widget.ImageButton
 import android.widget.LinearLayout
@@ -27,12 +33,14 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.snackbar.Snackbar
 import com.tangkinhcac.app.R
 import com.tangkinhcac.app.TangKinhCacApplication
+import com.tangkinhcac.app.data.model.ReadingNote
 import com.tangkinhcac.app.data.repository.ReaderChapter
 import com.tangkinhcac.app.data.repository.ReaderFailure
 import com.tangkinhcac.app.feature.home.HomeFragment
 import com.tangkinhcac.app.ui.applySystemBarPadding
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.util.UUID
 
 class BookReaderFragment : Fragment(R.layout.fragment_book_reader) {
     private val bookId get() = requireArguments().getString(ARG_BOOK_ID).orEmpty()
@@ -47,6 +55,8 @@ class BookReaderFragment : Fragment(R.layout.fragment_book_reader) {
             application.progressRepository,
             bookTitle,
             requireArguments().getBoolean(ARG_RESTART),
+            application.readingNoteRepository,
+            requireArguments().getString(ARG_NOTE_ID),
         )
     }
     private val preferences by lazy {
@@ -59,12 +69,14 @@ class BookReaderFragment : Fragment(R.layout.fragment_book_reader) {
     private var wideSpacing = false
     private var readerTheme = 1
     private var restoringPosition = true
+    private var noteOpened = false
 
     override fun onViewCreated(
         view: View,
         savedInstanceState: Bundle?,
     ) {
         super.onViewCreated(view, savedInstanceState)
+        noteOpened = savedInstanceState?.getBoolean("note_opened") ?: noteOpened
         setBottomNavigationVisible(false)
         view.findViewById<View>(R.id.reader_root).applySystemBarPadding()
         view.findViewById<TextView>(R.id.reader_book_title).text = bookTitle
@@ -96,6 +108,8 @@ class BookReaderFragment : Fragment(R.layout.fragment_book_reader) {
         readerScroll.isSaveEnabled = false
         readerScroll.setOnClickListener { toggleControls() }
         readerScroll.onPageTurn = { direction -> turnPage(readerScroll, direction) }
+        enableNotes(view.findViewById(R.id.reader_chapter_text))
+        readerScroll.hasActiveSelection = { view.findViewById<TextView>(R.id.reader_chapter_text).hasSelection() }
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -118,10 +132,30 @@ class BookReaderFragment : Fragment(R.layout.fragment_book_reader) {
                         }
                         if (state is ReaderState.Ready && chapters !== state.chapters) {
                             chapters = state.chapters
-                            val position = readingPosition(chapters, state.progress)
+                            val note = state.note?.takeUnless { noteOpened }
+                            val markedPosition = note?.let { readingNotePosition(chapters, it) }
+                            val position = markedPosition ?: readingPosition(chapters, state.progress)
                             chapterIndex = position.chapter
                             showChapter(position.offset)
                             if (position.completed) showEndPage()
+                            if (markedPosition != null) {
+                                val highlighted = SpannableString(chapters[chapterIndex].text)
+                                highlighted.setSpan(
+                                    BackgroundColorSpan(Color.argb(100, 220, 172, 82)),
+                                    markedPosition.offset,
+                                    markedPosition.offset + note.quote.length,
+                                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
+                                )
+                                view.findViewById<TextView>(R.id.reader_chapter_text).text = highlighted
+                            } else if (!noteOpened && requireArguments().containsKey(ARG_NOTE_ID)) {
+                                Toast
+                                    .makeText(
+                                        requireContext(),
+                                        R.string.reading_note_missing,
+                                        Toast.LENGTH_LONG,
+                                    ).show()
+                            }
+                            noteOpened = true
                             if (position.offset >
                                 0
                             ) {
@@ -153,6 +187,73 @@ class BookReaderFragment : Fragment(R.layout.fragment_book_reader) {
     override fun onPause() {
         saveProgress()
         super.onPause()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putBoolean("note_opened", noteOpened)
+        super.onSaveInstanceState(outState)
+    }
+
+    private fun enableNotes(text: TextView) {
+        text.setTextIsSelectable(true)
+        text.setOnClickListener { if (!text.hasSelection()) toggleControls() }
+        text.customSelectionActionModeCallback =
+            object : ActionMode.Callback {
+                override fun onCreateActionMode(
+                    mode: ActionMode,
+                    menu: Menu,
+                ): Boolean {
+                    menu
+                        .add(Menu.NONE, R.id.reader_add_note, Menu.NONE, R.string.reading_note_title)
+                        .setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
+                    return true
+                }
+
+                override fun onPrepareActionMode(
+                    mode: ActionMode,
+                    menu: Menu,
+                ) = false
+
+                override fun onActionItemClicked(
+                    mode: ActionMode,
+                    item: MenuItem,
+                ): Boolean {
+                    if (item.itemId != R.id.reader_add_note) return false
+                    val ready = viewModel.state.value as? ReaderState.Ready ?: return true
+                    val chapter = chapters.getOrNull(chapterIndex) ?: return true
+                    val start = minOf(text.selectionStart, text.selectionEnd)
+                    val end = maxOf(text.selectionStart, text.selectionEnd)
+                    if (start < 0 || end <= start || end > chapter.text.length) return true
+                    if (end - start > 20000) {
+                        Toast.makeText(requireContext(), R.string.reading_note_too_long, Toast.LENGTH_LONG).show()
+                        return true
+                    }
+                    val quote = chapter.text.substring(start, end)
+                    if (quote.isBlank()) return true
+                    if (childFragmentManager.findFragmentByTag(ReadingNoteDialog.TAG) == null) {
+                        ReadingNoteDialog
+                            .newInstance(
+                                ReadingNote(
+                                    ready.userId,
+                                    UUID.randomUUID().toString(),
+                                    bookId,
+                                    bookTitle,
+                                    chapter.id,
+                                    chapter.title,
+                                    chapterIndex,
+                                    start,
+                                    quote,
+                                    "",
+                                    System.currentTimeMillis(),
+                                ),
+                            ).show(childFragmentManager, ReadingNoteDialog.TAG)
+                    }
+                    mode.finish()
+                    return true
+                }
+
+                override fun onDestroyActionMode(mode: ActionMode) = Unit
+            }
     }
 
     override fun onDestroyView() {
@@ -235,6 +336,7 @@ class BookReaderFragment : Fragment(R.layout.fragment_book_reader) {
         scroll: ScrollView,
         direction: Int,
     ) {
+        if (view?.findViewById<TextView>(R.id.reader_chapter_text)?.hasSelection() == true) return
         if (direction > 0) {
             if (scroll.canScrollVertically(1)) {
                 scroll.smoothScrollBy(0, scroll.height)
@@ -466,17 +568,20 @@ class BookReaderFragment : Fragment(R.layout.fragment_book_reader) {
         private const val ARG_BOOK_ID = "book_id"
         private const val ARG_BOOK_TITLE = "book_title"
         private const val ARG_RESTART = "restart"
+        private const val ARG_NOTE_ID = "note_id"
 
         fun newInstance(
             bookId: String,
             title: String,
             restart: Boolean = false,
+            noteId: String? = null,
         ) = BookReaderFragment().apply {
             arguments =
                 Bundle().apply {
                     putString(ARG_BOOK_ID, bookId)
                     putString(ARG_BOOK_TITLE, title)
                     putBoolean(ARG_RESTART, restart)
+                    if (noteId != null) putString(ARG_NOTE_ID, noteId)
                 }
         }
     }

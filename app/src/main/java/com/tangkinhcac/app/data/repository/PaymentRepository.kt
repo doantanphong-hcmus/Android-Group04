@@ -8,6 +8,7 @@ import com.tangkinhcac.app.data.model.PaymentPage
 import com.tangkinhcac.app.data.model.PaymentQuote
 import com.tangkinhcac.app.data.model.PaymentSelection
 import com.tangkinhcac.app.data.model.VipPackage
+import com.tangkinhcac.app.data.model.Wallet
 
 sealed interface PaymentResult<out T> {
     data class Success<T>(
@@ -22,6 +23,13 @@ sealed interface PaymentResult<out T> {
 }
 
 interface PaymentRepository {
+    fun wallet(done: (PaymentResult<Wallet>) -> Unit)
+
+    fun createTopUp(
+        amountVnd: Long,
+        done: (PaymentResult<PaymentOrder>) -> Unit,
+    )
+
     fun book(
         slug: String,
         done: (PaymentResult<BookAccess>) -> Unit,
@@ -34,8 +42,9 @@ interface PaymentRepository {
         done: (PaymentResult<PaymentQuote>) -> Unit,
     )
 
-    fun createOrder(
+    fun purchase(
         selection: PaymentSelection,
+        requestId: String,
         done: (PaymentResult<PaymentOrder>) -> Unit,
     )
 

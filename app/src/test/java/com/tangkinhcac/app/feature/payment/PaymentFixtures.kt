@@ -9,6 +9,7 @@ import com.tangkinhcac.app.data.model.PaymentPage
 import com.tangkinhcac.app.data.model.PaymentQuote
 import com.tangkinhcac.app.data.model.PaymentSelection
 import com.tangkinhcac.app.data.model.VipPackage
+import com.tangkinhcac.app.data.model.Wallet
 import com.tangkinhcac.app.data.remote.payment.order
 import com.tangkinhcac.app.data.remote.payment.quote
 import com.tangkinhcac.app.data.repository.PaymentRepository
@@ -61,12 +62,61 @@ internal object PaymentFixtures {
     fun quote() = JsonParser.parseString(quoteJson).asJsonObject.quote()
 
     fun order() = JsonParser.parseString(orderJson).asJsonObject.order()
+
+    fun paidOrderJson(): String =
+        JsonParser
+            .parseString(orderJson)
+            .asJsonObject
+            .apply {
+                addProperty("status", "paid")
+                add("expires_at", com.google.gson.JsonNull.INSTANCE)
+                add("instructions", com.google.gson.JsonNull.INSTANCE)
+                add("support", com.google.gson.JsonNull.INSTANCE)
+                add(
+                    "fulfilment",
+                    JsonParser.parseString("""{"type":"book_ownership","acquired_at":"2026-12-10T07:01:00Z"}"""),
+                )
+            }.toString()
+
+    fun topUpJson(): String =
+        JsonParser
+            .parseString(orderJson)
+            .asJsonObject
+            .apply {
+                add("product", JsonParser.parseString("""{"type":"wallet_top_up","book":null,"vip_package":null}"""))
+                addProperty("amount_vnd", 100000)
+                addProperty("list_price_vnd", 100000)
+                addProperty("discount_vnd", 0)
+                getAsJsonObject("instructions").addProperty("amount_vnd", 100000)
+            }.toString()
 }
 
 internal class FakePaymentRepository : PaymentRepository {
+    val requestIds = mutableListOf<String>()
+    var walletReads = 0
+    var topUps = 0
+    var topUpAmount: Long? = null
+    var topUpDone: ((PaymentResult<PaymentOrder>) -> Unit)? = null
+    var walletResult: PaymentResult<Wallet> = PaymentResult.Success(Wallet(100000, listOf(50000, 100000), true))
+
+    override fun wallet(done: (PaymentResult<Wallet>) -> Unit) {
+        walletReads++
+        done(walletResult)
+    }
+
+    override fun createTopUp(
+        amountVnd: Long,
+        done: (PaymentResult<PaymentOrder>) -> Unit,
+    ) {
+        topUps++
+        topUpAmount = amountVnd
+        topUpDone = done
+    }
+
     var creates = 0
     var reads = 0
     var quotes = 0
+    var quoteResult: PaymentResult<PaymentQuote> = PaymentResult.Success(PaymentFixtures.quote())
     var createDone: ((PaymentResult<PaymentOrder>) -> Unit)? = null
     var orderDone: ((PaymentResult<PaymentOrder>) -> Unit)? = null
     var bookResult: PaymentResult<BookAccess> = PaymentResult.Failure("SERVER")
@@ -83,13 +133,15 @@ internal class FakePaymentRepository : PaymentRepository {
         done: (PaymentResult<PaymentQuote>) -> Unit,
     ) {
         quotes++
-        done(PaymentResult.Success(PaymentFixtures.quote()))
+        done(quoteResult)
     }
 
-    override fun createOrder(
+    override fun purchase(
         selection: PaymentSelection,
+        requestId: String,
         done: (PaymentResult<PaymentOrder>) -> Unit,
     ) {
+        requestIds.add(requestId)
         creates++
         createDone = done
     }

@@ -7,6 +7,7 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -25,6 +26,9 @@ import com.tangkinhcac.app.ui.applySystemBarPadding
 import kotlinx.coroutines.launch
 
 class CommunityFragment : Fragment(R.layout.fragment_community) {
+    private val follows: CommunityFollowViewModel by activityViewModels {
+        viewModelFactory { initializer { CommunityFollowViewModel(communityApp.communityRepository) } }
+    }
     private val viewModel: CommunityFeedViewModel by viewModels {
         viewModelFactory {
             initializer {
@@ -99,6 +103,7 @@ class CommunityFragment : Fragment(R.layout.fragment_community) {
         }
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch { follows.updates.collect(viewModel::followUpdated) }
                 viewModel.state.collect { render(view, it) }
             }
         }
@@ -202,6 +207,18 @@ class CommunityFragment : Fragment(R.layout.fragment_community) {
         root: View,
         state: CommunityFeedState,
     ) {
+        follows.identify(state.userId)
+        if (!state.isLoading && (state.profile != previous?.profile || previous?.isLoading == true)) {
+            state.profile?.let(follows::remember)
+        }
+        if (state.feed == CommunityFeed.FOLLOWING &&
+            !state.isLoading &&
+            state.error == null &&
+            (previous?.isLoading == true || previous?.feed != state.feed)
+        ) {
+            follows.rememberFollowing(state.posts.map { it.author.id })
+        }
+
         root.findViewById<View>(R.id.community_screen_progress).isVisible = state.isLoading && state.page == 0
         root.findViewById<View>(R.id.community_feed_append_progress).isVisible = state.isLoading && state.page > 0
         root.findViewById<TextView>(R.id.community_screen_title).text =
@@ -319,7 +336,9 @@ class CommunityFragment : Fragment(R.layout.fragment_community) {
         state.posts.forEach { post ->
             rows.add(
                 CommunityRow("post:${post.id}", listOf(post, post.id in state.busy, state.userId)) {
-                    communityPostView(communityColumn(), post, post.id in state.busy, { viewModel.react(post, it) }) {
+                    communityPostView(communityColumn(), post, post.id in state.busy, {
+                        viewModel.react(post, it)
+                    }, follows, state.userId) {
                         if (post.author.id != state.userId) {
                             openCommunityAuthor(post.author.id)
                         } else {

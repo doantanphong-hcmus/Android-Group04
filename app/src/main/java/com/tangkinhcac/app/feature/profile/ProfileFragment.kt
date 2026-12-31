@@ -24,6 +24,7 @@ import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.initializer
@@ -37,7 +38,11 @@ import com.tangkinhcac.app.feature.community.communityImage
 import com.tangkinhcac.app.feature.community.openCommunityAuthor
 import com.tangkinhcac.app.feature.community.openCommunityCollection
 import com.tangkinhcac.app.feature.home.HomeFragment
+import com.tangkinhcac.app.feature.payment.PaymentFragment
+import com.tangkinhcac.app.feature.payment.PaymentViewModel
 import com.tangkinhcac.app.feature.payment.openPayment
+import com.tangkinhcac.app.feature.payment.paymentError
+import com.tangkinhcac.app.feature.payment.vnd
 import com.tangkinhcac.app.ui.decodeSampledImage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -60,6 +65,16 @@ class ProfileFragment : Fragment() {
         }
     }
     private val user: UserAccount? get() = viewModel.state.value.user
+    private val walletViewModel: PaymentViewModel by viewModels {
+        viewModelFactory {
+            initializer {
+                PaymentViewModel(
+                    (requireActivity().application as TangKinhCacApplication).paymentRepository,
+                    createSavedStateHandle(),
+                )
+            }
+        }
+    }
     private val userError: Boolean get() = viewModel.state.value.hasUserError
     private val imageJobs = mutableListOf<Job>()
     private var handledUploadVersion = 0
@@ -129,6 +144,10 @@ class ProfileFragment : Fragment() {
             }
         if (restoredKind != null && viewModel.state.value.kind != restoredKind) viewModel.choose(restoredKind)
         handledUploadVersion = savedInstanceState?.getInt("profile_upload_version") ?: 0
+        walletViewModel.start("wallet", null, null)
+        parentFragmentManager.setFragmentResultListener(PaymentFragment.WALLET_CHANGED, viewLifecycleOwner) { _, _ ->
+            walletViewModel.refresh()
+        }
         render()
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -142,6 +161,11 @@ class ProfileFragment : Fragment() {
                     }
                     render()
                 }
+            }
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                walletViewModel.state.collect { if (screen == "profile") render() }
             }
         }
         requireActivity().onBackPressedDispatcher.addCallback(
@@ -162,6 +186,7 @@ class ProfileFragment : Fragment() {
     override fun onResume() {
         super.onResume()
         loadUser()
+        walletViewModel.refresh()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -357,41 +382,40 @@ class ProfileFragment : Fragment() {
                 row(getString(R.string.profile_following_posts), R.drawable.ic_community_follow) { open("following") },
             ),
         )
+        section(body, getString(R.string.profile_information))
+        group(
+            body,
+            listOf(
+                row(getString(R.string.profile_support_title), R.drawable.ic_profile_support) {
+                    ProfileInformationDialog.newInstance("support").show(childFragmentManager, "profile_information")
+                },
+                row(getString(R.string.profile_terms_title), R.drawable.ic_profile_shield) {
+                    ProfileInformationDialog.newInstance("terms").show(childFragmentManager, "profile_information")
+                },
+                row(getString(R.string.profile_guide_title), R.drawable.ic_profile_book) {
+                    ProfileInformationDialog.newInstance("guide").show(childFragmentManager, "profile_information")
+                },
+            ),
+        )
     }
 
     private fun socialStats(body: LinearLayout) {
         val state = viewModel.state.value
-        val stats =
-            horizontal().apply {
-                gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(12), dp(12), dp(12), dp(12))
-                background = shape(R.color.profile_surface, 14, R.color.profile_border)
-            }
         val counts =
             listOf(
-                R.string.profile_followers to state.socialProfile?.followerCount,
-                R.string.profile_following to state.socialProfile?.followingCount,
-            )
-        counts.forEachIndexed { index, (title, count) ->
-            if (index > 0) {
-                stats.addView(
-                    View(requireContext()).apply { setBackgroundColor(color(R.color.profile_border)) },
-                    LinearLayout.LayoutParams(dp(1), dp(36)),
-                )
-            }
-            val column = vertical().apply { gravity = Gravity.CENTER }
-            val number =
+                state.socialProfile?.followerCount,
+                state.socialProfile?.followingCount,
+            ).map { count ->
                 count?.let {
                     java.text.NumberFormat
                         .getIntegerInstance()
                         .format(it)
                 }
                     ?: getString(R.string.profile_social_count_pending)
-            column.addView(label(number, 23, true, true))
-            column.addView(label(getString(title), 13, false, false).withTop(3))
-            stats.addView(column, LinearLayout.LayoutParams(0, -2, 1f))
-        }
-        body.addView(stats.withTop(14))
+            }
+        body.addView(
+            label(getString(R.string.social_follow_counts, counts[0], counts[1]), 13, false, false).withTop(8),
+        )
         if (state.isLoadingSocial) {
             body.addView(
                 android.widget.ProgressBar(requireContext()).apply {
@@ -413,8 +437,27 @@ class ProfileFragment : Fragment() {
         }
     }
 
+    private fun bindWallet(card: View) {
+        val state = walletViewModel.state.value
+        card.findViewById<TextView>(R.id.profile_wallet_balance).text = state.wallet?.let { vnd(it.balanceVnd) }
+            ?: getString(R.string.profile_social_count_pending)
+        card.findViewById<View>(R.id.profile_wallet_progress).isVisible = state.isLoading || state.walletLoading
+        card.findViewById<TextView>(R.id.profile_wallet_error).apply {
+            isVisible = state.error != null || state.wallet?.topUpEnabled == false
+            text = state.error?.let { requireContext().paymentError(it) }
+                ?: getString(R.string.wallet_top_up_disabled)
+            setOnClickListener { walletViewModel.refresh() }
+        }
+        card.findViewById<View>(R.id.profile_wallet_top_up).apply {
+            isVisible = state.wallet?.topUpEnabled == true
+            isEnabled = !state.isLoading && state.error == null
+            setOnClickListener { openPayment("wallet") }
+        }
+    }
+
     private fun accountCard(body: LinearLayout) {
         val card = LayoutInflater.from(requireContext()).inflate(R.layout.view_profile_account, body, false)
+        bindWallet(card)
         card.findViewById<TextView>(R.id.profile_membership_title).setText(
             when {
                 userError -> R.string.profile_khong_tai_duoc_ho_so
@@ -423,13 +466,6 @@ class ProfileFragment : Fragment() {
                 else -> R.string.profile_hoi_vien_thuong
             },
         )
-        card.findViewById<TextView>(R.id.profile_membership_detail).setText(
-            if (user?.isVip == true) R.string.profile_dang_hoat_dong else R.string.profile_xem_quyen_loi,
-        )
-        card.findViewById<TextView>(R.id.profile_account_identity).apply {
-            isVisible = user != null
-            text = user?.let { getString(R.string.profile_account_identity_format, it.username, it.id.toString()) }
-        }
         card.findViewById<View>(R.id.profile_membership_action).apply {
             isEnabled = user != null && !userError
             setOnClickListener { open("vip") }
@@ -819,8 +855,8 @@ class ProfileFragment : Fragment() {
             }
         line.addView(icon(iconId, 22), LinearLayout.LayoutParams(dp(26), dp(48)))
         line.addView(
-            label(title, 15, true, false),
-            LinearLayout.LayoutParams(0, dp(56), 1f).apply { leftMargin = dp(10) },
+            label(title, 15, true, false).apply { minHeight = dp(56) },
+            LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = dp(10) },
         )
         if (subtitle.isNotEmpty()) line.addView(label(subtitle, 12, false, false))
         line.addView(

@@ -9,6 +9,31 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class BookDetailAccessTest {
+    @Test fun `every book respects server access for vip free owned and locked accounts`() {
+        for (slug in listOf("tay-du-ky", "tam-quoc-dien-nghia", "truyen-kieu", "thuy-hu")) {
+            for (reason in listOf("vip", "free", "owned", null)) {
+                val allowed = reason != null
+                val access =
+                    book(reason == "owned", allowed).let {
+                        it.copy(book = it.book.copy(slug = slug), accessReason = reason)
+                    }
+                val repository = FakePaymentRepository().apply { bookResult = PaymentResult.Success(access) }
+                val model = BookDetailViewModel(repository, slug)
+                model.refresh("read")
+                assertEquals(if (allowed) "read" else null, model.state.value.openAction)
+                assertEquals(0, repository.creates)
+            }
+        }
+    }
+
+    @Test fun `existing vip or free access does not require a book purchase`() {
+        val repository = FakePaymentRepository().apply { bookResult = PaymentResult.Success(book(false, true)) }
+        val model = BookDetailViewModel(repository, "tay-du-ky")
+        model.refresh("read")
+        assertEquals("read", model.state.value.openAction)
+        assertEquals(0, repository.creates)
+    }
+
     private fun book(
         owned: Boolean,
         access: Boolean,

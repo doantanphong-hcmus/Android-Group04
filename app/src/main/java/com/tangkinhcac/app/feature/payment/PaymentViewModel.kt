@@ -8,13 +8,17 @@ import com.tangkinhcac.app.data.model.PaymentOrder
 import com.tangkinhcac.app.data.model.PaymentQuote
 import com.tangkinhcac.app.data.model.PaymentSelection
 import com.tangkinhcac.app.data.model.VipPackage
+import com.tangkinhcac.app.data.model.Wallet
 import com.tangkinhcac.app.data.repository.PaymentRepository
 import com.tangkinhcac.app.data.repository.PaymentResult
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.time.Instant
+import java.util.UUID
 
 data class PaymentState(
+    val wallet: Wallet? = null,
+    val walletLoading: Boolean = false,
     val isLoading: Boolean = false,
     val error: PaymentResult.Failure? = null,
     val quote: PaymentQuote? = null,
@@ -43,10 +47,12 @@ class PaymentViewModel(
         )
     val state = _state.asStateFlow()
     private var mode = ""
+    val currentMode: String get() = mode
     private var selection: PaymentSelection? = null
     private var cleared = false
     private var retryAt = 0L
     private var lateCheckUntil = 0L
+    private var walletRequest = 0
 
     fun start(
         mode: String,
@@ -54,11 +60,30 @@ class PaymentViewModel(
         reference: String?,
     ) {
         if (this.mode.isNotEmpty()) return
-        this.mode = mode
+        this.mode = savedState.get<String>("payment_mode") ?: mode
+        savedState["payment_mode"] = this.mode
         this.selection = selection
         if (savedState.get<String>("payment_reference") == null && reference != null) {
             savedState["payment_reference"] = reference
         }
+        refresh()
+    }
+
+    fun navigate(
+        mode: String,
+        reference: String? = null,
+    ) {
+        if (_state.value.isLoading || mode !in setOf("wallet", "orders", "order", "quote")) return
+        if (mode == "quote" && selection == null) return
+        this.mode = mode
+        savedState["payment_mode"] = mode
+        savedState["payment_reference"] = reference
+        _state.value =
+            PaymentState(
+                wallet = _state.value.wallet,
+                creationUncertain = _state.value.creationUncertain && _state.value.order == null,
+            )
+        savedState["payment_create_uncertain"] = _state.value.creationUncertain
         refresh()
     }
 
@@ -72,9 +97,11 @@ class PaymentViewModel(
         if (!begin()) return
         val page = if (more) _state.value.page + 1 else 1
         when (mode) {
+            "wallet" -> repository.wallet { result -> finish(result) { copy(wallet = it) } }
             "quote" ->
                 repository.quote(requireNotNull(selection)) { result ->
                     finish(result) { copy(quote = it) }
+                    if (result is PaymentResult.Success) loadWallet()
                 }
             "vip" ->
                 repository.membership { result ->
@@ -117,27 +144,64 @@ class PaymentViewModel(
         }
     }
 
-    fun createOrder() {
-        val quote = _state.value.quote ?: return
-        if (_state.value.creationUncertain ||
-            _state.value.order != null ||
+    fun loadWallet() {
+        val request = ++walletRequest
+        _state.value = _state.value.copy(walletLoading = true)
+        repository.wallet { result ->
+            if (cleared || request != walletRequest) return@wallet
+            _state.value =
+                when (result) {
+                    is PaymentResult.Success -> _state.value.copy(wallet = result.value, walletLoading = false)
+                    is PaymentResult.Failure -> _state.value.copy(walletLoading = false, error = result)
+                }
+        }
+    }
+
+    fun purchase() {
+        val product =
+            selection ?: _state.value.quote
+                ?.product
+                ?.selection ?: return
+        if (_state.value.quote == null && savedState.get<String>("payment_purchase_request_id") == null) return
+        if (_state.value.order != null || savedState.get<String>("payment_reference") != null || !begin()) return
+        val requestId =
+            savedState.get<String>("payment_purchase_request_id") ?: UUID.randomUUID().toString().also {
+                savedState["payment_purchase_request_id"] = it
+            }
+        savedState["payment_create_uncertain"] = true
+        repository.purchase(product, requestId) { result ->
+            if (cleared) return@purchase
+            val uncertain = isUncertain(result)
+            savedState["payment_create_uncertain"] = uncertain
+            if (!uncertain) savedState["payment_purchase_request_id"] = null
+            _state.value = _state.value.copy(creationUncertain = uncertain)
+            acceptOrder(result)
+        }
+    }
+
+    fun createTopUp(amountVnd: Long) {
+        val wallet = _state.value.wallet ?: return
+        if (!wallet.topUpEnabled ||
+            amountVnd !in wallet.topUpAmountsVnd ||
+            _state.value.creationUncertain ||
             savedState.get<String>("payment_reference") != null ||
             !begin()
         ) {
             return
         }
-        // Resolve a lost create response through history before requesting another VIP period.
         savedState["payment_create_uncertain"] = true
-        repository.createOrder(quote.product.selection) { result ->
-            if (cleared) return@createOrder
-            val uncertain =
-                result is PaymentResult.Failure &&
-                    result.code in setOf("NETWORK", "SERVER", "INTERNAL_SERVER_ERROR", "SERVICE_UNAVAILABLE")
+        repository.createTopUp(amountVnd) { result ->
+            if (cleared) return@createTopUp
+            val uncertain = isUncertain(result)
             savedState["payment_create_uncertain"] = uncertain
             _state.value = _state.value.copy(creationUncertain = uncertain)
             acceptOrder(result)
         }
     }
+
+    private fun isUncertain(result: PaymentResult<PaymentOrder>): Boolean =
+        result is PaymentResult.Failure &&
+            result.code in setOf("NETWORK", "SERVER", "INTERNAL_SERVER_ERROR", "SERVICE_UNAVAILABLE")
 
     fun cancel() {
         val order = _state.value.order ?: return
@@ -170,6 +234,7 @@ class PaymentViewModel(
             savedState["payment_reference"] = result.value.reference
         }
         finish(result) { copy(order = it) }
+        if (result is PaymentResult.Success && result.value.status == "paid") loadWallet()
     }
 
     private fun begin(): Boolean {
@@ -194,7 +259,7 @@ class PaymentViewModel(
     private fun fail(error: PaymentResult.Failure) {
         val seconds =
             error.retryAfterSeconds.takeIf { it > 0 }
-                ?: if (error.code == "NETWORK" || error.code == "SERVER") 15L else 60L
+                ?: if (error.code in setOf("TOO_MANY_REQUESTS", "TOO_MANY_PENDING_ORDERS")) 60L else 0L
         retryAt = System.currentTimeMillis() + seconds * 1000
         if (error.code == "UNAUTHENTICATED" || error.code == "NOT_FOUND") retryAt = Long.MAX_VALUE
         _state.value = _state.value.copy(isLoading = false, error = error)

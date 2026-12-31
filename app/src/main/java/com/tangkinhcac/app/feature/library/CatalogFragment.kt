@@ -13,7 +13,17 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.PagerSnapHelper
+import androidx.recyclerview.widget.RecyclerView
 import com.tangkinhcac.app.R
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 class CatalogFragment : Fragment(R.layout.fragment_catalog) {
     private var selectedCountry: String? = null
@@ -27,6 +37,7 @@ class CatalogFragment : Fragment(R.layout.fragment_catalog) {
 
         bindFilters(view)
         renderBooks(view)
+        bindFeaturedBooks(view)
 
         val searchInput = view.findViewById<EditText>(R.id.library_search_input)
         searchInput.setOnEditorActionListener { _, actionId, _ ->
@@ -47,6 +58,71 @@ class CatalogFragment : Fragment(R.layout.fragment_catalog) {
                 .addToBackStack(null)
                 .commit()
         }
+    }
+
+    private fun bindFeaturedBooks(root: View) {
+        val books = LibrarySearchCatalog.books(resources)
+        val slider = root.findViewById<RecyclerView>(R.id.library_featured_slider)
+        val position = root.findViewById<TextView>(R.id.library_featured_position)
+        val layout = LinearLayoutManager(requireContext(), RecyclerView.HORIZONTAL, false)
+        val snap = PagerSnapHelper()
+        val lifecycle = viewLifecycleOwner.lifecycle
+        var advance: Job? = null
+        (slider.parent as View).clipToOutline = true
+        slider.layoutManager = layout
+        slider.adapter = FeaturedBookAdapter(books, ::openBookDetail)
+        snap.attachToRecyclerView(slider)
+
+        fun scheduleAdvance() {
+            advance?.cancel()
+            if (books.size < 2 || !lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return
+            advance =
+                viewLifecycleOwner.lifecycleScope.launch {
+                    delay(4000)
+                    if (slider.scrollState == RecyclerView.SCROLL_STATE_IDLE) {
+                        val current = snap.findSnapView(layout)?.let(layout::getPosition) ?: 0
+                        slider.smoothScrollToPosition((current + 1) % books.size)
+                    }
+                }
+        }
+
+        slider.addOnScrollListener(
+            object : RecyclerView.OnScrollListener() {
+                override fun onScrollStateChanged(
+                    recyclerView: RecyclerView,
+                    newState: Int,
+                ) {
+                    advance?.cancel()
+                    if (newState == RecyclerView.SCROLL_STATE_IDLE) {
+                        scheduleAdvance()
+                    }
+                }
+
+                override fun onScrolled(
+                    recyclerView: RecyclerView,
+                    dx: Int,
+                    dy: Int,
+                ) {
+                    val current = snap.findSnapView(layout)?.let(layout::getPosition) ?: 0
+                    position.text = getString(R.string.library_featured_position, current + 1, books.size)
+                }
+            },
+        )
+        position.text = getString(R.string.library_featured_position, 1, books.size)
+        lifecycle.addObserver(
+            object : DefaultLifecycleObserver {
+                override fun onResume(owner: LifecycleOwner) = scheduleAdvance()
+
+                override fun onPause(owner: LifecycleOwner) {
+                    advance?.cancel()
+                }
+
+                override fun onDestroy(owner: LifecycleOwner) {
+                    slider.adapter = null
+                    snap.attachToRecyclerView(null)
+                }
+            },
+        )
     }
 
     private fun bindFilters(root: View) {

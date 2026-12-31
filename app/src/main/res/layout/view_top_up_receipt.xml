@@ -1,0 +1,349 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_payment_slip_panel"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:baselineAligned="false"
+        android:padding="12dp">
+
+        <TextView
+            android:id="@+id/top_up_status"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="0.95"
+            android:fontFamily="serif"
+            android:gravity="center"
+            android:textColor="@color/payment_status_pending"
+            android:textSize="12sp" />
+
+        <View
+            android:layout_width="1dp"
+            android:layout_height="32dp"
+            android:layout_marginHorizontal="8dp"
+            android:background="@color/payment_gold" />
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/top_up_amount"
+            android:layout_width="0dp"
+            android:layout_height="44dp"
+            android:layout_weight="1.15"
+            android:fontFamily="serif"
+            android:gravity="center"
+            android:maxLines="1"
+            android:textColor="@color/profile_accent"
+            android:textStyle="bold"
+            app:autoSizeTextType="uniform"
+            app:autoSizeMinTextSize="14sp"
+            app:autoSizeMaxTextSize="28sp"
+            app:autoSizeStepGranularity="1sp" />
+
+        <View
+            android:layout_width="1dp"
+            android:layout_height="32dp"
+            android:layout_marginHorizontal="8dp"
+            android:background="@color/payment_gold" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="serif"
+                android:text="@string/wallet_transfer_reference"
+                android:textColor="@color/profile_muted"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/top_up_reference"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:textColor="@color/profile_text"
+                android:textSize="12sp"
+                android:textIsSelectable="true" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/top_up_instructions"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp">
+
+            <ImageView
+                android:id="@+id/top_up_frame"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:importantForAccessibility="no"
+                android:scaleType="fitCenter"
+                android:src="@drawable/payment_qr_frame"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintDimensionRatio="1312:1199"
+                app:layout_constraintWidth_max="520dp" />
+
+            <ImageView
+                android:id="@+id/top_up_qr"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:background="@android:color/white"
+                android:contentDescription="@string/payment_qr_description"
+                android:scaleType="fitCenter"
+                app:layout_constraintStart_toStartOf="@id/top_up_frame"
+                app:layout_constraintEnd_toEndOf="@id/top_up_frame"
+                app:layout_constraintTop_toTopOf="@id/top_up_frame"
+                app:layout_constraintBottom_toBottomOf="@id/top_up_frame"
+                app:layout_constraintWidth_percent="0.52"
+                app:layout_constraintWidth_max="270dp"
+                app:layout_constraintDimensionRatio="1:1"
+                app:layout_constraintVertical_bias="0.55" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginVertical="8dp"
+            android:background="@drawable/bg_payment_slip_panel"
+            android:fontFamily="serif"
+            android:gravity="center"
+            android:paddingHorizontal="18dp"
+            android:paddingVertical="6dp"
+            android:text="@string/wallet_scan_to_top_up"
+            android:textColor="@color/profile_text"
+            android:textSize="16sp"
+            android:textStyle="italic" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_payment_slip_panel"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:baselineAligned="false"
+            android:padding="8dp">
+
+            <FrameLayout
+                android:layout_width="82dp"
+                android:layout_height="100dp"
+                android:layout_marginEnd="12dp">
+
+                <ImageView
+                    android:id="@+id/top_up_bank_badge"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/payment_bidv_badge" />
+
+                <TextView
+                    android:id="@+id/top_up_bank_fallback"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/bg_profile_account_card"
+                    android:fontFamily="serif"
+                    android:gravity="center"
+                    android:padding="6dp"
+                    android:textColor="@color/profile_accent"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+            </FrameLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:baselineAligned="false">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:paddingVertical="8dp">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="serif"
+                            android:text="@string/payment_account_name"
+                            android:textColor="@color/profile_muted"
+                            android:textSize="12sp" />
+
+                        <TextView
+                            android:id="@+id/top_up_account_name"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="serif"
+                            android:textColor="@color/profile_text"
+                            android:textSize="16sp"
+                            android:textStyle="bold"
+                            android:textIsSelectable="true" />
+                    </LinearLayout>
+
+                    <ImageButton
+                        android:id="@+id/top_up_copy_account_name"
+                        android:contentDescription="@string/payment_account_name"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:padding="13dp"
+                        android:src="@drawable/ic_payment_copy" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/profile_border" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:baselineAligned="false">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:paddingVertical="8dp">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="serif"
+                            android:text="@string/payment_account_number"
+                            android:textColor="@color/profile_muted"
+                            android:textSize="12sp" />
+
+                        <TextView
+                            android:id="@+id/top_up_account_number"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="serif"
+                            android:textColor="@color/profile_text"
+                            android:textSize="16sp"
+                            android:textStyle="bold"
+                            android:textIsSelectable="true" />
+                    </LinearLayout>
+
+                    <ImageButton
+                        android:id="@+id/top_up_copy_account_number"
+                        android:contentDescription="@string/payment_account_number"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:padding="13dp"
+                        android:src="@drawable/ic_payment_copy" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:baselineAligned="false"
+            android:paddingHorizontal="8dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="serif"
+                    android:text="@string/payment_transfer_content"
+                    android:textColor="@color/profile_muted"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/top_up_transfer_content"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="monospace"
+                    android:textIsSelectable="true"
+                    android:textColor="@color/profile_accent"
+                    android:textSize="15sp" />
+            </LinearLayout>
+
+            <ImageButton
+                android:id="@+id/top_up_copy_transfer_content"
+                android:contentDescription="@string/payment_transfer_content"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:padding="13dp"
+                android:src="@drawable/ic_payment_copy" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            app:drawableStartCompat="@drawable/ic_community_book"
+            android:drawablePadding="8dp"
+            android:fontFamily="serif"
+            android:gravity="center"
+            android:padding="8dp"
+            android:text="@string/wallet_credit_after_payment"
+            android:textColor="@color/profile_text"
+            android:textSize="13sp"
+            android:textStyle="italic" />
+
+        <TextView
+            android:id="@+id/top_up_countdown"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:padding="8dp"
+            android:textColor="@color/profile_muted"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/top_up_window_closed"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingVertical="16dp"
+        android:text="@string/payment_window_closed"
+        android:textColor="@color/profile_accent"
+        android:textSize="14sp"
+        android:visibility="gone" />
+</LinearLayout>

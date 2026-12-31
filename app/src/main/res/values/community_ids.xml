@@ -1,6 +1,7 @@
 <resources>
     <item name="community_recycler" type="id" />
     <item name="community_image_job" type="id" />
+    <item name="community_follow_job" type="id" />
     <item name="community_comment_input" type="id" />
     <item name="community_editor_input" type="id" />
 </resources>

@@ -64,6 +64,28 @@ internal fun LinearLayout.paymentCard(): LinearLayout =
         this@paymentCard.addView(this, LinearLayout.LayoutParams(-1, -2).apply { topMargin = context.paymentDp(12) })
     }
 
+internal fun LinearLayout.paymentLine(
+    label: String,
+    value: String,
+    emphasized: Boolean = false,
+) {
+    val row = LinearLayout(context).apply { gravity = android.view.Gravity.CENTER_VERTICAL }
+    row.addView(
+        context.paymentText(label).apply {
+            textSize = 14f
+            setTextColor(ContextCompat.getColor(context, R.color.profile_muted))
+        },
+        LinearLayout.LayoutParams(0, -2, 1f),
+    )
+    row.addView(
+        context.paymentText(value, emphasized).apply {
+            textSize = if (emphasized) 23f else 15f
+            if (emphasized) setTextColor(ContextCompat.getColor(context, R.color.profile_accent))
+        },
+    )
+    addView(row)
+}
+
 internal fun LinearLayout.paymentCopy(
     label: String,
     value: String,
@@ -102,6 +124,8 @@ internal fun Context.paymentError(error: PaymentResult.Failure): String {
         getString(
             when (error.code) {
                 "UNAUTHENTICATED" -> R.string.payment_error_auth
+                "INSUFFICIENT_BALANCE" -> R.string.wallet_insufficient
+                "PURCHASE_REQUEST_REUSED" -> R.string.wallet_request_reused
                 "NETWORK" -> R.string.payment_error_network
                 "CHECKOUT_DISABLED" -> R.string.payment_error_disabled
                 "BOOK_ALREADY_OWNED" -> R.string.payment_error_owned

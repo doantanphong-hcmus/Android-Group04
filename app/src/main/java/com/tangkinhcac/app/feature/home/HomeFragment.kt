@@ -70,6 +70,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         selectedTabId = savedInstanceState?.getInt(KEY_SELECTED_TAB_ID) ?: selectedTabId
         audiobookId = savedInstanceState?.getString(KEY_AUDIOBOOK_ID)
         val bottomNavigation = view.findViewById<BottomNavigationView>(R.id.bottom_navigation)
+        val restoredHiddenTab = bottomNavigation.menu.findItem(selectedTabId)?.isVisible != true
+        if (restoredHiddenTab) selectedTabId = R.id.navigation_home
         bottomNavigation.selectedItemId = selectedTabId
         bottomNavigation.setOnItemSelectedListener { item ->
             selectedTabId = item.itemId
@@ -82,7 +84,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             }
         }
 
-        if (childFragmentManager.findFragmentById(R.id.main_content_container) == null) {
+        if (restoredHiddenTab || childFragmentManager.findFragmentById(R.id.main_content_container) == null) {
             showTab(selectedTabId)
         } else {
             renderHeaderActions()
@@ -92,6 +94,15 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         }
         bindMiniPlayback(view)
         renderMiniPlayer()
+    }
+
+    override fun onViewStateRestored(savedInstanceState: Bundle?) {
+        super.onViewStateRestored(savedInstanceState)
+        val navigation = requireView().findViewById<BottomNavigationView>(R.id.bottom_navigation)
+        // The navigation view can restore its previous selection after the fragment has selected a visible tab.
+        if (navigation.menu.findItem(navigation.selectedItemId)?.isVisible != true) {
+            navigation.selectedItemId = R.id.navigation_home
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

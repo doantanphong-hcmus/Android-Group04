@@ -9,6 +9,7 @@ import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -44,6 +45,15 @@ class LibraryFragment : Fragment(R.layout.fragment_personal_library) {
         }
     }
     private var section = "owned"
+    private val notesViewModel: ReadingNotesViewModel by viewModels {
+        viewModelFactory {
+            initializer {
+                ReadingNotesViewModel(
+                    (requireActivity().application as TangKinhCacApplication).readingNoteRepository,
+                )
+            }
+        }
+    }
     private val historyViewModel: LibraryHistoryViewModel by viewModels {
         viewModelFactory {
             initializer {
@@ -74,6 +84,7 @@ class LibraryFragment : Fragment(R.layout.fragment_personal_library) {
             }
         }
         section = savedInstanceState?.getString("library_section") ?: section
+        view.findViewById<View>(R.id.library_back_to_collections).setOnClickListener { select("owned") }
         val shortcuts = view.findViewById<LinearLayout>(R.id.library_shortcuts)
         listOf(
             Triple("history", R.string.personal_library_history, R.drawable.ic_profile_book),
@@ -121,6 +132,11 @@ class LibraryFragment : Fragment(R.layout.fragment_personal_library) {
             }
         }
         if (section == "history") historyViewModel.select(historyViewModel.state.value.kind)
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                notesViewModel.state.collect { if (section == "bookmarks") render(view, viewModel.state.value) }
+            }
+        }
         viewModel.start("library", null, null)
         render(view, viewModel.state.value)
     }
@@ -128,6 +144,7 @@ class LibraryFragment : Fragment(R.layout.fragment_personal_library) {
     override fun onResume() {
         super.onResume()
         if (viewModel.state.value.loaded) viewModel.refresh()
+        if (section == "bookmarks") notesViewModel.refresh()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -138,6 +155,7 @@ class LibraryFragment : Fragment(R.layout.fragment_personal_library) {
     private fun select(key: String) {
         section = key
         if (section == "history") historyViewModel.select(historyViewModel.state.value.kind)
+        if (section == "bookmarks") notesViewModel.refresh()
         view?.let { render(it, viewModel.state.value) }
     }
 
@@ -155,6 +173,8 @@ class LibraryFragment : Fragment(R.layout.fragment_personal_library) {
                 "bookmarks" to R.string.profile_danh_dau,
                 "favorites" to R.string.personal_library_favorites,
             )
+        root.findViewById<View>(R.id.library_back_to_collections).isVisible =
+            section !in setOf("owned", "playlist", "combo")
         root.findViewById<TextView>(R.id.library_section_title).setText(
             if (section in setOf("owned", "playlist", "combo")) {
                 R.string.personal_library_collections
@@ -163,6 +183,7 @@ class LibraryFragment : Fragment(R.layout.fragment_personal_library) {
             },
         )
         val tabs = root.findViewById<LinearLayout>(R.id.library_collection_tabs)
+        tabs.isVisible = section != "bookmarks"
         tabs.removeAllViews()
         val tabKeys = if (section == "history") listOf("reading", "listening") else listOf("owned", "playlist", "combo")
         tabKeys.forEach { key ->
@@ -207,6 +228,10 @@ class LibraryFragment : Fragment(R.layout.fragment_personal_library) {
             renderHistory(content, historyViewModel.state.value)
             return
         }
+        if (section == "bookmarks") {
+            renderNotes(content, notesViewModel.state.value)
+            return
+        }
         // shortcut: collection APIs are absent from the Guide, connect each section when its contract is published.
         if (section != "owned") {
             content.paymentCard().apply {
@@ -249,6 +274,62 @@ class LibraryFragment : Fragment(R.layout.fragment_personal_library) {
             content
                 .paymentButton(getString(R.string.community_more_content_description)) { viewModel.refresh(true) }
                 .isEnabled = !state.isLoading
+        }
+    }
+
+    private fun renderNotes(
+        content: LinearLayout,
+        state: ReadingNotesState,
+    ) {
+        if (state.isLoading) content.addView(requireContext().paymentText(getString(R.string.social_loading)))
+        if (state.hasError) {
+            content.addView(requireContext().paymentText(getString(R.string.reading_note_load_error)))
+            content.paymentButton(getString(R.string.reader_retry)) { notesViewModel.refresh() }
+        }
+        if (!state.isLoading && !state.hasError && state.entries.isEmpty()) {
+            content.paymentCard().apply {
+                addView(context.paymentText(getString(R.string.reading_note_empty), true))
+                addView(context.paymentText(getString(R.string.reading_note_empty_hint)))
+            }
+        }
+        state.entries.forEach { note ->
+            content.paymentCard().apply {
+                addView(context.paymentText(note.bookTitle.ifBlank { note.bookId }, true))
+                addView(context.paymentText(note.chapterTitle).apply { textSize = 13f })
+                addView(
+                    context.paymentText(note.quote).apply {
+                        typeface = android.graphics.Typeface.create("serif", android.graphics.Typeface.ITALIC)
+                        maxLines = 6
+                        ellipsize = android.text.TextUtils.TruncateAt.END
+                        setTextColor(ContextCompat.getColor(context, R.color.profile_accent))
+                    },
+                )
+                if (note.note.isNotBlank()) addView(context.paymentText(note.note))
+                addView(
+                    context.paymentText(DateUtils.getRelativeTimeSpanString(note.updatedAt).toString()).apply {
+                        textSize = 12f
+                    },
+                )
+                paymentButton(getString(R.string.reading_note_open)) {
+                    val fragment = BookReaderFragment.newInstance(note.bookId, note.bookTitle, noteId = note.id)
+                    parentFragmentManager
+                        .beginTransaction()
+                        .replace(R.id.main_content_container, fragment)
+                        .setPrimaryNavigationFragment(fragment)
+                        .addToBackStack(null)
+                        .commit()
+                }
+                paymentButton(getString(R.string.reading_note_edit)) {
+                    if (childFragmentManager.findFragmentByTag(ReadingNoteDialog.TAG) == null) {
+                        ReadingNoteDialog
+                            .newInstance(note, existing = true)
+                            .show(childFragmentManager, ReadingNoteDialog.TAG)
+                    }
+                }
+            }
+        }
+        if (state.hasMore) {
+            content.paymentButton(getString(R.string.community_more_content_description)) { notesViewModel.more() }
         }
     }
 

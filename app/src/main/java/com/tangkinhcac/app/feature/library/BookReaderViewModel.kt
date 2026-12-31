@@ -8,11 +8,13 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.tangkinhcac.app.data.model.BookProgress
 import com.tangkinhcac.app.data.model.ProgressKind
+import com.tangkinhcac.app.data.model.ReadingNote
 import com.tangkinhcac.app.data.repository.BookReaderRepository
 import com.tangkinhcac.app.data.repository.ProgressRepository
 import com.tangkinhcac.app.data.repository.ReaderChapter
 import com.tangkinhcac.app.data.repository.ReaderFailure
 import com.tangkinhcac.app.data.repository.ReaderLoadException
+import com.tangkinhcac.app.data.repository.ReadingNoteRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -25,6 +27,7 @@ sealed interface ReaderState {
         val chapters: List<ReaderChapter>,
         val userId: Long,
         val progress: BookProgress?,
+        val note: ReadingNote?,
     ) : ReaderState
 
     data class Error(
@@ -38,6 +41,8 @@ class BookReaderViewModel(
     private val progressRepository: ProgressRepository,
     private val bookTitle: String,
     private val restart: Boolean,
+    private val notes: ReadingNoteRepository,
+    private val noteId: String?,
 ) : ViewModel() {
     private val _state = MutableStateFlow<ReaderState>(ReaderState.Error(ReaderFailure.SERVER))
     val state = _state.asStateFlow()
@@ -55,7 +60,8 @@ class BookReaderViewModel(
                 try {
                     val userId = progressRepository.accountId()
                     val saved = if (restart) null else progressRepository.get(userId, bookId, ProgressKind.READING)
-                    ReaderState.Ready(repository.load(bookId), userId, saved)
+                    val note = noteId?.let { notes.get(userId, it) }?.takeIf { it.bookId == bookId }
+                    ReaderState.Ready(repository.load(bookId), userId, saved, note)
                 } catch (error: CancellationException) {
                     throw error
                 } catch (error: ReaderLoadException) {
@@ -105,9 +111,13 @@ class BookReaderViewModel(
             progressRepository: ProgressRepository,
             bookTitle: String,
             restart: Boolean,
+            notes: ReadingNoteRepository,
+            noteId: String?,
         ): ViewModelProvider.Factory =
             viewModelFactory {
-                initializer { BookReaderViewModel(repository, bookId, progressRepository, bookTitle, restart) }
+                initializer {
+                    BookReaderViewModel(repository, bookId, progressRepository, bookTitle, restart, notes, noteId)
+                }
             }
     }
 }

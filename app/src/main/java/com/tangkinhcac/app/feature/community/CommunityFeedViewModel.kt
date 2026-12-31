@@ -223,6 +223,15 @@ class CommunityFeedViewModel(
         }
     }
 
+    fun followUpdated(profile: CommunityProfile) {
+        if (_state.value.profile
+                ?.author
+                ?.id == profile.author.id
+        ) {
+            _state.value = _state.value.copy(profile = profile)
+        }
+    }
+
     fun follow() {
         val profile = _state.value.profile ?: return
         if (!begin(profile.author.id)) return

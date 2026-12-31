@@ -22,6 +22,13 @@
     <color name="library_free">#6EAF56</color>
     <color name="library_vip">#D9A22E</color>
     <color name="library_star">#E39622</color>
+    <!-- Muted ink tones for author monograms; one is picked per author name. -->
+    <color name="article_avatar_cinnabar">#B0503A</color>
+    <color name="article_avatar_ochre">#A07636</color>
+    <color name="article_avatar_jade">#4C7562</color>
+    <color name="article_avatar_indigo">#465878</color>
+    <color name="article_avatar_plum">#784C60</color>
+    <color name="article_hero_text">#F3E6D6</color>
     <color name="community_background">#FFF9EF</color>
     <color name="community_surface">#FFFFFA</color>
     <color name="community_text_primary">#4B3526</color>

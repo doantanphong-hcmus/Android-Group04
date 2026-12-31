@@ -640,4 +640,100 @@
     <string name="wallet_transfer_reference">Mã giao dịch</string>
     <string name="wallet_scan_to_top_up">Quét mã để nạp ngân lượng</string>
     <string name="wallet_credit_after_payment">Ngân lượng sẽ được cộng khi thanh toán thành công.</string>
+    <string name="article_write">Viết bài</string>
+    <string name="article_tagline">Bình sách, đọc chậm và chuyện quanh những trang kinh điển</string>
+    <string name="article_featured">Nổi bật</string>
+    <string name="article_feed_explore">Khám phá</string>
+    <string name="article_feed_following">Theo dõi</string>
+    <string name="article_search_hint">Tìm bài viết hoặc người viết</string>
+    <string name="article_search_clear">Xoá tìm kiếm</string>
+    <string name="article_search_empty">Không tìm thấy bài viết hay người viết nào phù hợp.</string>
+    <string name="article_section_following">Từ những người bạn theo dõi</string>
+    <string name="article_section_suggested">Người viết nên theo dõi</string>
+    <string name="article_section_suggested_hint">Bài mới của họ sẽ hiện ở mục Theo dõi</string>
+    <string name="article_section_writers">Người viết</string>
+    <string name="article_section_results">Bài viết</string>
+    <string name="article_follow">Theo dõi</string>
+    <string name="article_following">Đang theo dõi</string>
+    <string name="article_follow_author">Theo dõi %1$s</string>
+    <string name="article_unfollow_author">Bỏ theo dõi %1$s</string>
+    <string name="article_section_latest">Mới đăng</string>
+    <string name="article_section_latest_hint">Bài mới từ các cây bút</string>
+    <string name="article_read">Đã đọc</string>
+    <string name="article_comments_title">Bình luận (%1$d)</string>
+    <string name="article_comment_hint">Chia sẻ suy nghĩ của bạn…</string>
+    <string name="article_comment_just_now">Vừa xong</string>
+    <string name="article_comment_send">Gửi</string>
+    <string name="article_comments_empty">Chưa có bình luận nào. Hãy là người mở lời.</string>
+    <string name="article_comment_author_badge">Tác giả</string>
+    <string name="article_comments_open">Xem bình luận</string>
+    <string name="article_comment_like">Thích</string>
+    <string name="article_comment_dislike">Không thích</string>
+    <string name="article_comment_report">Báo cáo bình luận</string>
+    <string name="article_report_message">Chọn lý do. Bình luận sẽ được ẩn khỏi trang của bạn.</string>
+    <string name="article_report_detail_hint">Mô tả thêm (bắt buộc với Lý do khác)</string>
+    <string name="article_report_send">Gửi báo cáo</string>
+    <string name="article_report_sent">Đã gửi báo cáo. Cảm ơn bạn!</string>
+    <string name="article_report_spam">Spam hoặc quảng cáo</string>
+    <string name="article_report_harassment">Quấy rối hoặc xúc phạm</string>
+    <string name="article_report_hate">Ngôn từ thù ghét</string>
+    <string name="article_report_spoiler">Tiết lộ nội dung (spoiler)</string>
+    <string name="article_report_misinformation">Thông tin sai lệch</string>
+    <string name="article_report_other">Lý do khác</string>
+    <plurals name="article_comment_count">
+        <item quantity="other">%d bình luận</item>
+    </plurals>
+    <string name="article_continue_draft">Viết tiếp nháp</string>
+    <string name="article_minutes">%1$d phút đọc</string>
+    <string name="article_empty">Chưa có bài viết nào ở đây.</string>
+    <string name="article_back">Quay lại</string>
+    <string name="article_text_size">Đổi cỡ chữ</string>
+    <string name="article_toc_title">Mục lục</string>
+    <string name="article_end">Hết bài</string>
+    <plurals name="article_author_articles">
+        <item quantity="other">%1$d bài viết</item>
+    </plurals>
+    <string name="article_not_found">Không tìm thấy bài viết.</string>
+    <string name="article_image">Hình minh hoạ</string>
+    <string name="article_cover">Ảnh bìa bài viết</string>
+    <string name="article_editor_title_hint">Tiêu đề</string>
+    <string name="article_editor_subtitle_hint">Phụ đề (không bắt buộc)</string>
+    <string name="article_editor_body_hint">Bắt đầu viết… Dùng thanh công cụ phía dưới để thêm tiêu đề, trích dẫn hay hình ảnh.</string>
+    <string name="article_editor_add_cover">Thêm ảnh bìa</string>
+    <string name="article_editor_remove_cover">Gỡ ảnh bìa</string>
+    <string name="article_editor_publish">Đăng</string>
+    <string name="article_editor_saved">Đã lưu nháp lúc %1$s</string>
+    <string name="article_editor_new">Bài mới</string>
+    <string name="article_editor_discard">Bỏ nháp</string>
+    <string name="article_editor_discard_confirm">Xoá toàn bộ nháp này? Không thể hoàn tác.</string>
+    <string name="article_editor_kept">Đã giữ bản nháp.</string>
+    <string name="article_editor_error_title">Tiêu đề cần ít nhất %1$d ký tự.</string>
+    <string name="article_editor_error_body">Bài viết cần ít nhất %1$d từ.</string>
+    <string name="article_editor_error_image">Không đọc được ảnh (chỉ nhận JPG, PNG, WebP dưới 5 MB).</string>
+    <string name="article_editor_link_invalid">Liên kết phải bắt đầu bằng http:// hoặc https://.</string>
+    <string name="article_tool_h2">Tiêu đề lớn</string>
+    <string name="article_tool_h3">Tiêu đề nhỏ</string>
+    <string name="article_tool_bold">In đậm</string>
+    <string name="article_tool_italic">In nghiêng</string>
+    <string name="article_tool_quote">Trích dẫn</string>
+    <string name="article_tool_bullet">Danh sách chấm</string>
+    <string name="article_tool_numbered">Danh sách đánh số</string>
+    <string name="article_tool_image">Chèn ảnh</string>
+    <string name="article_tool_divider">Đường phân cách</string>
+    <string name="article_tool_link">Chèn liên kết</string>
+    <string name="article_default_author">Độc giả Tàng Kinh Các</string>
+    <string name="article_meta" translatable="false">%1$s · %2$s</string>
+    <string name="article_percent" translatable="false">%1$d%%</string>
+    <string name="article_text_size_label" translatable="false">Aa</string>
+    <string name="article_divider" translatable="false">• • •</string>
+    <string name="article_editor_link_hint" translatable="false">https://…</string>
+    <string name="article_glyph_h2" translatable="false">H2</string>
+    <string name="article_glyph_h3" translatable="false">H3</string>
+    <string name="article_glyph_bold" translatable="false">B</string>
+    <string name="article_glyph_italic" translatable="false">I</string>
+    <string name="article_glyph_quote" translatable="false">❝</string>
+    <string name="article_glyph_bullet" translatable="false">•</string>
+    <string name="article_glyph_numbered" translatable="false">1.</string>
+    <string name="article_glyph_divider" translatable="false">—</string>
+    <string name="article_glyph_link" translatable="false">🔗</string>
 </resources>

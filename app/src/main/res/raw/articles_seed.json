@@ -1,0 +1,367 @@
+[
+ {
+  "id": "huong-dan-viet-bai",
+  "title": "Viết một bài đọc trên Tàng Kinh Các",
+  "subtitle": "Mọi kiểu định dạng bạn có thể dùng, trình bày ngay trong một bài mẫu.",
+  "author": "Ban biên tập Tàng Kinh Các",
+  "published_at": 1798592400000,
+  "body": "Mục **Bài viết** là nơi bạn chia sẻ cảm nhận, ghi chép và những khám phá nhỏ trong lúc đọc sách. Bài này vừa là hướng dẫn vừa là ví dụ: mọi định dạng bên dưới đều có trên thanh công cụ của trình soạn thảo.\n\n## Tiêu đề lớn chia bài thành phần\n\nDùng nút **H2** để mở một phần mới. Những bài dài từ khoảng một nghìn chữ và có ít nhất hai tiêu đề sẽ tự có mục lục ở đầu bài, giúp người đọc nhảy thẳng tới đoạn họ cần.\n\n### Tiêu đề nhỏ cho ý phụ\n\nNút **H3** dành cho ý nhỏ hơn bên trong một phần. Đừng dùng tiêu đề chỉ để làm chữ to: người đọc lướt bài dựa vào chúng như dựa vào biển chỉ đường.\n\n## Nhấn mạnh trong câu\n\nBôi chọn vài chữ rồi bấm **B** để in đậm, hoặc bấm *I* để in nghiêng. Hãy dùng tiết chế: khi cả đoạn đều đậm thì không chữ nào còn nổi bật nữa. Tên sách thường được in nghiêng, chẳng hạn *Truyện Kiều* hay *Tây Du Ký*.\n\n## Trích dẫn\n\n> Trăm năm trong cõi người ta,\n> Chữ tài chữ mệnh khéo là ghét nhau.\n\nTrích dẫn hợp với thơ, với một câu văn bạn muốn người đọc dừng lại lâu hơn. Nhiều dòng liền nhau sẽ gộp thành một khối.\n\n## Danh sách\n\nDanh sách gạch đầu dòng hợp với những ý ngang hàng:\n\n- Đọc chậm, đọc lại đoạn mình thích.\n- Ghi chú ngay khi một ý vừa nảy ra.\n- Viết lại bằng lời của chính mình.\n\nDanh sách đánh số hợp với các bước có thứ tự:\n\n1. Chọn một cuốn sách và một câu hỏi bạn muốn trả lời.\n2. Đọc lại những đoạn liên quan.\n3. Viết bản nháp, để nó nghỉ một đêm rồi sửa.\n\n## Hình ảnh và đường kẻ\n\nNút ảnh chèn một hình từ máy của bạn vào đúng dòng đang soạn. Ảnh nằm trọn trên một dòng riêng.\n\n![Bìa Tây Du Ký trong thư viện](tay-du-ky.jpg)\n\nĐường kẻ ngang tách hai mạch ý khác hẳn nhau:\n\n---\n\n## Liên kết\n\nBạn có thể gắn liên kết vào chữ, ví dụ trang [Wikipedia về Tây Du Ký](https://vi.wikipedia.org/wiki/T%C3%A2y_du_k%C3%BD). Chỉ địa chỉ bắt đầu bằng http hoặc https mới được chấp nhận.\n\n## Bản nháp không bao giờ mất\n\nTrình soạn thảo lưu nháp sau mỗi lần bạn gõ. Bạn có thể thoát giữa chừng, quay lại sau và viết tiếp đúng chỗ cũ. Khi đã ưng ý, bấm **Đăng** để bài xuất hiện ở đầu danh sách. Chúc bạn viết vui.",
+  "cover_file": "tay-du-ky.jpg",
+  "comments": [
+   {
+    "author": "Gia Huy",
+    "body": "Hướng dẫn rõ ràng, mình vừa thử chèn ảnh và trích dẫn, đẹp lắm.",
+    "created_at": 1798599600000,
+    "likes": 24,
+    "dislikes": 2
+   }
+  ]
+ },
+ {
+  "id": "doc-cham-kieu-1",
+  "title": "Đọc chậm Truyện Kiều (1): Tám câu mở đầu và chữ \"mệnh\"",
+  "subtitle": "Trước khi Kiều xuất hiện, Nguyễn Du đã đặt sẵn câu hỏi lớn nhất của cả tác phẩm.",
+  "author": "Lam Khê",
+  "published_at": 1797037200000,
+  "body": "Có những cuốn sách người ta đọc một lần cho biết, và có những cuốn người ta đọc cả đời. *Truyện Kiều* thuộc loại thứ hai. Loạt bài này không định giảng giải toàn bộ ba nghìn hai trăm năm mươi tư câu lục bát. Tôi chỉ muốn đọc thật chậm vài đoạn quen thuộc, dừng lại ở từng chữ, và tự hỏi vì sao hơn hai trăm năm qua người Việt vẫn thuộc lòng chúng.\n\n## Một cái tên khác: Đoạn trường tân thanh\n\nNguyễn Du đặt tên tác phẩm là *Đoạn trường tân thanh*, nghĩa là tiếng kêu mới về nỗi đau đứt ruột. Cái tên *Truyện Kiều* quen thuộc ngày nay là cách gọi của người đọc, gọn và gần gũi hơn. Chỉ riêng chuyện đổi tên ấy đã nói lên nhiều điều: tác giả nhìn tác phẩm như một tiếng kêu, còn người đọc nhìn nó như câu chuyện về một con người cụ thể mà họ thương.\n\nCốt truyện không phải do Nguyễn Du nghĩ ra. Ông dựa vào *Kim Vân Kiều truyện* của Thanh Tâm Tài Nhân, một tiểu thuyết chương hồi bằng văn xuôi của Trung Quốc. Nhưng nếu đặt hai tác phẩm cạnh nhau, ta sẽ thấy phần lớn giá trị của *Truyện Kiều* nằm ở những gì Nguyễn Du thêm vào, lược đi và nhất là ở thứ ngôn ngữ ông dùng để kể lại. Một câu chuyện vay mượn đã trở thành kiệt tác của tiếng Việt.\n\n## Tám câu đầu tiên\n\nHãy đọc chậm phần mở đầu:\n\n> Trăm năm trong cõi người ta,\n> Chữ tài chữ mệnh khéo là ghét nhau.\n> Trải qua một cuộc bể dâu,\n> Những điều trông thấy mà đau đớn lòng.\n\nChỉ bốn câu mà đã có cả một thế giới quan. \"Trăm năm\" là một đời người, cái thước đo ngắn ngủi và rất riêng. \"Cõi người ta\" là không gian chung của mọi kiếp sống. Ngay sau đó là một mâu thuẫn: tài và mệnh \"ghét nhau\". Người có tài thường gặp mệnh bạc. Đây không phải câu triết lý khô khan. Chữ \"khéo\" khiến câu thơ có chút mỉa mai, như thể con tạo cố tình bày ra trò trêu ngươi ấy.\n\nCâu thứ ba mượn hình ảnh \"bể dâu\", tức thành ngữ biển xanh hóa ruộng dâu, để nói về những đổi thay dữ dội của thời cuộc. Và câu thứ tư đưa ta từ cái nhìn bao quát về thế sự trở về với một người cụ thể đang đứng nhìn: \"những điều trông thấy\". Người kể chuyện không đứng ngoài. Ông đã chứng kiến, và ông đau.\n\nBốn câu tiếp theo nói về luật bù trừ của trời đất: được cái này thì mất cái kia, má hồng thì phận mỏng. Những câu ấy chuẩn bị cho người đọc một điều: câu chuyện sắp kể sẽ không có kết thúc dễ dàng.\n\n## Chữ \"mệnh\" có phải là định mệnh?\n\nNhiều người đọc phần mở đầu và kết luận rằng *Truyện Kiều* là tác phẩm của thuyết định mệnh: số phận đã an bài, con người chỉ biết chịu. Đọc chậm hơn, tôi thấy chuyện không đơn giản như vậy.\n\n### Mệnh như một câu hỏi\n\nNguyễn Du nêu chữ mệnh ra không phải để chấp nhận nó, mà để chất vấn nó. Cả tác phẩm là một chuỗi những lần Kiều cố gắng thoát ra: bán mình chuộc cha, trốn khỏi lầu xanh, tìm đến cửa Phật, nương tựa Từ Hải. Lần nào cũng thất bại, nhưng chính những lần cố gắng ấy làm nên nhân cách nàng. Một người hoàn toàn tin vào số phận thì đã không cần chạy trốn.\n\n### Mệnh và tâm\n\nỞ cuối tác phẩm, Nguyễn Du viết hai câu mà nhiều người coi là lời giải cho câu hỏi đặt ra ở đầu:\n\n> Thiện căn ở tại lòng ta,\n> Chữ tâm kia mới bằng ba chữ tài.\n\nĐặt cạnh câu \"chữ tài chữ mệnh khéo là ghét nhau\", hai câu này cho thấy một vòng tròn khép lại. Tài có thể bị mệnh làm khổ, nhưng có một thứ mệnh không lấy đi được: cái tâm. Kiều mất gần như mọi thứ trong mười lăm năm lưu lạc, nhưng nàng chưa bao giờ mất lòng thương người, lòng biết ơn và khả năng tự trách mình. Đó là lý do người đọc không chỉ thương Kiều, mà còn kính trọng nàng.\n\n## Vì sao nên đọc chậm\n\nThơ lục bát có nhịp êm, dễ đọc trôi. Chính sự dễ dàng ấy là cái bẫy. Ta có thể đọc hết một trang mà không nhận ra mỗi chữ đều được cân nhắc. Đọc chậm nghĩa là cho phép mình dừng ở một chữ như \"khéo\", \"trông thấy\", \"đau đớn\", và hỏi: nếu thay bằng chữ khác thì câu thơ mất gì?\n\nMột cách tôi hay làm là chép tay. Chép một đoạn tám câu mất chừng hai phút, nhưng trong hai phút ấy tay buộc mắt phải đi qua từng chữ. Nhiều chi tiết tôi đọc cả chục lần không thấy, chỉ khi chép mới hiện ra.\n\nMột cách khác là đọc thành tiếng. *Truyện Kiều* sinh ra để được ngâm, được lẩy, được truyền miệng. Đọc to lên, ta nghe được nhịp hai hai hai của câu sáu và nhịp của câu tám, nghe được chỗ thanh bằng thanh trắc nối nhau. Có những câu chỉ khi đọc thành tiếng mới thấy hết cái buồn của nó.\n\nCuối cùng, hãy đọc chậm với một câu hỏi trong đầu. Khi đọc tám câu mở đầu, câu hỏi của tôi là: Nguyễn Du đang nói với ai? Với người đọc, với chính mình, hay với trời đất? Mỗi lần đọc lại, tôi có một câu trả lời khác. Có lần tôi nghe thấy một lời than, có lần lại nghe thấy một lời cảnh tỉnh, và có lần chỉ thấy một người già ngồi kể chuyện đời cho con cháu nghe. Có lẽ chính vì câu thơ chứa được nhiều giọng như vậy mà nó sống lâu đến thế.\n\nBạn không cần biết chữ Hán, không cần đọc sách nghiên cứu mới hiểu được *Truyện Kiều*. Bạn chỉ cần thời gian, một chút kiên nhẫn và lòng tò mò với từng chữ. Phần còn lại, Nguyễn Du đã chuẩn bị sẵn cho bạn từ hơn hai thế kỷ trước.\n\n## Kỳ sau\n\nỞ bài tiếp theo, chúng ta sẽ đọc đoạn tả chị em Thúy Vân, Thúy Kiều, nơi Nguyễn Du dùng nghệ thuật ước lệ của văn chương cổ để vẽ hai chân dung rất khác nhau, và qua đó báo trước hai số phận. Nếu bạn có đoạn nào muốn đọc chậm cùng, hãy viết một bài và chia sẻ trong mục này.",
+  "cover_file": "truyen-kieu.jpg",
+  "featured": true,
+  "comments": [
+   {
+    "author": "Mộc Lan",
+    "body": "Đọc tám câu mở đầu bao nhiêu lần rồi mà giờ mới để ý chữ \"mệnh\" được đặt cạnh chữ \"tài\" có chủ ý như thế.",
+    "created_at": 1797055200000,
+    "likes": 3,
+    "dislikes": 0
+   },
+   {
+    "author": "Quốc Bảo",
+    "body": "Phần so sánh với Kim Vân Kiều truyện rất hay. Mong tác giả viết thêm về cách Nguyễn Du lược bỏ chi tiết.",
+    "created_at": 1797109200000,
+    "likes": 0,
+    "dislikes": 0
+   },
+   {
+    "author": "Lam Khê",
+    "body": "Cảm ơn bạn, phần 2 và 3 của loạt bài sẽ đi sâu vào chuyện lược bỏ và thêm thắt đó.",
+    "created_at": 1797120000000,
+    "likes": 41,
+    "dislikes": 9
+   },
+   {
+    "author": "Thanh Trúc",
+    "body": "Lời văn chậm rãi, đúng tinh thần \"đọc chậm\". Mình đọc xong lại mở bản gốc ra đọc to.",
+    "created_at": 1797253200000,
+    "likes": 5,
+    "dislikes": 7
+   }
+  ]
+ },
+ {
+  "id": "doc-cham-kieu-2",
+  "title": "Đọc chậm Truyện Kiều (2): Hai bức chân dung, hai số phận",
+  "subtitle": "Thúy Vân được tả bằng sự đầy đặn, Thúy Kiều bằng những gì khiến thiên nhiên phải ghen.",
+  "author": "Lam Khê",
+  "published_at": 1797642000000,
+  "body": "Trong văn chương cổ, người đẹp hiếm khi được tả bằng chi tiết cụ thể. Nhà thơ không nói mắt to hay mũi cao. Họ so sánh với trăng, hoa, ngọc, tuyết. Đó là bút pháp ước lệ. Đoạn tả chị em Thúy Kiều cho thấy Nguyễn Du dùng bút pháp ấy giỏi đến mức nào.\n\n## Một câu chung cho cả hai\n\n> Mai cốt cách, tuyết tinh thần,\n> Mỗi người một vẻ mười phân vẹn mười.\n\nCốt cách thanh như mai, tinh thần trong như tuyết. Câu thứ hai khẳng định cả hai chị em đều hoàn hảo, mỗi người theo một kiểu. Nhưng ngay sau đó, Nguyễn Du bắt đầu tả riêng từng người, và sự khác biệt hiện ra.\n\n## Thúy Vân: hòa hợp với tự nhiên\n\nThúy Vân được tả bằng những chữ đầy đặn, tròn trịa: khuôn mặt như trăng rằm, nụ cười như hoa, tiếng nói như ngọc, mây thua nước tóc, tuyết nhường màu da. Thiên nhiên \"thua\" và \"nhường\" nàng. Đó là một vẻ đẹp khiến tạo hóa chịu lép một cách êm ả. Người đọc đoán được ngay: cuộc đời Vân sẽ bình yên.\n\n## Thúy Kiều: khiến thiên nhiên ghen hờn\n\n> Làn thu thủy, nét xuân sơn,\n> Hoa ghen thua thắm, liễu hờn kém xanh.\n\nMắt trong như nước mùa thu, lông mày thanh như dáng núi mùa xuân. Nhưng chữ đáng chú ý là \"ghen\" và \"hờn\". Thiên nhiên không chịu thua Kiều một cách êm ả như với Vân. Nó ghen, nó hờn. Vẻ đẹp của Kiều gây ra một sự bất bình trong trật tự trời đất, và người đọc đã được báo trước ở phần mở đầu: trời đất vốn hay ghen ghét người tài sắc.\n\n## Tài năng là điều khiến Kiều khác hẳn\n\nNguyễn Du dành cho Vân bốn câu, cho Kiều mười hai câu. Phần lớn số câu ấy nói về tài: thông minh, giỏi thơ, giỏi họa, giỏi đàn, tự soạn một khúc đàn tên là *Bạc mệnh*. Cái tên khúc đàn như một lời tiên tri. Kiều tự mình viết ra bản nhạc về số phận của chính mình trước khi số phận ấy xảy đến.\n\n---\n\nĐọc kỹ đoạn này, ta hiểu vì sao người xưa nói Nguyễn Du \"có con mắt trông thấu sáu cõi, tấm lòng nghĩ suốt nghìn đời\". Một đoạn tả người tưởng chỉ để giới thiệu nhân vật, hóa ra đã chứa cả cuộc đời phía trước của họ.",
+  "cover_file": "truyen-kieu.jpg",
+  "comments": [
+   {
+    "author": "Hoài An",
+    "body": "Câu \"mây thua nước tóc tuyết nhường màu da\" mà phân tích thành điềm báo thì đúng là lần đầu mình nghĩ tới.",
+    "created_at": 1797670800000,
+    "likes": 1,
+    "dislikes": 0
+   },
+   {
+    "author": "Gia Huy",
+    "body": "Có tài liệu nào bàn thêm về bút pháp ước lệ trong đoạn này không ạ?",
+    "created_at": 1797750000000,
+    "likes": 12,
+    "dislikes": 1
+   },
+   {
+    "author": "Lam Khê",
+    "body": "Bạn có thể tìm đọc các bài giảng của Đào Duy Anh về từ ngữ Truyện Kiều, rất kỹ.",
+    "created_at": 1797764400000,
+    "likes": 0,
+    "dislikes": 4
+   }
+  ]
+ },
+ {
+  "id": "doc-cham-kieu-3",
+  "title": "Đọc chậm Truyện Kiều (3): Tả cảnh để nói lòng",
+  "subtitle": "Ở lầu Ngưng Bích, cảnh vật không còn là cảnh vật, mà là tấm gương soi tâm trạng.",
+  "author": "Lam Khê",
+  "published_at": 1798333200000,
+  "body": "Nếu phải chọn một nguyên tắc nghệ thuật để hiểu *Truyện Kiều*, tôi sẽ chọn câu này:\n\n> Cảnh nào cảnh chẳng đeo sầu,\n> Người buồn cảnh có vui đâu bao giờ.\n\nNguyễn Du nói thẳng điều mà cả tác phẩm đã làm: cảnh trong thơ là cảnh qua mắt người đang buồn. Lý luận gọi đó là tả cảnh ngụ tình.\n\n## Một cảnh xuân trong trẻo\n\nHãy nhớ lại cảnh ngày Thanh minh, khi Kiều còn ở nhà:\n\n> Cỏ non xanh tận chân trời,\n> Cành lê trắng điểm một vài bông hoa.\n\nHai câu thơ sáng và mới. Màu xanh trải tới chân trời, màu trắng điểm xuyết. Đó là thế giới của một cô gái chưa biết khổ đau. Cảnh rộng mở vì lòng người đang rộng mở.\n\n## Lầu Ngưng Bích\n\nRồi Kiều bị lừa, bị bán, bị giam ở lầu Ngưng Bích. Cảnh vật bỗng khác hẳn. Tám câu cuối của đoạn này đều bắt đầu bằng hai chữ \"buồn trông\", và mỗi lần nhìn ra là một lần thấy thêm cô độc: cánh buồm xa xa, hoa trôi trên ngọn nước, nội cỏ rầu rầu, tiếng sóng ầm ầm. Cảnh từ xa đến gần, từ nhạt đến đậm, từ tĩnh đến động, như nỗi lo âu dâng dần lên trong lòng nàng.\n\n## Điều học được khi viết\n\nBài học này không chỉ dành cho người đọc thơ. Khi viết về một cuốn sách, ta cũng có thể tự hỏi: mình đang tả cuốn sách, hay đang tả mình lúc đọc nó? Những bài cảm nhận hay nhất thường thành thật với câu hỏi đó.\n\nLoạt *Đọc chậm Truyện Kiều* tạm dừng ở đây. Cảm ơn bạn đã đọc cùng tôi ba kỳ.",
+  "cover_file": "truyen-kieu.jpg",
+  "comments": [
+   {
+    "author": "Bích Ngọc",
+    "body": "\"Buồn trông\" lặp bốn lần, đọc lên nghe như sóng vỗ. Bài phân tích làm mình thấy rõ nhịp đó.",
+    "created_at": 1798347600000,
+    "likes": 60,
+    "dislikes": 35
+   },
+   {
+    "author": "Tùng Lâm",
+    "body": "Mình thích nhất ý tả cảnh là tấm gương soi tâm trạng. Ngắn mà đủ.",
+    "created_at": 1798387200000,
+    "likes": 8,
+    "dislikes": 0
+   }
+  ]
+ },
+ {
+  "id": "truyen-ky-dong-a-1",
+  "title": "Truyền kỳ Đông Á (1): Truyền Kỳ Mạn Lục, \"thiên cổ kỳ bút\"",
+  "subtitle": "Hai mươi truyện chữ Hán của Nguyễn Dữ, nơi ma quỷ và thần linh được dùng để nói chuyện người.",
+  "author": "Hạ Vũ",
+  "published_at": 1796691600000,
+  "body": "Thế kỷ mười sáu, khi triều chính nhà Lê suy yếu và Mạc, Lê tranh giành nhau, một nho sĩ tên Nguyễn Dữ lui về ở ẩn và viết *Truyền Kỳ Mạn Lục*. Tập sách gồm hai mươi truyện, viết bằng chữ Hán, kể về hồn ma, thần núi, thủy cung, những cuộc gặp gỡ giữa người và cõi khác. Người đời sau gọi nó là \"thiên cổ kỳ bút\", ngòi bút lạ của nghìn đời.\n\n## Truyền kỳ là gì\n\nTruyền kỳ nghĩa là truyền lại điều kỳ lạ. Đây là một thể loại văn xuôi có từ đời Đường ở Trung Quốc, dùng yếu tố hoang đường để kể chuyện. Nhưng cái kỳ lạ ở đây không nhằm làm người đọc sợ hay tò mò. Nó là tấm màn mỏng phủ lên những chuyện rất thật của xã hội.\n\n## Hai truyện nên đọc đầu tiên\n\n- *Chuyện người con gái Nam Xương*: Vũ Nương bị chồng nghi oan, gieo mình xuống sông tự vẫn. Chi tiết cái bóng trên vách là một trong những chi tiết ám ảnh nhất của văn học trung đại Việt Nam.\n- *Chuyện chức phán sự đền Tản Viên*: Ngô Tử Văn đốt đền của một hồn ma tướng giặc tác oai tác quái, rồi phải đối chất dưới âm phủ. Một truyện về sự cứng cỏi của kẻ sĩ.\n\n## Không đứng một mình\n\n*Truyền Kỳ Mạn Lục* chịu ảnh hưởng rõ từ *Tiễn Đăng Tân Thoại* của Cù Hựu đời Minh. Điều thú vị là cũng tập sách ấy đã được đọc và mô phỏng ở Triều Tiên và Nhật Bản. Ba nước, ba nhà văn, cùng học một mô hình rồi viết ra những câu chuyện mang hồn riêng của dân tộc mình. Kỳ sau, chúng ta sang Triều Tiên.",
+  "cover_file": "truyen-ky-man-luc.jpg",
+  "comments": [
+   {
+    "author": "Quốc Bảo",
+    "body": "Không ngờ Truyền Kỳ Mạn Lục có liên hệ với cả Triều Tiên và Nhật Bản như vậy.",
+    "created_at": 1796734800000,
+    "likes": 2,
+    "dislikes": 1
+   },
+   {
+    "author": "Mộc Lan",
+    "body": "Chuyện người con gái Nam Xương đọc lại vẫn thấy xót. Cảm ơn tác giả đã đặt nó vào bối cảnh rộng hơn.",
+    "created_at": 1796835600000,
+    "likes": 17,
+    "dislikes": 3
+   }
+  ]
+ },
+ {
+  "id": "truyen-ky-dong-a-2",
+  "title": "Truyền kỳ Đông Á (2): Kim Ngao Tân Thoại và ngọn núi Kim Ngao",
+  "subtitle": "Tác phẩm được xem là tiểu thuyết đầu tiên của Triều Tiên, viết bởi một thiên tài bỏ đời đi tu.",
+  "author": "Hạ Vũ",
+  "published_at": 1797296400000,
+  "body": "Kim Thời Tập, tên Hàn là Kim Si-seup, nổi tiếng thần đồng từ lúc còn nhỏ. Khi Thế Tổ cướp ngôi của cháu là Đoan Tông, ông đốt sách, cạo đầu, bỏ đi lang thang. Những năm ẩn cư ở núi Kim Ngao gần Khánh Châu, ông viết *Kim Ngao Tân Thoại*, và tên tập truyện lấy từ chính ngọn núi ấy.\n\n## Năm truyện còn lại\n\nNgày nay chỉ còn năm truyện. Chúng kể về người học trò đánh bạc với Phật để được ban một người vợ, về mối tình vượt qua cả cái chết, về một chuyến du ngoạn gặp tiên nữ, về giấc mơ xuống cõi âm và về bữa tiệc ở thủy cung. Nhân vật chính hầu hết là những nho sinh cô độc, tài hoa và lạc lõng giữa thời thế, rất giống chính tác giả.\n\n## Điều làm nên giá trị\n\nKim Ngao Tân Thoại được viết bằng chữ Hán và mượn khung truyện của *Tiễn Đăng Tân Thoại*. Nhưng bối cảnh, địa danh, phong tục đều là của Triều Tiên. Đây là bước đầu tiên của văn xuôi hư cấu Triều Tiên: học một hình thức của nước ngoài để kể chuyện quê nhà.\n\n> Người đọc Việt sẽ thấy quen: cũng nho sinh, cũng hồn ma, cũng nỗi buồn thời loạn, như đang đọc một người anh em xa của Truyền Kỳ Mạn Lục.",
+  "cover_file": "kim-ngao-tan-thoai.jpg",
+  "comments": [
+   {
+    "author": "Thanh Trúc",
+    "body": "Kim Ngao Tân Thoại có bản dịch tiếng Việt chưa nhỉ? Đọc xong muốn tìm ngay.",
+    "created_at": 1797328800000,
+    "likes": 24,
+    "dislikes": 2
+   },
+   {
+    "author": "Hạ Vũ",
+    "body": "Thư viện có sẵn bản đọc thử đấy bạn, tìm theo tên sách là thấy.",
+    "created_at": 1797336000000,
+    "likes": 3,
+    "dislikes": 0
+   }
+  ]
+ },
+ {
+  "id": "truyen-ky-dong-a-3",
+  "title": "Truyền kỳ Đông Á (3): Một tập truyện đời Minh và ba nền văn học",
+  "subtitle": "Tiễn Đăng Tân Thoại đã đi từ Trung Quốc sang Việt Nam, Triều Tiên và Nhật Bản như thế nào.",
+  "author": "Hạ Vũ",
+  "published_at": 1797901200000,
+  "body": "Cuối thế kỷ mười bốn, Cù Hựu viết *Tiễn Đăng Tân Thoại*, nghĩa là chuyện mới kể bên ngọn đèn khêu bấc. Ở Trung Quốc, tập truyện từng bị cấm vì bị cho là làm hư lòng người. Nhưng ra nước ngoài, nó lại trở thành khuôn mẫu cho cả một thể loại.\n\n## Ba con đường\n\n1. Ở Việt Nam, Nguyễn Dữ viết *Truyền Kỳ Mạn Lục* vào thế kỷ mười sáu, đậm chất nho gia và đầy suy tư về thời loạn.\n2. Ở Triều Tiên, Kim Thời Tập viết *Kim Ngao Tân Thoại* từ thế kỷ mười lăm, mang nỗi cô độc của kẻ sĩ bất đắc chí.\n3. Ở Nhật Bản, Asai Ryōi phỏng theo nhiều truyện trong *Otogi Bōko* năm 1666. Câu chuyện chiếc đèn lồng mẫu đơn từ đó trở thành một truyện ma nổi tiếng của Nhật.\n\n## Học mà không chép\n\nĐiều đáng nói nhất không phải là ảnh hưởng, mà là sự khác biệt. Cùng một khung truyện người và ma, mỗi tác giả đặt vào đó nỗi lo của đất nước mình. Với Nguyễn Dữ là đạo đức và chính sự. Với Kim Thời Tập là thân phận kẻ sĩ. Với Asai Ryōi là thú vui đọc truyện của tầng lớp thị dân.\n\n---\n\nĐọc ba tác phẩm này cạnh nhau là một cách thú vị để thấy Đông Á từng chia sẻ một thế giới chữ viết chung. Cả *Truyền Kỳ Mạn Lục* và *Kim Ngao Tân Thoại* đều có trong thư viện của Tàng Kinh Các.",
+  "cover_file": "truyen-ky-man-luc.jpg",
+  "comments": [
+   {
+    "author": "Gia Huy",
+    "body": "Một tập truyện mà tạo ra ba dòng văn học riêng, câu chuyện truyền bá này thú vị thật.",
+    "created_at": 1797922800000,
+    "likes": 0,
+    "dislikes": 0
+   }
+  ]
+ },
+ {
+  "id": "tay-du-ky-tam-mon-do",
+  "title": "Tây Du Ký: Bốn thầy trò, một con đường và tám mươi mốt kiếp nạn",
+  "subtitle": "Đằng sau những phép biến hóa là một câu chuyện về việc học cách làm người.",
+  "author": "Minh Triết",
+  "published_at": 1798074000000,
+  "body": "Nhiều người biết *Tây Du Ký* qua phim truyền hình trước khi đọc sách. Phim cho ta những trận đánh, những phép biến hóa và tiếng cười. Sách cho ta những điều đó, cộng thêm một tầng ý nghĩa mà phim khó chuyển tải: đây là câu chuyện về một con đường tu tập, nơi mỗi yêu quái gặp trên đường cũng là một phần của chính người đi.\n\n## Từ một chuyến đi có thật\n\nChuyến thỉnh kinh có thật trong lịch sử. Vào đầu đời Đường, nhà sư Huyền Trang một mình rời Trường An sang Ấn Độ, học Phật pháp nhiều năm rồi mang kinh sách trở về và dành phần đời còn lại để dịch. Chuyến đi kéo dài gần hai mươi năm và vượt qua sa mạc, núi tuyết, những vương quốc xa lạ.\n\nGần chín trăm năm sau, câu chuyện ấy đã qua tay vô số người kể. Đến đời Minh, nó được viết lại thành bộ tiểu thuyết một trăm hồi mà ta đọc ngày nay, thường được ghi là của Ngô Thừa Ân. Trong tay người kể chuyện, nhà sư dũng cảm của lịch sử trở thành một Đường Tăng hiền lành, nhút nhát, và cần đến ba người học trò phi thường để bảo vệ.\n\n## Tôn Ngộ Không: tự do và giới hạn\n\nBảy hồi đầu của sách gần như là một truyện riêng về Tôn Ngộ Không. Chú khỉ đá sinh ra từ núi Hoa Quả, tìm thầy học đạo, có bảy mươi hai phép biến hóa, một cái nhảy cân đẩu vân đi được mười vạn tám nghìn dặm, cây gậy Như Ý nặng hàng vạn cân. Rồi Ngộ Không đại náo thiên cung, tự xưng Tề Thiên Đại Thánh, ngang hàng với trời.\n\n### Bàn tay Như Lai\n\nCảnh nổi tiếng nhất là cuộc đánh cược với Phật Như Lai. Ngộ Không nhảy một cái tới tận cùng trời đất, thấy năm cột trụ, bèn viết chữ lên đó để làm dấu. Quay về mới biết mình chưa từng ra khỏi lòng bàn tay của Phật, và năm cột trụ chính là năm ngón tay. Ngộ Không bị đè dưới núi Ngũ Hành năm trăm năm.\n\nĐây là một hình ảnh rất sâu. Sức mạnh và tự do của Ngộ Không là có thật, nhưng chúng không có hướng. Năm trăm năm dưới núi không phải chỉ là hình phạt. Đó là khoảng lặng cần thiết trước khi một năng lượng hoang dã học cách phục vụ một mục đích.\n\n### Vòng kim cô\n\nKhi đi theo Đường Tăng, Ngộ Không bị đeo vòng kim cô. Mỗi lần thầy đọc chú, vòng siết lại khiến Ngộ Không đau đớn. Nhiều người đọc thấy bất công: Ngộ Không giỏi nhất, nhìn thấu yêu quái, vậy mà bị chính người thầy mù quáng hành hạ. Nhưng ở cuối truyện, khi thành Phật, vòng kim cô tự biến mất. Cái giới hạn từ bên ngoài không còn cần thiết khi con người đã tự biết giới hạn của mình.\n\n## Bốn thầy trò, bốn mặt của một con người\n\nMột cách đọc phổ biến là xem bốn thầy trò như bốn phần trong cùng một người:\n\n- **Đường Tăng** là lý tưởng và lòng từ bi, kiên định với mục tiêu nhưng dễ bị lừa bởi vẻ bề ngoài.\n- **Tôn Ngộ Không** là trí tuệ và ý chí, nhanh nhạy, mạnh mẽ nhưng nóng nảy.\n- **Trư Bát Giới** là ham muốn: thèm ăn, thèm ngủ, thèm sắc đẹp, lúc nào cũng muốn chia hành lý về nhà.\n- **Sa Tăng** là sự bền bỉ thầm lặng, gánh đồ, ít nói và không bao giờ bỏ cuộc.\n\nCòn con ngựa trắng, vốn là hoàng tử thủy cung bị phạt, chở thầy suốt chặng đường mà hầu như không ai nhớ đến. Đọc theo cách này, chuyến đi Tây Thiên là hành trình để những phần ấy học cách sống chung với nhau.\n\n## Tám mươi mốt kiếp nạn\n\nCon số tám mươi mốt là chín lần chín, một con số trọn vẹn. Ở gần cuối truyện có một chi tiết thú vị: khi kiểm lại, Bồ Tát thấy thầy trò mới qua tám mươi kiếp nạn, thiếu một. Thế là một kiếp nạn nữa được sắp đặt ngay trên đường về, khiến kinh sách rơi xuống nước và bị ướt.\n\nChi tiết ấy cho thấy *Tây Du Ký* không xem khó khăn là thứ cần tránh. Khó khăn là một phần bắt buộc của con đường. Không đủ kiếp nạn thì chưa thể thành chính quả.\n\n### Yêu quái từ đâu đến\n\nĐọc kỹ sẽ thấy rất nhiều yêu quái trên đường thực ra là thú cưỡi, đồng tử hay đồ vật của các vị thần trên trời trốn xuống trần. Khi Ngộ Không đánh không lại, cậu lên trời cầu cứu, và chủ nhân xuống thu phục chúng về. Những kẻ có chỗ dựa trên trời thì được tha, còn những yêu quái không có ai đỡ đầu thì bị đánh chết. Nhiều người đọc xem đây là một lời châm biếm kín đáo về xã hội, nơi quyền lực che chở cho người của mình.\n\n## Những bài thơ giữa các hồi\n\nMột điều ít người để ý là *Tây Du Ký* có rất nhiều thơ. Mỗi khi thầy trò tới một ngọn núi mới, người kể dừng lại để tả cảnh bằng thơ. Mỗi trận đánh lớn cũng được tóm lại bằng vài câu thơ. Những đoạn này thường bị lược bỏ khi chuyển thể, nhưng chúng tạo nên nhịp điệu riêng cho cuốn sách: sau một trận chiến căng thẳng là một khoảng nghỉ để người đọc thở và ngắm cảnh cùng nhân vật. Đọc chậm những bài thơ ấy, bạn sẽ thấy tác giả không chỉ là người kể chuyện giỏi mà còn là người yêu thiên nhiên.\n\n## Đọc sách sau khi đã xem phim\n\nNếu bạn đã quen với phim, hãy thử đọc sách và chú ý những gì phim lược đi. Thơ xen giữa các hồi, những đoạn tả cảnh núi non, những câu đùa của Bát Giới, và nhất là giọng kể vừa nghiêm vừa hài của tác giả. *Tây Du Ký* hài hước hơn ta nghĩ, và cũng buồn hơn ta nghĩ.\n\nMột trăm hồi là một chặng đường dài. Bạn có thể đọc mỗi tối vài hồi, như cùng thầy trò đi từng trạm một. Đến lúc gấp sách lại, có lẽ bạn sẽ hiểu vì sao câu chuyện về một chuyến đi lấy kinh lại sống lâu đến vậy: vì ai trong chúng ta cũng đang đi một con đường của riêng mình.",
+  "cover_file": "tay-du-ky.jpg",
+  "featured": true,
+  "comments": [
+   {
+    "author": "Tùng Lâm",
+    "body": "Đọc lại Tây Du Ký lúc lớn mới thấy tám mươi mốt kiếp nạn là chuyện tu tâm chứ không phải đánh yêu quái.",
+    "created_at": 1798084800000,
+    "likes": 41,
+    "dislikes": 9
+   },
+   {
+    "author": "Hoài An",
+    "body": "Bát Giới được viết đáng yêu quá. Bài này làm mình thương nhân vật này hơn hẳn.",
+    "created_at": 1798124400000,
+    "likes": 5,
+    "dislikes": 7
+   },
+   {
+    "author": "Bích Ngọc",
+    "body": "Phần nói về Sa Tăng ít ai để ý, cảm ơn tác giả.",
+    "created_at": 1798167600000,
+    "likes": 1,
+    "dislikes": 0
+   },
+   {
+    "author": "Minh Triết",
+    "body": "Sa Tăng là người im lặng nhất đoàn nhưng chưa từng bỏ đi lần nào, chi tiết ấy đáng ngẫm.",
+    "created_at": 1798174800000,
+    "likes": 12,
+    "dislikes": 1
+   },
+   {
+    "author": "Quốc Bảo",
+    "body": "Mong có thêm bài về các phiên bản phim chuyển thể so với nguyên tác.",
+    "created_at": 1798254000000,
+    "likes": 0,
+    "dislikes": 4
+   }
+  ]
+ },
+ {
+  "id": "tam-quoc-bay-phan-thuc",
+  "title": "Tam Quốc Diễn Nghĩa: Bảy phần thực, ba phần hư",
+  "subtitle": "Đọc La Quán Trung bên cạnh lịch sử, để thấy tiểu thuyết đã làm gì với sự thật.",
+  "author": "Thu Giang",
+  "published_at": 1797469200000,
+  "body": "Người ta thường nói *Tam Quốc Diễn Nghĩa* có \"bảy phần thực, ba phần hư\". Câu nói ấy vừa khen vừa nhắc: bộ tiểu thuyết của La Quán Trung bám rất sát lịch sử thời Tam Quốc, nhưng chính ba phần hư cấu mới làm nên những nhân vật mà người đọc nhớ mãi.\n\n## Câu mở đầu nổi tiếng\n\n> Thế cuộc chia lâu ắt hợp, hợp lâu ắt chia.\n\nMột câu tóm cả triết lý lịch sử của tác phẩm. Nhà Hán suy, thiên hạ chia ba thành Ngụy, Thục, Ngô, rồi cuối cùng lại thống nhất về nhà Tấn. Không ai thắng mãi.\n\n## Những điều tiểu thuyết thêm vào\n\nLịch sử chính thức của thời kỳ này là *Tam Quốc Chí* của Trần Thọ, ngắn gọn và khô. La Quán Trung dựa vào đó, cộng với các truyện kể dân gian lưu truyền hàng trăm năm, để dựng nên những cảnh mà ta tưởng như đã xảy ra:\n\n- Lời thề kết nghĩa ở vườn đào của Lưu Bị, Quan Vũ, Trương Phi.\n- Gia Cát Lượng dùng thuyền cỏ mượn tên của Tào Tháo.\n- Gia Cát Lượng lập đàn cầu gió đông trước trận Xích Bích.\n\nNhững cảnh ấy có thể không đúng với sử sách, nhưng chúng đúng với cách người đời sau muốn nhớ về các nhân vật.\n\n## Tào Tháo có thật sự gian hùng?\n\nTrong tiểu thuyết, Tào Tháo là gian hùng, Lưu Bị là nhân quân. Lịch sử phức tạp hơn nhiều: Tào Tháo là một nhà quân sự, chính trị và nhà thơ tài năng. Đọc *Tam Quốc* hôm nay, bạn có thể vừa thưởng thức câu chuyện, vừa tự hỏi vì sao người kể lại chọn đứng về phía nhà Thục.\n\nỞ Việt Nam, bản dịch của Phan Kế Bính đã làm cho nhiều thế hệ thuộc lòng những câu như \"Lưu Bị khóc\", \"Tào Tháo đa nghi\". Bộ sách có sẵn trong thư viện của ứng dụng.",
+  "cover_file": "tam-quoc-dien-nghia.jpg",
+  "featured": true,
+  "comments": [
+   {
+    "author": "Gia Huy",
+    "body": "\"Bảy thực ba hư\" là cách tóm gọn hay nhất mình từng đọc về Tam Quốc.",
+    "created_at": 1797494400000,
+    "likes": 60,
+    "dislikes": 35
+   },
+   {
+    "author": "Mộc Lan",
+    "body": "Phần đối chiếu với Tam Quốc Chí của Trần Thọ rất bổ ích.",
+    "created_at": 1797548400000,
+    "likes": 8,
+    "dislikes": 0
+   },
+   {
+    "author": "Thu Giang",
+    "body": "Cảm ơn bạn. Trận Xích Bích là chỗ hư cấu nhiều nhất, có dịp mình sẽ viết riêng.",
+    "created_at": 1797559200000,
+    "likes": 2,
+    "dislikes": 1
+   }
+  ]
+ },
+ {
+  "id": "thuy-hu-luong-son-bac",
+  "title": "Thủy Hử và câu hỏi ai mới là \"người tốt\"",
+  "subtitle": "Một trăm lẻ tám hảo hán Lương Sơn Bạc không phải ai cũng là anh hùng.",
+  "author": "Đinh Mặc",
+  "published_at": 1796864400000,
+  "body": "*Thủy Hử* kể chuyện một trăm lẻ tám người, ba mươi sáu sao Thiên Cương và bảy mươi hai sao Địa Sát, lần lượt bị dồn vào đường cùng rồi tụ nghĩa ở Lương Sơn Bạc dưới ngọn cờ \"Thay trời hành đạo\". Đọc lúc nhỏ, ta nhớ những cảnh oai hùng. Đọc lại khi lớn, ta bắt đầu thấy khó chịu, và chính cảm giác ấy làm cuốn sách đáng đọc.\n\n## Bị bức lên Lương Sơn\n\nNhiều nhân vật vốn là người lương thiện. Lâm Xung là giáo đầu cấm quân, bị quan trên hãm hại chỉ vì vợ anh bị kẻ có quyền nhòm ngó. Võ Tòng đánh chết hổ ở đồi Cảnh Dương, được phong chức, rồi vì báo thù cho anh mà phải đi đày. Những câu chuyện này cho thấy một xã hội nơi người tử tế không có chỗ đứng.\n\n## Nhưng không phải ai cũng đáng khen\n\nCũng trong sách, có hảo hán giết người vô tội, có người ăn thịt người ở quán rượu, có những cuộc tàn sát mà người kể vẫn thuật lại bằng giọng hào hứng. Đọc *Thủy Hử* hôm nay, ta không cần đồng tình với tất cả. Ta chỉ cần nhận ra rằng tác phẩm phản ánh cả lòng căm phẫn chính đáng lẫn sự bạo lực mà lòng căm phẫn ấy có thể sinh ra.\n\n## Chiêu an\n\nPhần cuối, Tống Giang nhận chiêu an của triều đình và dẫn anh em đi đánh dẹp cho chính triều đình ấy. Họ chết dần từng người. Một kết thúc buồn và đầy mâu thuẫn, để lại câu hỏi mà mỗi thế hệ người đọc lại trả lời theo cách riêng.",
+  "cover_file": "thuy-hu.jpg",
+  "comments": [
+   {
+    "author": "Thanh Trúc",
+    "body": "Câu hỏi ai là người tốt trong Thủy Hử làm mình nghĩ mãi.",
+    "created_at": 1796900400000,
+    "likes": 17,
+    "dislikes": 3
+   },
+   {
+    "author": "Tùng Lâm",
+    "body": "Tống Giang chịu chiêu an luôn là đoạn gây tranh cãi nhất.",
+    "created_at": 1796983200000,
+    "likes": 24,
+    "dislikes": 2
+   }
+  ]
+ },
+ {
+  "id": "hoang-le-quang-trung",
+  "title": "Hoàng Lê Nhất Thống Chí và mùa xuân Kỷ Dậu",
+  "subtitle": "Cách một gia đình nho sĩ ghi lại những năm biến động nhất cuối thế kỷ mười tám.",
+  "author": "Thu Giang",
+  "published_at": 1796259600000,
+  "body": "*Hoàng Lê Nhất Thống Chí* là một tiểu thuyết lịch sử chương hồi viết bằng chữ Hán, gồm mười bảy hồi. Tác phẩm thường được ghi là của Ngô gia văn phái, tức nhóm tác giả trong dòng họ Ngô Thì ở làng Tả Thanh Oai. Tương truyền Ngô Thì Chí viết bảy hồi đầu, Ngô Thì Du viết bảy hồi tiếp theo, và những hồi cuối do người khác trong họ viết nối.\n\n## Một cuốn sách viết từ trong biến cố\n\nĐiều đặc biệt nhất của tác phẩm là các tác giả sống cùng thời với những sự kiện họ kể. Họ không viết về một quá khứ xa xôi như La Quán Trung viết về thời Tam Quốc. Họ viết về chính những gì họ và cha anh mình chứng kiến: chúa Trịnh suy tàn, kiêu binh làm loạn, quân Tây Sơn ra Bắc, vua Lê Chiêu Thống chạy sang cầu viện nhà Thanh.\n\nVì vậy, đọc tác phẩm là đọc một tài liệu vừa có giá trị văn chương vừa có giá trị lịch sử. Tất nhiên, người viết cũng có lập trường. Dòng họ Ngô Thì là những nho sĩ trung thành với nhà Lê, và tên sách, \"Hoàng Lê nhất thống\", nghĩa là nhà Lê thống nhất, cho thấy điều đó.\n\n## Nghịch lý của hồi thứ mười bốn\n\nHồi thứ mười bốn kể chuyện Nguyễn Huệ lên ngôi hoàng đế, lấy niên hiệu Quang Trung, rồi tiến quân thần tốc ra Bắc đánh tan hai mươi vạn quân Thanh vào dịp Tết Kỷ Dậu năm 1789. Đây là đoạn nổi tiếng nhất, được trích vào sách giáo khoa nhiều thế hệ.\n\nĐiều đáng suy nghĩ là: các tác giả đứng về phía nhà Lê, tức là đối địch với Tây Sơn. Vậy mà họ vẫn viết về Quang Trung như một người anh hùng. Ông mưu lược, quyết đoán, biết dùng người, nhìn xa trông rộng. Trước khi xuất quân, ông đã tính đến cả chuyện ngoại giao với nhà Thanh sau chiến thắng.\n\n### Sự thật mạnh hơn lập trường\n\nĐây là lúc người viết sử đặt sự thật lên trên tình cảm của mình. Họ không thể phủ nhận những gì đã thấy. Chiến thắng của Quang Trung quá rõ ràng, quá lớn lao, đến mức ngay cả những người không ủng hộ ông cũng phải ghi lại một cách khâm phục. Đó cũng là lý do tác phẩm có sức thuyết phục.\n\n### Hai cách thua\n\nĐặt cạnh hình ảnh Quang Trung là hai cảnh thất bại. Tôn Sĩ Nghị, tướng nhà Thanh, sợ mất mật, không kịp mặc áo giáp, nhảy lên ngựa chạy trốn. Vua Lê Chiêu Thống cùng mấy bề tôi cướp thuyền dân để qua sông, mấy ngày không ăn, đuổi theo Tôn Sĩ Nghị sang đất Thanh.\n\nCác tác giả không giấu nỗi xót xa trước số phận vị vua mà mình trung thành. Nhưng họ cũng không né tránh sự thật rằng một ông vua đi cầu ngoại bang để giữ ngai vàng thì sẽ có kết cục nhục nhã. Giọng văn khi thì lạnh lùng, khi thì ngậm ngùi, cho thấy cuộc giằng co bên trong những người cầm bút.\n\n## Nghệ thuật kể chuyện\n\nLà tiểu thuyết chương hồi, mỗi hồi mở đầu bằng hai câu đối tóm tắt nội dung và kết thúc bằng lời hẹn \"chưa biết sau thế nào, hãy xem hồi sau sẽ rõ\". Nhưng khác với nhiều tiểu thuyết chương hồi khác, *Hoàng Lê Nhất Thống Chí* có rất ít yếu tố hoang đường. Các tác giả kể bằng sự kiện, bằng lời nói và hành động của nhân vật, với nhịp điệu nhanh ở những đoạn hành quân và chậm lại ở những đoạn tâm trạng.\n\nCó những chi tiết nhỏ mà rất sống: lời dụ tướng sĩ của Quang Trung trước khi ra quân, cách quân Tây Sơn ghép ba người một cáng để đi liên tục không nghỉ, cảnh quân Thanh giẫm đạp lên nhau qua cầu phao rồi cầu đứt. Chính những chi tiết ấy khiến người đọc thấy như đang có mặt.\n\n## Giá trị của một cuốn sách viết tập thể\n\nMột tác phẩm do nhiều người trong một dòng họ viết nối nhau qua nhiều năm dễ bị rời rạc. Thật ra, đọc kỹ cũng thấy giọng văn giữa các phần có chỗ khác nhau, có đoạn chi tiết, có đoạn tóm lược. Nhưng chính sự khác nhau ấy lại phản ánh thời gian: những người viết sau đã biết kết cục mà người viết trước chưa biết. Họ nhìn lại cùng một chuỗi sự kiện từ những thời điểm khác nhau, và cuốn sách vì thế giống như một cuốn biên niên được ghi chép bởi nhiều thế hệ cùng chung một mối quan tâm đến vận nước.\n\n## Đọc gì khi mới bắt đầu\n\nNếu bạn chưa từng đọc tiểu thuyết chương hồi, hãy bắt đầu từ hồi thứ mười bốn. Đó là đoạn có nhịp nhanh nhất, kịch tính nhất. Sau đó quay lại đọc từ hồi đầu để hiểu vì sao đất nước đi đến tình cảnh ấy.\n\nMột gợi ý khác là đọc cùng một tấm bản đồ. Đường hành quân từ Phú Xuân ra Nghệ An, Tam Điệp, rồi Ngọc Hồi, Đống Đa sẽ trở nên rõ ràng hơn nhiều khi bạn thấy khoảng cách thật trên bản đồ, và bạn sẽ hiểu vì sao người đương thời gọi đó là cuộc hành quân thần tốc.\n\nNếu muốn đi xa hơn, bạn có thể đọc thêm những bài viết về Quang Trung trong các sách sử, rồi so sánh với cách tiểu thuyết kể lại. Bạn sẽ thấy nhiều chi tiết trùng khớp, nhưng cũng có những chỗ tiểu thuyết kể sinh động hơn, thêm lời thoại, thêm cảm xúc. Đó là sự khác biệt giữa sử và văn: sử ghi lại điều đã xảy ra, còn văn giúp ta cảm được điều đã xảy ra. Một cuốn sách làm được cả hai việc ấy như *Hoàng Lê Nhất Thống Chí* không có nhiều trong văn học trung đại.\n\n---\n\nHơn hai trăm năm sau, mùa xuân Kỷ Dậu vẫn được nhắc đến mỗi dịp Tết. Một phần công lao thuộc về những người nho sĩ họ Ngô đã đủ trung thực để ghi lại chiến công của người mà họ vốn không đứng cùng phía.",
+  "cover_file": "hoang-le-nhat-thong-chi.jpg",
+  "comments": [
+   {
+    "author": "Quốc Bảo",
+    "body": "Đọc đoạn hành quân thần tốc mùa xuân Kỷ Dậu mà thấy hào khí.",
+    "created_at": 1796317200000,
+    "likes": 3,
+    "dislikes": 0
+   }
+  ]
+ },
+ {
+  "id": "hong-cat-dong-truyen",
+  "title": "Hồng Cát Đồng, người con không được gọi cha là cha",
+  "subtitle": "Nỗi đau của thân phận con vợ lẽ trong một tác phẩm thường được xem là tiểu thuyết chữ Hangul đầu tiên.",
+  "author": "Đinh Mặc",
+  "published_at": 1796518800000,
+  "body": "\"Có cha mà không được gọi là cha, có anh mà không được gọi là anh.\" Lời than của Hồng Cát Đồng, tên Hàn là Hong Gildong, đã trở thành câu nói nổi tiếng nhất của văn học cổ điển Triều Tiên.\n\n## Một thân phận bị khóa chặt\n\nCát Đồng là con của một vị quan với người thiếp. Dưới chế độ Triều Tiên thời ấy, con của vợ lẽ không được dự thi làm quan, không được thừa hưởng địa vị của cha. Dù tài giỏi đến đâu, cánh cửa cũng đã đóng từ lúc sinh ra.\n\n## Từ nỗi đau đến hành động\n\nCát Đồng rời nhà, thu phục một nhóm cướp, lập ra Hoạt Bần Đảng, nghĩa là đảng cứu giúp người nghèo. Họ lấy của cải của quan lại tham nhũng để chia cho dân. Cuối truyện, Cát Đồng vượt biển lập nên vương quốc Luật Đảo, nơi chàng có thể sống theo lý tưởng của mình.\n\n## Tác giả và tranh luận\n\nTác phẩm thường được cho là của Hứa Quân, tên Hàn là Heo Gyun, một trí thức đầu thế kỷ mười bảy có tư tưởng cải cách và cuối cùng bị xử tử. Giới nghiên cứu ngày nay vẫn còn tranh luận về tác giả và niên đại của bản truyện còn lại. Dù vậy, câu chuyện về người con thứ khao khát công bằng vẫn được người Hàn yêu mến như một Robin Hood của riêng họ.",
+  "cover_file": "hong-cat-dong-truyen.jpg",
+  "comments": [
+   {
+    "author": "Hoài An",
+    "body": "Không biết Hồng Cát Đồng truyện trước đây, giờ đã thêm vào danh sách đọc.",
+    "created_at": 1796536800000,
+    "likes": 0,
+    "dislikes": 0
+   },
+   {
+    "author": "Bích Ngọc",
+    "body": "Chi tiết không được gọi cha là cha nghe đau lòng mà sâu sắc.",
+    "created_at": 1796587200000,
+    "likes": 41,
+    "dislikes": 9
+   }
+  ]
+ },
+ {
+  "id": "doc-cham-thoi-man-hinh",
+  "title": "Đọc chậm trong thời màn hình",
+  "subtitle": "Vài thói quen nhỏ giúp tôi đọc được những cuốn sách dày mà không bỏ dở.",
+  "author": "Minh Triết",
+  "published_at": 1795827600000,
+  "body": "Tôi từng nghĩ mình không còn đọc được sách dài. Đọc vài trang là tay đã với lấy điện thoại. Rồi tôi nhận ra vấn đề không nằm ở sự tập trung, mà ở cách tôi đọc.\n\n## Đặt một câu hỏi trước khi mở sách\n\nTrước khi đọc *Tam Quốc*, tôi tự hỏi: vì sao Lưu Bị thua? Câu hỏi ấy biến cuộc đọc thành một cuộc đi tìm. Mỗi chương đều có thể chứa một mảnh câu trả lời.\n\n## Đọc ít, nhưng mỗi ngày\n\n- Mười lăm phút mỗi tối, cùng một giờ.\n- Dừng ở giữa một đoạn hay, để hôm sau muốn đọc tiếp.\n- Không ép mình đọc hết một cuốn không hợp.\n\n## Viết lại một câu\n\nSau mỗi buổi đọc, tôi chép một câu mình thích vào ghi chú. Sau vài tháng, những câu ấy thành một cuốn sổ nhỏ của riêng mình, và nhiều câu trong đó trở thành bài viết như bài này.\n\n> Đọc chậm không phải là đọc ít đi. Đọc chậm là để những gì mình đọc ở lại lâu hơn."
+ },
+ {
+  "id": "nam-cuon-dau-tien",
+  "title": "Năm cuốn nên mở đầu tiên trong thư viện",
+  "subtitle": "Một lộ trình nhẹ nhàng cho người mới làm quen với văn học cổ điển Đông Á.",
+  "author": "Ban biên tập Tàng Kinh Các",
+  "published_at": 1796086800000,
+  "body": "Thư viện của Tàng Kinh Các có những tác phẩm từ Việt Nam, Trung Quốc và Triều Tiên. Nếu bạn chưa biết bắt đầu từ đâu, đây là thứ tự chúng tôi gợi ý.\n\n1. **Truyền Kỳ Mạn Lục**: mỗi truyện ngắn, đọc một truyện mỗi tối là vừa.\n2. **Hồng Cát Đồng Truyện**: cốt truyện nhanh, nhân vật dễ thương, như một truyện phiêu lưu.\n3. **Truyện Kiều**: đọc chậm, đọc thành tiếng, và đọc kèm loạt bài *Đọc chậm Truyện Kiều* ngay trong mục này.\n4. **Tây Du Ký**: dài nhưng vui, hợp để đọc vài hồi mỗi tuần.\n5. **Hoàng Lê Nhất Thống Chí**: bắt đầu từ hồi thứ mười bốn rồi quay lại từ đầu.\n\n## Sau năm cuốn\n\nKhi đã quen với giọng văn cổ, bạn có thể thử *Tam Quốc Diễn Nghĩa*, *Thủy Hử* và *Kim Ngao Tân Thoại*. Đọc *Kim Ngao Tân Thoại* ngay sau *Truyền Kỳ Mạn Lục* sẽ cho bạn một trải nghiệm thú vị: hai người anh em xa cùng kể chuyện ma bằng chữ Hán.\n\n---\n\nĐọc xong cuốn nào, hãy viết vài dòng cảm nhận trong mục Bài viết. Bài của bạn có thể là cánh cửa đầu tiên cho một người đọc khác.",
+  "cover_file": "truyen-ky-man-luc.jpg",
+  "featured": true,
+  "comments": [
+   {
+    "author": "Mộc Lan",
+    "body": "Mình bắt đầu từ Truyền Kỳ Mạn Lục theo gợi ý, quả thật dễ vào.",
+    "created_at": 1796151600000,
+    "likes": 5,
+    "dislikes": 7
+   },
+   {
+    "author": "Tùng Lâm",
+    "body": "Danh sách gọn mà đủ các nền văn học. Cảm ơn ban biên tập.",
+    "created_at": 1796245200000,
+    "likes": 1,
+    "dislikes": 0
+   }
+  ]
+ }
+]

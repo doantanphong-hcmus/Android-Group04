@@ -697,6 +697,18 @@ class PaymentFragment : BottomSheetDialogFragment() {
             order.product.book?.let { openBook(it.slug) }
         }
         body
+            .paymentButton(getString(R.string.payment_invoice_export)) {
+                if (!childFragmentManager.isStateSaved &&
+                    childFragmentManager.findFragmentByTag("payment_invoice") == null
+                ) {
+                    PaymentInvoiceDialog.newInstance(order.reference).show(childFragmentManager, "payment_invoice")
+                }
+            }.apply {
+                backgroundTintList = null
+                setBackgroundResource(R.drawable.bg_library_outline_button)
+                setTextColor(ContextCompat.getColor(context, R.color.profile_accent))
+                elevation = 0f
+            }
         card.alpha = 0f
         card.translationY = context.paymentDp(8).toFloat()
         card

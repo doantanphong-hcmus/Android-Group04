@@ -581,6 +581,17 @@
     <string name="payment_total_label">결제 금액</string>
     <string name="payment_balance_label">현재 잔액</string>
     <string name="payment_balance_after">결제 후 잔액</string>
+    <string name="payment_invoice_export">영수증 보기</string>
+    <string name="payment_invoice_title">결제 영수증</string>
+    <string name="payment_invoice_print">PDF 저장 / 인쇄</string>
+    <string name="payment_invoice_notice">거래 확인서이며 전자 세금계산서를 대체하지 않습니다.</string>
+    <string name="payment_invoice_item">상품 / 서비스</string>
+    <string name="payment_invoice_quantity">수량</string>
+    <string name="payment_invoice_unit_price">단가</string>
+    <string name="payment_invoice_line_total">금액</string>
+    <string name="payment_invoice_method">계정 잔액으로 결제</string>
+    <string name="payment_invoice_error">완료된 거래만 영수증을 발급할 수 있습니다.</string>
+    <string name="payment_invoice_print_error">인쇄를 시작할 수 없습니다. 다시 시도해 주세요.</string>
     <string name="wallet_ornate_title">잔액 충전</string>
     <string name="wallet_transfer_reference">거래 번호</string>
     <string name="wallet_scan_to_top_up">QR 코드를 스캔해 충전하세요</string>

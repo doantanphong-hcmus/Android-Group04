@@ -581,6 +581,17 @@
     <string name="payment_total_label">お支払い</string>
     <string name="payment_balance_label">現在の残高</string>
     <string name="payment_balance_after">お支払い後の残高</string>
+    <string name="payment_invoice_export">領収書を表示</string>
+    <string name="payment_invoice_title">お支払い明細</string>
+    <string name="payment_invoice_print">PDF保存 / 印刷</string>
+    <string name="payment_invoice_notice">取引の受領記録です。電子税務請求書の代わりにはなりません。</string>
+    <string name="payment_invoice_item">商品・サービス</string>
+    <string name="payment_invoice_quantity">数量</string>
+    <string name="payment_invoice_unit_price">単価</string>
+    <string name="payment_invoice_line_total">金額</string>
+    <string name="payment_invoice_method">アカウント残高からのお支払い</string>
+    <string name="payment_invoice_error">取引が完了してから明細を発行できます。</string>
+    <string name="payment_invoice_print_error">印刷を開始できません。もう一度お試しください。</string>
     <string name="wallet_ornate_title">残高チャージ</string>
     <string name="wallet_transfer_reference">取引番号</string>
     <string name="wallet_scan_to_top_up">コードを読み取ってチャージ</string>

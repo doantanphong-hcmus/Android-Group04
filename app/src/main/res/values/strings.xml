@@ -609,6 +609,17 @@
     <string name="payment_total_label">Thanh toán</string>
     <string name="payment_balance_label">Số dư hiện tại</string>
     <string name="payment_balance_after">Số dư sau thanh toán</string>
+    <string name="payment_invoice_export">Xuất hóa đơn</string>
+    <string name="payment_invoice_title">Biên nhận thanh toán</string>
+    <string name="payment_invoice_print">Lưu PDF / In</string>
+    <string name="payment_invoice_notice">Biên nhận giao dịch, không thay thế hóa đơn điện tử.</string>
+    <string name="payment_invoice_item">Tên hàng hóa / dịch vụ</string>
+    <string name="payment_invoice_quantity">SL</string>
+    <string name="payment_invoice_unit_price">Đơn giá</string>
+    <string name="payment_invoice_line_total">Thành tiền</string>
+    <string name="payment_invoice_method">Thanh toán bằng số dư tài khoản</string>
+    <string name="payment_invoice_error">Chỉ có thể xuất biên nhận khi giao dịch đã được xác nhận thành công.</string>
+    <string name="payment_invoice_print_error">Chưa thể mở chức năng in. Vui lòng thử lại.</string>
     <string name="wallet_ornate_title">Nạp ngân lượng</string>
     <string name="wallet_transfer_reference">Mã giao dịch</string>
     <string name="wallet_scan_to_top_up">Quét mã để nạp ngân lượng</string>

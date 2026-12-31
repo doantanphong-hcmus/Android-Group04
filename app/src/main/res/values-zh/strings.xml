@@ -581,6 +581,17 @@
     <string name="payment_total_label">支付金额</string>
     <string name="payment_balance_label">当前余额</string>
     <string name="payment_balance_after">支付后余额</string>
+    <string name="payment_invoice_export">查看收据</string>
+    <string name="payment_invoice_title">付款收据</string>
+    <string name="payment_invoice_print">保存PDF / 打印</string>
+    <string name="payment_invoice_notice">本凭证为交易记录，不能替代电子税务发票。</string>
+    <string name="payment_invoice_item">商品 / 服务名称</string>
+    <string name="payment_invoice_quantity">数量</string>
+    <string name="payment_invoice_unit_price">单价</string>
+    <string name="payment_invoice_line_total">金额</string>
+    <string name="payment_invoice_method">使用账户余额支付</string>
+    <string name="payment_invoice_error">交易确认完成后才能导出收据。</string>
+    <string name="payment_invoice_print_error">暂时无法启动打印，请重试。</string>
     <string name="wallet_ornate_title">充值银两</string>
     <string name="wallet_transfer_reference">交易编号</string>
     <string name="wallet_scan_to_top_up">扫码充值银两</string>

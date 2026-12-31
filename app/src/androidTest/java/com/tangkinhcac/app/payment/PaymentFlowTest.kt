@@ -31,6 +31,7 @@ import com.tangkinhcac.app.feature.library.IsbnReviewDialog
 import com.tangkinhcac.app.feature.library.IsbnScannerDialog
 import com.tangkinhcac.app.feature.library.LibraryFragment
 import com.tangkinhcac.app.feature.payment.PaymentFragment
+import com.tangkinhcac.app.feature.payment.PaymentInvoiceDialog
 import com.tangkinhcac.app.feature.payment.paymentQr
 import com.tangkinhcac.app.feature.payment.vnd
 import org.junit.Assert.assertEquals
@@ -343,6 +344,43 @@ class PaymentFlowTest {
                 waitUntil { assertText(scenario, R.string.payment_purchase_success) }
                 assertEquals(1, fixture.creates.get())
                 screenshot(scenario, "payment-paid.png")
+                click(scenario, R.string.payment_invoice_export)
+                waitUntil {
+                    scenario.onActivity { activity ->
+                        val home =
+                            activity.supportFragmentManager
+                                .findFragmentById(R.id.main_nav_host)
+                                ?.childFragmentManager
+                                ?.fragments
+                                ?.filterIsInstance<HomeFragment>()
+                                ?.first()
+                        val payment =
+                            checkNotNull(home)
+                                .childFragmentManager
+                                .findFragmentByTag(PaymentFragment.WALLET_DIALOG) as PaymentFragment
+                        val invoice =
+                            payment.childFragmentManager.findFragmentByTag(
+                                "payment_invoice",
+                            ) as? PaymentInvoiceDialog
+                        val root = checkNotNull(invoice).requireDialog().window?.decorView
+                        val web =
+                            checkNotNull(
+                                find(checkNotNull(root)) { it is android.webkit.WebView },
+                            ) as android.webkit.WebView
+                        assertTrue(web.contentHeight > 0)
+                        assertTrue(!web.settings.javaScriptEnabled && !web.settings.allowFileAccess)
+                        assertTrue(!web.settings.allowContentAccess && web.settings.blockNetworkLoads)
+                        val print =
+                            find(root) {
+                                it is Button &&
+                                    it.text.toString() == context.getString(R.string.payment_invoice_print)
+                            }
+                        assertTrue(checkNotNull(print).isEnabled)
+                        checkNotNull(
+                            find(root) { it.contentDescription == context.getString(R.string.social_close) },
+                        ).performClick()
+                    }
+                }
                 click(scenario, R.string.payment_open_purchase)
                 waitUntil { assertText(scenario, R.string.payment_access_owned) }
                 scenario.onActivity {

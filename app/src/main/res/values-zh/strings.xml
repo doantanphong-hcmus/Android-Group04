@@ -594,6 +594,7 @@
     <string name="payment_invoice_print_error">暂时无法启动打印，请重试。</string>
     <string name="community_follow_author">关注%1$s</string>
     <string name="community_author_followed">已关注%1$s</string>
+    <string name="community_post_photo">帖子图片 %1$d / %2$d</string>
     <string name="reading_note_title">摘录笔记</string>
     <string name="reading_note_cancel">取消</string>
     <string name="reading_note_save">保存笔记</string>

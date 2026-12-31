@@ -38,12 +38,15 @@ internal fun Fragment.communityPostView(
     card.findViewById<TextView>(R.id.community_post_content).text = post.body
     card.findViewById<View>(R.id.community_post_more)?.setOnClickListener { more() }
     val images = card.findViewById<LinearLayout>(R.id.community_post_images)
-    post.images.forEach { image ->
+    post.images.forEachIndexed { index, image ->
         val thumbnail =
-            ImageView(requireContext()).apply {
-                layoutParams = LinearLayout.LayoutParams(-1, dp(180)).apply { bottomMargin = dp(6) }
-                scaleType = ImageView.ScaleType.CENTER_CROP
-                contentDescription = getString(R.string.community_create_selected_photo)
+            CommunityPostImageView(requireContext()).apply {
+                layoutParams =
+                    LinearLayout.LayoutParams(-1, -2).apply {
+                        topMargin = dp(8)
+                        bottomMargin = dp(2)
+                    }
+                contentDescription = getString(R.string.community_post_photo, index + 1, post.images.size)
                 setOnClickListener { showCommunityImage(image.url) }
             }
         communityImage(thumbnail, image.url)

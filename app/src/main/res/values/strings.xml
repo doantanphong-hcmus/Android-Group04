@@ -622,6 +622,7 @@
     <string name="payment_invoice_print_error">Chưa thể mở chức năng in. Vui lòng thử lại.</string>
     <string name="community_follow_author">Theo dõi %1$s</string>
     <string name="community_author_followed">Đang theo dõi %1$s</string>
+    <string name="community_post_photo">Ảnh trong bài viết (%1$d / %2$d)</string>
     <string name="reading_note_title">Ghi chú đoạn trích</string>
     <string name="reading_note_cancel">Hủy</string>
     <string name="reading_note_save">Lưu ghi chú</string>

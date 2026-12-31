@@ -15,6 +15,61 @@
         <item name="cornerSize">14dp</item>
     </style>
 
+    <style name="ShapeAppearanceOverlay_TangKinhCac_Article">
+        <item name="cornerSize">6dp</item>
+    </style>
+
+    <style name="ArticleChip">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginEnd">8dp</item>
+        <item name="android:minHeight">40dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:background">@drawable/bg_library_chip</item>
+        <item name="android:fontFamily">serif</item>
+        <item name="android:textColor">@color/library_text_primary</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="ArticleAvatar">
+        <item name="android:gravity">center</item>
+        <item name="android:fontFamily">serif</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:importantForAccessibility">no</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textColor">@android:color/white</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- The count sits beside the icon; rows stay compact, so the hit area is 40dp tall and 48dp wide. -->
+    <style name="ArticleCommentAction">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">40dp</item>
+        <item name="android:minWidth">48dp</item>
+        <item name="android:minHeight">40dp</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:drawablePadding">6dp</item>
+        <item name="drawableTint">@color/library_text_secondary</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingStart">10dp</item>
+        <item name="android:paddingEnd">10dp</item>
+        <item name="android:textColor">@color/library_text_secondary</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <style name="ArticleTool">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:minWidth">48dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:fontFamily">serif</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:textColor">@color/library_text_primary</item>
+        <item name="android:textSize">17sp</item>
+    </style>
+
     <style name="RankingsSegmentOption">
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">match_parent</item>

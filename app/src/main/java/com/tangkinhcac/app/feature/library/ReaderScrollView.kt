@@ -12,9 +12,24 @@ class ReaderScrollView(
     attrs: AttributeSet?,
 ) : ScrollView(context, attrs) {
     var onPageTurn: ((Int) -> Unit)? = null
+    var hasActiveSelection: () -> Boolean = { false }
     private var startX = 0f
     private var startY = 0f
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
+
+    override fun onInterceptTouchEvent(event: MotionEvent): Boolean {
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+            startX = event.x
+            startY = event.y
+        }
+        // Selectable text consumes touches; intercept only a page swipe outside a text selection.
+        if (event.actionMasked == MotionEvent.ACTION_MOVE && !hasActiveSelection() && isPageSwipe(event)) return true
+        return super.onInterceptTouchEvent(event)
+    }
+
+    private fun isPageSwipe(event: MotionEvent): Boolean =
+        abs(event.x - startX) > 90 * resources.displayMetrics.density &&
+            abs(event.x - startX) > abs(event.y - startY)
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
         when (event.actionMasked) {
@@ -26,7 +41,7 @@ class ReaderScrollView(
             MotionEvent.ACTION_UP -> {
                 val distanceX = event.x - startX
                 val distanceY = event.y - startY
-                if (abs(distanceX) > 90 * resources.displayMetrics.density && abs(distanceX) > abs(distanceY)) {
+                if (!hasActiveSelection() && isPageSwipe(event)) {
                     onPageTurn?.invoke(if (distanceX < 0) 1 else -1)
                     return true
                 }

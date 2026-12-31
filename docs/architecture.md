@@ -36,7 +36,7 @@ flowchart LR
 - Library displays `LibraryFragment`: personal collection shortcuts and books owned by the current account.
   Owned books use `GET /me/library` through the existing payment ViewModel and repository, including pagination,
   loading, empty, and failure states. Opening a book still checks the server's content entitlement.
-- Download management, book bookmarks/favorites, playlists, and bundles currently show an
+- Download management, book favorites, playlists, and bundles currently show an
   explicit unavailable state because the published Guide has no collection-management APIs for these sections.
 - Reading and listening checkpoints are stored locally in Room, separately for each authenticated account,
   book, and mode. The session stores the account ID alongside its encrypted token; replacing or clearing the
@@ -45,11 +45,18 @@ flowchart LR
   ID, milliseconds, and speed. Active sessions checkpoint every five seconds and on chapter/transport changes
   or exit. Audio checkpoints are owned by the playback service, including background playback and stop/close.
   An application-owned writer preserves checkpoint order when a screen closes. Storage failures are visible
-  and later checkpoints can retry. Room migrates schema 1 to 2 without clearing the book cache.
+  and later checkpoints can retry. Room migrates schemas 1 and 2 to 3 without clearing existing data.
   Library History has Reading/Listening tabs, newest activity first, progress, completion, and resume actions,
   loading twenty entries at a time. Opening history still uses the normal server content access checks.
   Old unscoped reader preferences are not assigned to an account. History is device-local; there is no server
   synchronization or mock history. Clearing app data removes these checkpoints.
+- Reader text selection offers a note editor with the selected passage and optional commentary.
+  Notes persist in Room per account and appear in Library Bookmarks, newest first, twenty at a time.
+  Users can edit, delete with confirmation, or reopen the passage with a highlight. Navigation uses the
+  chapter's stable ID and character offset, checking the quote and relocating to its nearest exact match
+  within that chapter when text moves. A missing passage leaves the note intact and resumes normal reading
+  with a message. Content access still passes through the normal server entitlement check.
+  Notes are device-local, with no server synchronization; clearing app data removes them.
 - The expanded audiobook player hides the app navigation and mini player, including after rotation.
   Landscape driving mode places the cover beside large playback controls and keeps the Back button.
   The mini player shares the media session, supports seeking and available previous/next parts, and closes

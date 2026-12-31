@@ -182,7 +182,11 @@ class PaymentFlowTest {
                     waitUntil { assertText(scenario, R.string.personal_library_in_progress) }
                     scenario.recreate()
                     waitUntil { assertText(scenario, R.string.personal_library_in_progress) }
-                    click(scenario, R.string.payment_owned_books)
+                    scenario.onActivity {
+                        val back = it.findViewById<View>(R.id.library_back_to_collections)
+                        assertTrue(back.isShown)
+                        back.performClick()
+                    }
                     waitUntil {
                         scenario.onActivity { activity ->
                             assertNotNull(

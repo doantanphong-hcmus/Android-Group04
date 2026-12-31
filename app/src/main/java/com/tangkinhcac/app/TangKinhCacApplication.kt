@@ -4,6 +4,7 @@ import android.app.Application
 import android.os.Build
 import com.google.gson.Gson
 import com.tangkinhcac.app.data.local.LocalProgressRepository
+import com.tangkinhcac.app.data.local.LocalReadingNoteRepository
 import com.tangkinhcac.app.data.local.TangKinhCacDatabase
 import com.tangkinhcac.app.data.local.auth.AuthTokenStore
 import com.tangkinhcac.app.data.local.auth.KeystoreAuthTokenStore
@@ -24,6 +25,7 @@ import com.tangkinhcac.app.data.repository.IsbnLookupRepository
 import com.tangkinhcac.app.data.repository.PaymentRepository
 import com.tangkinhcac.app.data.repository.ProfileImageRepository
 import com.tangkinhcac.app.data.repository.ProgressRepository
+import com.tangkinhcac.app.data.repository.ReadingNoteRepository
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
@@ -64,6 +66,10 @@ class TangKinhCacApplication : Application() {
 
     val progressRepository: ProgressRepository by lazy {
         LocalProgressRepository(localDatabase.bookProgressDao(), authTokenStore, authRepository)
+    }
+
+    val readingNoteRepository: ReadingNoteRepository by lazy {
+        LocalReadingNoteRepository(localDatabase.readingNoteDao(), authTokenStore, progressRepository::accountId)
     }
 
     val profileImageRepository: ProfileImageRepository by lazy {

@@ -25,6 +25,7 @@ import androidx.navigation.fragment.findNavController
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.tangkinhcac.app.R
 import com.tangkinhcac.app.TangKinhCacApplication
+import com.tangkinhcac.app.feature.article.ArticleListFragment
 import com.tangkinhcac.app.feature.community.CommunityFragment
 import com.tangkinhcac.app.feature.community.openCommunityNotifications
 import com.tangkinhcac.app.feature.library.AudiobookFragment
@@ -309,9 +310,9 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         content.setBackgroundColor(
             ContextCompat.getColor(
                 requireContext(),
-                if (itemId ==
-                    R.id.navigation_library ||
-                    itemId == R.id.navigation_home
+                if (itemId == R.id.navigation_library ||
+                    itemId == R.id.navigation_home ||
+                    itemId == R.id.navigation_article
                 ) {
                     R.color.library_background
                 } else if (itemId ==
@@ -328,8 +329,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 R.id.navigation_home -> CatalogFragment()
                 R.id.navigation_community -> CommunityFragment()
                 R.id.navigation_library -> LibraryFragment()
-                R.id.navigation_profile -> ProfileFragment()
-                else -> EmptyTabFragment()
+                R.id.navigation_article -> ArticleListFragment()
+                else -> ProfileFragment()
             }
 
         childFragmentManager

@@ -329,8 +329,6 @@
     <string name="profile_tai_lai_ho_so">Tải lại hồ sơ</string>
     <string name="profile_xem_cong_khai">Xem công khai</string>
     <string name="profile_hoi_vien_thuong">Hội viên thường</string>
-    <string name="profile_dang_hoat_dong">Đang hoạt động</string>
-    <string name="profile_xem_quyen_loi">Xem quyền lợi</string>
     <string name="profile_cong_dong">Cộng đồng</string>
     <string name="profile_anh_xem_truoc">Ảnh xem trước</string>
     <string name="profile_ten_hien_thi">Tên hiển thị</string>
@@ -437,7 +435,7 @@
     <string name="payment_request_id">Mã hỗ trợ: %1$s</string>
     <string name="payment_error_auth">Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.</string>
     <string name="payment_error_network">Chưa kết nối được. Nếu đã chuyển khoản, đừng chuyển lại; kiểm tra đơn trong lịch sử.</string>
-    <string name="payment_error_disabled">Dịch vụ mua hàng đang tạm dừng. Bạn vẫn có thể xem nội dung đã có quyền truy cập.</string>
+    <string name="payment_error_disabled">Nạp tiền đang tạm dừng. Bạn vẫn có thể mua bằng số dư hiện có.</string>
     <string name="payment_error_owned">Bạn đã sở hữu sách này. Hãy mở sách trong tủ sách đã mua.</string>
     <string name="payment_error_not_for_sale">Sách này hiện không được bán lẻ.</string>
     <string name="payment_error_cancel">Đơn không còn có thể hủy. Hãy tải lại trạng thái.</string>
@@ -456,7 +454,6 @@
     <string name="payment_projected_dates">Dự kiến: %1$s – %2$s. Thời gian thực tế được chốt khi xác nhận thanh toán.</string>
     <string name="payment_vip_benefits" formatted="false">Đọc/nghe không giới hạn trong thư viện VIP và giảm 10% khi mua sách Premium. VIP không mở tất cả sách Premium.</string>
     <string name="payment_no_auto_renew">Không tự động gia hạn hay trừ tiền. Gia hạn còn VIP sẽ cộng tiếp thời gian; VIP hết hạn bắt đầu lại khi thanh toán được xác nhận.</string>
-    <string name="payment_create">Tạo đơn và xem mã VietQR</string>
     <string name="payment_vip_active">VIP đang hoạt động</string>
     <string name="payment_expires">Hết hạn: %1$s</string>
     <string name="payment_starts">Bắt đầu: %1$s</string>
@@ -481,15 +478,15 @@
     <string name="payment_verifying">Đang tiếp tục kiểm tra thông báo ngân hàng. Chưa xác nhận không có nghĩa là chuyển khoản thất bại.</string>
     <string name="payment_cancel">Hủy đơn chưa thanh toán</string>
     <string name="payment_cancel_confirm">Chỉ hủy nếu chưa chuyển tiền. Hủy đơn không hoàn lại khoản tiền đã chuyển; khoản đó cần hỗ trợ đối soát.</string>
-    <string name="payment_buy_again">Mua lại bằng đơn mới</string>
+    <string name="payment_buy_again">Thử lại bằng giao dịch mới</string>
     <string name="payment_buy_again_confirm">Chỉ tạo đơn mới nếu bạn chưa chuyển tiền cho đơn cũ. Nếu đã bị trừ tiền, hãy kiểm tra đơn cũ hoặc liên hệ hỗ trợ.</string>
     <string name="payment_list_price">Giá niêm yết: %1$s</string>
     <string name="payment_discount">Giảm giá: %1$s</string>
     <string name="payment_total">Thanh toán: %1$s</string>
     <string name="payment_refund_pending">Đang chờ hoàn tiền</string>
-    <string name="payment_refund_completed">Đã hoàn tiền</string>
+    <string name="payment_refund_completed">Đã hoàn tiền vào số dư tài khoản</string>
     <string name="payment_pending">Chờ xác nhận thanh toán</string>
-    <string name="payment_paid">Đã thanh toán và cấp quyền</string>
+    <string name="payment_paid">Giao dịch đã hoàn tất</string>
     <string name="payment_expired">Đơn đã hết hạn</string>
     <string name="payment_cancelled">Đơn đã hủy</string>
     <string name="payment_under_review">Đang chờ đối soát</string>
@@ -505,8 +502,6 @@
     <string name="community_composer_hint">Bạn đang nghĩ gì về một tác phẩm?</string>
     <string name="community_add_photo_content_description">Thêm ảnh</string>
     <string name="community_create_photo">Ảnh</string>
-    <string name="profile_account_heading">TÀI KHOẢN TÀNG KINH CÁC</string>
-    <string name="profile_account_identity_format">%1$s · Mã tài khoản %2$s</string>
     <string name="personal_library_subtitle">Góc đọc và nghe của riêng bạn</string>
     <string name="personal_library_history">Lịch sử</string>
     <string name="personal_library_downloads">Tải về</string>
@@ -591,4 +586,31 @@
     <string name="profile_following_posts">Bài viết từ người đang theo dõi</string>
     <string name="profile_social_retry">Chưa tải được số liệu theo dõi. Nhấn để thử lại</string>
     <string name="profile_social_count_pending" translatable="false">—</string>
+    <string name="wallet_title">Số dư tài khoản</string>
+    <string name="wallet_top_up">Nạp tiền</string>
+    <string name="wallet_available">Số dư khả dụng: %1$s</string>
+    <string name="wallet_purchase_note">Thanh toán bằng số dư tài khoản. Tiền chỉ được trừ khi bạn xác nhận mua.</string>
+    <string name="wallet_purchase_uncertain">Chưa xác nhận được kết quả mua. Thử lại giao dịch này để kiểm tra kết quả, hoặc xem lịch sử giao dịch.</string>
+    <string name="wallet_retry_purchase">Thử lại giao dịch</string>
+    <string name="wallet_top_up_title">Nạp tiền vào tài khoản</string>
+    <string name="wallet_top_up_success">Nạp tiền thành công</string>
+    <string name="wallet_top_up_uncertain">Chưa xác nhận được đơn nạp. Hãy kiểm tra lịch sử giao dịch trước khi tạo đơn khác.</string>
+    <string name="wallet_choose_amount">Chọn mệnh giá nạp</string>
+    <string name="wallet_top_up_confirm">Bạn có chắc muốn nạp %1$s vào tài khoản?</string>
+    <string name="wallet_top_up_disabled">Nạp tiền đang tạm dừng. Bạn vẫn có thể mua bằng số dư hiện có.</string>
+    <string name="wallet_insufficient">Số dư không đủ. Vui lòng nạp tiền rồi thử lại; giao dịch này chưa bị trừ tiền.</string>
+    <string name="wallet_request_reused">Không thể dùng lại giao dịch này cho sản phẩm khác. Vui lòng mở lại trang mua hàng.</string>
+    <string name="payment_unlock_book">Mở khóa sách</string>
+    <string name="payment_purchase_title">Xác nhận mở khóa</string>
+    <string name="payment_purchase_success">Mở khóa thành công</string>
+    <string name="payment_purchase_success_hint">Sách đã được thêm vào Bộ sưu tập của bạn.</string>
+    <string name="payment_price_label">Giá niêm yết</string>
+    <string name="payment_discount_label">Ưu đãi</string>
+    <string name="payment_total_label">Thanh toán</string>
+    <string name="payment_balance_label">Số dư hiện tại</string>
+    <string name="payment_balance_after">Số dư sau thanh toán</string>
+    <string name="wallet_ornate_title">Nạp ngân lượng</string>
+    <string name="wallet_transfer_reference">Mã giao dịch</string>
+    <string name="wallet_scan_to_top_up">Quét mã để nạp ngân lượng</string>
+    <string name="wallet_credit_after_payment">Ngân lượng sẽ được cộng khi thanh toán thành công.</string>
 </resources>

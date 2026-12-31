@@ -19,6 +19,7 @@ import com.tangkinhcac.app.R
 import com.tangkinhcac.app.TangKinhCacApplication
 import com.tangkinhcac.app.data.model.PaymentSelection
 import com.tangkinhcac.app.feature.home.HomeFragment
+import com.tangkinhcac.app.feature.payment.PaymentFragment
 import com.tangkinhcac.app.feature.payment.openPayment
 import com.tangkinhcac.app.feature.payment.paymentButton
 import com.tangkinhcac.app.feature.payment.paymentError
@@ -64,6 +65,9 @@ class BookDetailFragment : Fragment(R.layout.fragment_book_detail) {
         view.findViewById<View>(R.id.book_detail_back).setOnClickListener { parentFragmentManager.popBackStack() }
         view.findViewById<View>(R.id.book_detail_read).setOnClickListener { viewModel.refresh("read") }
         view.findViewById<View>(R.id.book_detail_listen).setOnClickListener { viewModel.refresh("listen") }
+        parentFragmentManager.setFragmentResultListener(PaymentFragment.WALLET_CHANGED, viewLifecycleOwner) { _, _ ->
+            viewModel.refresh()
+        }
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.state.collect { state ->
@@ -79,41 +83,80 @@ class BookDetailFragment : Fragment(R.layout.fragment_book_detail) {
                         panel.paymentButton(getString(R.string.payment_refresh)) { viewModel.refresh() }
                     }
                     val remote = state.book
+                    val locked = remote != null && !remote.canAccess
+                    view.findViewById<TextView>(R.id.book_detail_unlock).apply {
+                        if (locked && !isVisible) {
+                            alpha = 0f
+                            animate().alpha(1f).setDuration(180).start()
+                        }
+                        isVisible = locked
+                        isEnabled = remote != null &&
+                            (remote.isPurchasable || remote.book.accessLevel == "vip") &&
+                            !state.isLoading
+                        setText(
+                            if (remote?.isPurchasable == false && remote.book.accessLevel == "vip") {
+                                R.string.profile_hoi_vien_vip
+                            } else {
+                                R.string.payment_unlock_book
+                            },
+                        )
+                        setOnClickListener {
+                            remote?.let {
+                                if (it.isPurchasable) {
+                                    openPayment("quote", PaymentSelection(bookId = it.book.id))
+                                } else if (it.book.accessLevel == "vip") {
+                                    openPayment("vip")
+                                }
+                            }
+                        }
+                    }
                     view.findViewById<View>(R.id.book_detail_read).apply {
+                        isVisible = !locked
                         isEnabled = remote?.canAccess == true && remote.hasEpub && !state.isLoading
                         alpha = if (isEnabled) 1f else 0.4f
                     }
                     view.findViewById<View>(R.id.book_detail_listen).apply {
+                        isVisible = !locked
                         isEnabled = remote?.canAccess == true && remote.hasAudiobook && !state.isLoading
                         alpha = if (isEnabled) 1f else 0.4f
+                    }
+                    val status = view.findViewById<TextView>(R.id.book_detail_access_status)
+                    val statusLabel =
+                        when {
+                            remote == null -> null
+                            !remote.canAccess -> R.string.payment_access_locked
+                            remote.isOwned || remote.accessReason == "owned" -> R.string.payment_access_owned
+                            remote.accessReason == "free" -> R.string.payment_access_free
+                            remote.accessReason == "vip" -> R.string.payment_access_vip
+                            else -> null
+                        }
+                    status.isVisible = statusLabel != null
+                    statusLabel?.let { status.setText(it) }
+                    view.findViewById<TextView>(R.id.book_detail_purchase).apply {
+                        val price =
+                            remote?.let {
+                                if (it.accessReason == "vip") it.vipPriceVnd ?: it.priceVnd else it.priceVnd
+                            }
+                        isVisible =
+                            remote?.canAccess == true &&
+                            remote.isPurchasable &&
+                            !remote.isOwned &&
+                            price != null
+                        isEnabled = !state.isLoading
+                        if (price != null) text = getString(R.string.payment_buy_book, vnd(price))
+                        setOnClickListener {
+                            remote?.let { openPayment("quote", PaymentSelection(bookId = it.book.id)) }
+                        }
+                    }
+                    view.findViewById<View>(R.id.book_detail_vip).apply {
+                        isVisible = locked && remote?.isPurchasable == true && remote.book.accessLevel == "vip"
+                        isEnabled = !state.isLoading
+                        setOnClickListener { openPayment("vip") }
                     }
                     if (remote != null) {
                         view.findViewById<TextView>(R.id.book_detail_title).text = remote.book.title
                         view.findViewById<TextView>(R.id.book_detail_author).text = remote.author
                         view.findViewById<TextView>(R.id.book_detail_synopsis).text = remote.synopsis
-                        panel.addView(
-                            requireContext().paymentText(
-                                getString(
-                                    when (remote.accessReason) {
-                                        "owned" -> R.string.payment_access_owned
-                                        "free" -> R.string.payment_access_free
-                                        "vip" -> R.string.payment_access_vip
-                                        else -> R.string.payment_access_locked
-                                    },
-                                ),
-                            ),
-                        )
-                        if (remote.isPurchasable && !remote.isOwned) {
-                            remote.priceVnd?.let { price ->
-                                panel
-                                    .paymentButton(getString(R.string.payment_buy_book, vnd(price))) {
-                                        openPayment("quote", PaymentSelection(bookId = remote.book.id))
-                                    }.isEnabled = !state.isLoading
-                            }
-                        }
-                        if (remote.book.accessLevel == "vip") {
-                            panel.paymentButton(getString(R.string.profile_hoi_vien_vip)) { openPayment("vip") }
-                        }
                         state.openAction?.let { action ->
                             viewModel.consumeAction()
                             if (action == "read" && remote.hasEpub) {

@@ -302,8 +302,6 @@
     <string name="profile_tai_lai_ho_so">프로필 다시 불러오기</string>
     <string name="profile_xem_cong_khai">공개 보기</string>
     <string name="profile_hoi_vien_thuong">일반 회원</string>
-    <string name="profile_dang_hoat_dong">이용 중</string>
-    <string name="profile_xem_quyen_loi">혜택 보기</string>
     <string name="profile_cong_dong">커뮤니티</string>
     <string name="profile_anh_xem_truoc">사진 미리 보기</string>
     <string name="profile_ten_hien_thi">표시 이름</string>
@@ -410,7 +408,7 @@
     <string name="payment_request_id">지원 번호: %1$s</string>
     <string name="payment_error_auth">세션이 만료되었습니다. 다시 로그인해 주세요.</string>
     <string name="payment_error_network">연결할 수 없습니다. 송금했다면 다시 보내지 말고 주문 내역을 확인하세요.</string>
-    <string name="payment_error_disabled">구매 서비스가 일시 중단되었습니다. 이용 권한이 있는 콘텐츠는 계속 볼 수 있습니다.</string>
+    <string name="payment_error_disabled">충전이 일시 중단되었습니다. 기존 잔액으로는 구매할 수 있습니다.</string>
     <string name="payment_error_owned">이미 소유한 책입니다. 구매한 책에서 열어 주세요.</string>
     <string name="payment_error_not_for_sale">현재 개별 구매할 수 없는 책입니다.</string>
     <string name="payment_error_cancel">취소할 수 없는 주문입니다. 상태를 새로고침하세요.</string>
@@ -429,7 +427,6 @@
     <string name="payment_projected_dates">예상: %1$s – %2$s. 실제 기간은 결제 확인 시 정해집니다.</string>
     <string name="payment_vip_benefits" formatted="false">VIP 서재를 무제한 이용하고 Premium 도서 구매 시 10% 할인받습니다. 모든 Premium 도서가 포함되지는 않습니다.</string>
     <string name="payment_no_auto_renew">자동 갱신이나 출금은 없습니다. 유효한 VIP는 남은 기간에 추가되며 만료 후에는 결제 확인 시 시작합니다.</string>
-    <string name="payment_create">주문 생성 및 VietQR 보기</string>
     <string name="payment_vip_active">VIP 이용 중</string>
     <string name="payment_expires">만료: %1$s</string>
     <string name="payment_starts">시작: %1$s</string>
@@ -454,15 +451,15 @@
     <string name="payment_verifying">은행 알림을 계속 확인 중입니다. 미확인이 송금 실패를 뜻하지는 않습니다.</string>
     <string name="payment_cancel">미결제 주문 취소</string>
     <string name="payment_cancel_confirm">송금 전인 경우에만 취소하세요. 취소로 송금액이 환불되지 않으며 지원 확인이 필요합니다.</string>
-    <string name="payment_buy_again">새 주문으로 구매</string>
+    <string name="payment_buy_again">새 거래로 다시 시도</string>
     <string name="payment_buy_again_confirm">기존 주문에 송금하지 않은 경우에만 새 주문을 만드세요. 출금되었다면 기존 주문이나 지원을 확인하세요.</string>
     <string name="payment_list_price">정가: %1$s</string>
     <string name="payment_discount">할인: %1$s</string>
     <string name="payment_total">결제 금액: %1$s</string>
     <string name="payment_refund_pending">환불 대기 중</string>
-    <string name="payment_refund_completed">환불 완료</string>
+    <string name="payment_refund_completed">계정 잔액으로 환불되었습니다</string>
     <string name="payment_pending">결제 확인 대기</string>
-    <string name="payment_paid">결제 및 권한 부여 완료</string>
+    <string name="payment_paid">거래가 완료되었습니다</string>
     <string name="payment_expired">주문 만료</string>
     <string name="payment_cancelled">주문 취소됨</string>
     <string name="payment_under_review">입금 확인 중</string>
@@ -478,8 +475,6 @@
     <string name="community_composer_hint">작품에 대해 어떤 생각이 드나요?</string>
     <string name="community_add_photo_content_description">사진 추가</string>
     <string name="community_create_photo">사진</string>
-    <string name="profile_account_heading">탕킨각 계정</string>
-    <string name="profile_account_identity_format">%1$s · 계정 번호 %2$s</string>
     <string name="personal_library_subtitle">나만의 독서와 청취 공간</string>
     <string name="personal_library_history">기록</string>
     <string name="personal_library_downloads">다운로드</string>
@@ -563,4 +558,31 @@
     <string name="profile_following">팔로잉</string>
     <string name="profile_following_posts">팔로우 중인 사용자의 게시물</string>
     <string name="profile_social_retry">팔로우 정보를 불러올 수 없습니다. 눌러서 다시 시도하세요</string>
+    <string name="wallet_title">계정 잔액</string>
+    <string name="wallet_top_up">충전</string>
+    <string name="wallet_available">사용 가능한 잔액: %1$s</string>
+    <string name="wallet_purchase_note">계정 잔액으로 결제합니다. 구매를 확정하면 차감됩니다.</string>
+    <string name="wallet_purchase_uncertain">구매 결과를 확인하지 못했습니다. 같은 거래를 다시 시도하거나 거래 내역을 확인하세요.</string>
+    <string name="wallet_retry_purchase">거래 다시 시도</string>
+    <string name="wallet_top_up_title">계정 잔액 충전</string>
+    <string name="wallet_top_up_success">충전이 완료되었습니다</string>
+    <string name="wallet_top_up_uncertain">충전 주문을 확인하지 못했습니다. 새 주문 전에 거래 내역을 확인하세요.</string>
+    <string name="wallet_choose_amount">충전 금액 선택</string>
+    <string name="wallet_top_up_confirm">계정에 %1$s을 충전하시겠습니까?</string>
+    <string name="wallet_top_up_disabled">충전이 일시 중단되었습니다. 기존 잔액으로는 구매할 수 있습니다.</string>
+    <string name="wallet_insufficient">잔액이 부족합니다. 충전 후 다시 시도하세요. 이 거래에서는 금액이 차감되지 않았습니다.</string>
+    <string name="wallet_request_reused">이 거래를 다른 상품에 재사용할 수 없습니다. 구매 화면을 다시 여세요.</string>
+    <string name="payment_unlock_book">도서 잠금 해제</string>
+    <string name="payment_purchase_title">구매 확인</string>
+    <string name="payment_purchase_success">잠금 해제 완료</string>
+    <string name="payment_purchase_success_hint">도서가 컬렉션에 추가되었습니다.</string>
+    <string name="payment_price_label">정가</string>
+    <string name="payment_discount_label">할인</string>
+    <string name="payment_total_label">결제 금액</string>
+    <string name="payment_balance_label">현재 잔액</string>
+    <string name="payment_balance_after">결제 후 잔액</string>
+    <string name="wallet_ornate_title">잔액 충전</string>
+    <string name="wallet_transfer_reference">거래 번호</string>
+    <string name="wallet_scan_to_top_up">QR 코드를 스캔해 충전하세요</string>
+    <string name="wallet_credit_after_payment">결제가 확인되면 잔액에 반영됩니다.</string>
 </resources>

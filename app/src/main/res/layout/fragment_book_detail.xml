@@ -295,77 +295,84 @@
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
 
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/library_background"
+        android:orientation="vertical"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="8dp">
+
+        <TextView
+            android:id="@+id/book_detail_access_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:paddingBottom="6dp"
+            android:textColor="@color/profile_muted"
+            android:textSize="12sp"
+            android:visibility="gone" />
+
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="72dp"
-            android:background="@color/library_background"
+            android:layout_height="wrap_content"
             android:baselineAligned="false"
-            android:gravity="center"
-            android:orientation="horizontal"
-            android:paddingHorizontal="14dp"
-            android:paddingVertical="10dp">
+            android:orientation="horizontal">
 
-            <LinearLayout
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/book_detail_unlock"
+                style="@style/Widget.TangKinhCac.Action"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:text="@string/payment_unlock_book"
+                android:visibility="gone"
+                app:icon="@drawable/ic_lock" />
+
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/book_detail_read"
+                style="@style/Widget.TangKinhCac.Action"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_marginEnd="6dp"
                 android:layout_weight="1"
-                android:background="@drawable/bg_library_primary_button"
-                android:clickable="true"
-                android:contentDescription="@string/book_detail_read_book"
-                android:focusable="true"
-                android:gravity="center"
-                android:orientation="horizontal">
+                android:text="@string/book_detail_read_book"
+                app:icon="@drawable/ic_community_book" />
 
-                <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:layout_marginEnd="6dp"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_community_book"
-                    app:tint="@android:color/white" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="serif"
-                    android:importantForAccessibility="no"
-                    android:text="@string/book_detail_read_book"
-                    android:textColor="@android:color/white"
-                    android:textSize="17sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
-            <LinearLayout
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/book_detail_listen"
+                style="@style/Widget.TangKinhCac.Action.Outline"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_marginStart="6dp"
                 android:layout_weight="1"
-                android:background="@drawable/bg_library_outline_button"
-                android:clickable="true"
-                android:contentDescription="@string/book_detail_listen_book"
-                android:focusable="true"
-                android:gravity="center"
-                android:orientation="horizontal">
-
-                <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:layout_marginEnd="6dp"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_book_headphones" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="serif"
-                    android:importantForAccessibility="no"
-                    android:text="@string/book_detail_listen_book"
-                    android:textColor="@color/library_text_primary"
-                    android:textSize="17sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
+                android:text="@string/book_detail_listen_book"
+                app:icon="@drawable/ic_book_headphones" />
         </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/book_detail_purchase"
+            style="@style/Widget.TangKinhCac.Action.Outline"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:minHeight="48dp"
+            android:textSize="14sp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/book_detail_vip"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:fontFamily="serif"
+            android:gravity="center"
+            android:minHeight="48dp"
+            android:text="@string/profile_hoi_vien_vip"
+            android:textColor="@color/profile_accent"
+            android:textSize="14sp"
+            android:visibility="gone" />
+    </LinearLayout>
 </LinearLayout>

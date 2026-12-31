@@ -302,8 +302,6 @@
     <string name="profile_tai_lai_ho_so">重新加载资料</string>
     <string name="profile_xem_cong_khai">公开预览</string>
     <string name="profile_hoi_vien_thuong">普通会员</string>
-    <string name="profile_dang_hoat_dong">有效</string>
-    <string name="profile_xem_quyen_loi">查看权益</string>
     <string name="profile_cong_dong">社区</string>
     <string name="profile_anh_xem_truoc">图片预览</string>
     <string name="profile_ten_hien_thi">显示名称</string>
@@ -410,7 +408,7 @@
     <string name="payment_request_id">支持编号：%1$s</string>
     <string name="payment_error_auth">登录已过期，请重新登录。</string>
     <string name="payment_error_network">无法连接。如已转账，请勿再次付款；请查看订单记录。</string>
-    <string name="payment_error_disabled">购买服务暂时关闭，仍可查看已有权限的内容。</string>
+    <string name="payment_error_disabled">充值暂时关闭，现有余额仍可用于购买。</string>
     <string name="payment_error_owned">您已拥有本书，请从已购书架打开。</string>
     <string name="payment_error_not_for_sale">本书目前不单独出售。</string>
     <string name="payment_error_cancel">订单无法取消，请刷新状态。</string>
@@ -429,7 +427,6 @@
     <string name="payment_projected_dates">预计：%1$s至%2$s。实际时间在付款确认时确定。</string>
     <string name="payment_vip_benefits" formatted="false">无限阅读和收听VIP书库，购买Premium图书享九折。VIP不解锁所有Premium图书。</string>
     <string name="payment_no_auto_renew">不自动续费或扣款。有效VIP续费会延长期限；已过期则从付款确认时重新开始。</string>
-    <string name="payment_create">创建订单并查看VietQR</string>
     <string name="payment_vip_active">VIP有效</string>
     <string name="payment_expires">到期：%1$s</string>
     <string name="payment_starts">开始：%1$s</string>
@@ -454,15 +451,15 @@
     <string name="payment_verifying">继续查询银行通知。未确认不代表转账失败。</string>
     <string name="payment_cancel">取消未付款订单</string>
     <string name="payment_cancel_confirm">仅在尚未转账时取消。取消不会退回已转款项，需联系支持核对。</string>
-    <string name="payment_buy_again">创建新订单购买</string>
+    <string name="payment_buy_again">创建新交易重试</string>
     <string name="payment_buy_again_confirm">仅在旧订单未转账时创建新订单。如已扣款，请查询旧订单或联系支持。</string>
     <string name="payment_list_price">原价：%1$s</string>
     <string name="payment_discount">优惠：%1$s</string>
     <string name="payment_total">应付：%1$s</string>
     <string name="payment_refund_pending">等待退款</string>
-    <string name="payment_refund_completed">已退款</string>
+    <string name="payment_refund_completed">已退回账户余额</string>
     <string name="payment_pending">等待付款确认</string>
-    <string name="payment_paid">已付款并授予权限</string>
+    <string name="payment_paid">交易已完成</string>
     <string name="payment_expired">订单已过期</string>
     <string name="payment_cancelled">订单已取消</string>
     <string name="payment_under_review">等待核对</string>
@@ -478,8 +475,6 @@
     <string name="community_composer_hint">您对哪部作品有想法？</string>
     <string name="community_add_photo_content_description">添加图片</string>
     <string name="community_create_photo">图片</string>
-    <string name="profile_account_heading">藏经阁账户</string>
-    <string name="profile_account_identity_format">%1$s · 账户编号 %2$s</string>
     <string name="personal_library_subtitle">专属阅读与聆听空间</string>
     <string name="personal_library_history">历史记录</string>
     <string name="personal_library_downloads">下载</string>
@@ -563,4 +558,31 @@
     <string name="profile_following">正在关注</string>
     <string name="profile_following_posts">已关注用户的帖子</string>
     <string name="profile_social_retry">无法加载关注信息，点击重试</string>
+    <string name="wallet_title">账户余额</string>
+    <string name="wallet_top_up">充值</string>
+    <string name="wallet_available">可用余额：%1$s</string>
+    <string name="wallet_purchase_note">使用账户余额支付，确认购买后才会扣款。</string>
+    <string name="wallet_purchase_uncertain">暂时无法确认购买结果。请重试同一笔交易或查看交易记录。</string>
+    <string name="wallet_retry_purchase">重试交易</string>
+    <string name="wallet_top_up_title">账户充值</string>
+    <string name="wallet_top_up_success">充值成功</string>
+    <string name="wallet_top_up_uncertain">暂时无法确认充值订单。请先查看交易记录，再创建其他订单。</string>
+    <string name="wallet_choose_amount">选择充值金额</string>
+    <string name="wallet_top_up_confirm">确定向账户充值%1$s吗？</string>
+    <string name="wallet_top_up_disabled">充值暂时关闭，现有余额仍可用于购买。</string>
+    <string name="wallet_insufficient">余额不足。请充值后重试，本次交易未扣款。</string>
+    <string name="wallet_request_reused">此交易不能用于其他商品，请重新打开购买页面。</string>
+    <string name="payment_unlock_book">解锁书籍</string>
+    <string name="payment_purchase_title">确认购买</string>
+    <string name="payment_purchase_success">解锁成功</string>
+    <string name="payment_purchase_success_hint">书籍已加入您的收藏书架。</string>
+    <string name="payment_price_label">原价</string>
+    <string name="payment_discount_label">优惠</string>
+    <string name="payment_total_label">支付金额</string>
+    <string name="payment_balance_label">当前余额</string>
+    <string name="payment_balance_after">支付后余额</string>
+    <string name="wallet_ornate_title">充值银两</string>
+    <string name="wallet_transfer_reference">交易编号</string>
+    <string name="wallet_scan_to_top_up">扫码充值银两</string>
+    <string name="wallet_credit_after_payment">支付确认成功后，银两将计入余额。</string>
 </resources>

@@ -6,14 +6,73 @@
     android:orientation="vertical"
     android:padding="18dp">
 
-    <TextView
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:fontFamily="serif"
-        android:letterSpacing="0.08"
-        android:text="@string/profile_account_heading"
-        android:textColor="@color/profile_muted"
-        android:textSize="12sp" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:paddingEnd="12dp"
+            android:paddingStart="0dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/wallet_title"
+                android:textColor="@color/profile_muted"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/profile_wallet_balance"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:fontFamily="serif"
+                android:text="@string/profile_social_count_pending"
+                android:textColor="@color/profile_accent"
+                android:textSize="30sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/profile_wallet_top_up"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:backgroundTint="@color/profile_accent"
+            android:minHeight="48dp"
+            android:minWidth="96dp"
+            android:paddingHorizontal="16dp"
+            android:text="@string/wallet_top_up"
+            android:textAllCaps="false"
+            android:textColor="@color/profile_surface"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <ProgressBar
+        android:id="@+id/profile_wallet_progress"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="6dp"
+        android:contentDescription="@string/social_loading"
+        android:indeterminateTint="@color/profile_accent"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/profile_wallet_error"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/selectableItemBackground"
+        android:gravity="center_vertical"
+        android:minHeight="48dp"
+        android:textColor="@color/profile_accent"
+        android:textSize="13sp"
+        android:visibility="gone" />
 
     <LinearLayout
         android:id="@+id/profile_membership_action"
@@ -22,7 +81,7 @@
         android:layout_marginTop="8dp"
         android:background="?attr/selectableItemBackground"
         android:gravity="center_vertical"
-        android:minHeight="64dp"
+        android:minHeight="48dp"
         android:orientation="horizontal">
 
         <LinearLayout
@@ -39,16 +98,9 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="serif"
                 android:textColor="@color/profile_accent"
-                android:textSize="24sp"
+                android:textSize="18sp"
                 android:textStyle="bold" />
 
-            <TextView
-                android:id="@+id/profile_membership_detail"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:textColor="@color/profile_muted"
-                android:textSize="13sp" />
         </LinearLayout>
 
         <ImageView
@@ -57,19 +109,10 @@
             android:contentDescription="@null"
             android:src="@drawable/ic_profile_chevron" />
     </LinearLayout>
-
-    <TextView
-        android:id="@+id/profile_account_identity"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:textColor="@color/profile_muted"
-        android:textSize="12sp" />
-
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="12dp"
         android:background="@color/profile_border" />
 
     <LinearLayout
@@ -79,7 +122,7 @@
         android:layout_marginTop="8dp"
         android:background="?attr/selectableItemBackground"
         android:gravity="center_vertical"
-        android:minHeight="56dp"
+        android:minHeight="48dp"
         android:orientation="horizontal">
 
         <ImageView

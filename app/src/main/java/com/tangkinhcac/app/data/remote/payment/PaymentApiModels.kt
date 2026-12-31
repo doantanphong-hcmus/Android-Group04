@@ -14,6 +14,7 @@ import com.tangkinhcac.app.data.model.PaymentQuote
 import com.tangkinhcac.app.data.model.PaymentSelection
 import com.tangkinhcac.app.data.model.VipPackage
 import com.tangkinhcac.app.data.model.VipPeriod
+import com.tangkinhcac.app.data.model.Wallet
 import java.time.Instant
 
 internal fun PaymentSelection.body() =
@@ -32,6 +33,18 @@ private fun JsonObject.money(key: String): Long = text(key).toLong().also { requ
 private fun JsonObject.date(key: String): String = text(key).also { Instant.parse(it) }
 
 private fun JsonObject.optionalDate(key: String): String? = optionalText(key)?.also { Instant.parse(it) }
+
+internal fun JsonObject.wallet() =
+    Wallet(
+        money("balance_vnd"),
+        getAsJsonArray("top_up_amounts_vnd")
+            .map {
+                it.asString.toLong().also { amount ->
+                    require(amount > 0)
+                }
+            }.distinct(),
+        text("top_up_enabled").toBooleanStrict(),
+    )
 
 internal fun JsonObject.paymentBook() =
     PaymentBook(
@@ -71,7 +84,11 @@ private fun JsonObject.product(): PaymentProduct {
     val book = get("book")?.takeUnless { it.isJsonNull }?.asJsonObject?.paymentBook()
     val pack = get("vip_package")?.takeUnless { it.isJsonNull }?.asJsonObject
     val type = text("type")
-    require((type == "book" && book != null && pack == null) || (type == "vip_package" && pack != null && book == null))
+    require(
+        (type == "book" && book != null && pack == null) ||
+            (type == "vip_package" && pack != null && book == null) ||
+            (type in setOf("top_up", "wallet_top_up") && book == null && pack == null),
+    )
     return PaymentProduct(type, book, pack?.text("code"), pack?.text("name"))
 }
 
@@ -93,6 +110,7 @@ internal fun JsonObject.quote(): PaymentQuote {
 }
 
 internal fun JsonObject.order(): PaymentOrder {
+    val product = getAsJsonObject("product").product()
     val status = text("status")
     require(status in setOf("pending", "paid", "expired", "cancelled", "under_review"))
     val refund = text("refund_status")
@@ -112,6 +130,16 @@ internal fun JsonObject.order(): PaymentOrder {
             )
         }
     require(status != "paid" || fulfilment != null)
+    if (status == "paid") {
+        require(
+            fulfilment?.type ==
+                when {
+                    product.isTopUp -> "wallet_credit"
+                    product.type == "book" -> "book_ownership"
+                    else -> "vip_period"
+                },
+        )
+    }
     val instructions =
         get("instructions")?.takeUnless { it.isJsonNull }?.asJsonObject?.let {
             require(status == "pending" && it.money("amount_vnd") == amount)
@@ -125,24 +153,24 @@ internal fun JsonObject.order(): PaymentOrder {
                 it.date("expires_at"),
             )
         }
-    val support = getAsJsonObject("support")
+    val support = get("support")?.takeUnless { it.isJsonNull }?.asJsonObject
     return PaymentOrder(
         text("reference").also { require(it.matches(Regex("TKC[0-9A-HJKMNP-TV-Z]{8}"))) },
         status,
         optionalText("review_reason"),
         refund,
-        getAsJsonObject("product").product(),
+        product,
         list,
         discount,
         amount,
         optionalText("vip_duration_days")?.toInt(),
         date("created_at"),
-        date("expires_at"),
+        optionalDate("expires_at"),
         optionalDate("paid_at"),
         fulfilment,
         instructions,
-        support.optionalText("message"),
-        support.optionalText("contact"),
+        support?.optionalText("message"),
+        support?.optionalText("contact"),
     )
 }
 

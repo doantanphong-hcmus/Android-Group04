@@ -11,6 +11,7 @@ import com.tangkinhcac.app.data.model.PaymentPage
 import com.tangkinhcac.app.data.model.PaymentQuote
 import com.tangkinhcac.app.data.model.PaymentSelection
 import com.tangkinhcac.app.data.model.VipPackage
+import com.tangkinhcac.app.data.model.Wallet
 import com.tangkinhcac.app.data.repository.PaymentRepository
 import com.tangkinhcac.app.data.repository.PaymentResult
 import retrofit2.Call
@@ -25,6 +26,20 @@ internal class RetrofitPaymentGateway(
     private val gson: Gson,
 ) : PaymentRepository {
     private val api = retrofit.create(PaymentApi::class.java)
+
+    override fun wallet(done: (PaymentResult<Wallet>) -> Unit) =
+        api.wallet().mapped(done) { it.getAsJsonObject("data").wallet() }
+
+    override fun createTopUp(
+        amountVnd: Long,
+        done: (PaymentResult<PaymentOrder>) -> Unit,
+    ) = api
+        .topUp(JsonObject().apply { addProperty("amount_vnd", amountVnd) })
+        .mapped(done) {
+            it.getAsJsonObject("data").order().also { order ->
+                require(order.product.isTopUp && order.amountVnd == amountVnd)
+            }
+        }
 
     override fun book(
         slug: String,
@@ -44,10 +59,17 @@ internal class RetrofitPaymentGateway(
             selection.packageCode,
         ).mapped(done) { it.getAsJsonObject("data").quote() }
 
-    override fun createOrder(
+    override fun purchase(
         selection: PaymentSelection,
+        requestId: String,
         done: (PaymentResult<PaymentOrder>) -> Unit,
-    ) = api.create(selection.body()).mapped(done) { it.getAsJsonObject("data").order() }
+    ) = api
+        .purchase(selection.body().apply { addProperty("request_id", requestId) })
+        .mapped(done) {
+            it.getAsJsonObject("data").order().also { order ->
+                require(order.status == "paid" && !order.product.isTopUp && order.product.selection == selection)
+            }
+        }
 
     override fun order(
         reference: String,
@@ -76,12 +98,18 @@ internal class RetrofitPaymentGateway(
         done: (PaymentResult<T>) -> Unit,
         map: (JsonObject) -> T,
     ) {
+        val token = tokenStore.token
         enqueue(
             object : Callback<JsonObject> {
                 override fun onResponse(
                     call: Call<JsonObject>,
                     response: Response<JsonObject>,
                 ) {
+                    if (token != tokenStore.token) {
+                        response.errorBody()?.close()
+                        done(PaymentResult.Failure("UNAUTHENTICATED"))
+                        return
+                    }
                     if (!response.isSuccessful) {
                         if (response.code() == 401) tokenStore.clear()
                         val error =

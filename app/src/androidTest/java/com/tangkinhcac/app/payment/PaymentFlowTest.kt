@@ -9,6 +9,10 @@ import android.widget.TextView
 import androidx.camera.view.PreviewView
 import androidx.navigation.findNavController
 import androidx.test.core.app.ActivityScenario
+import androidx.test.espresso.Espresso.onView
+import androidx.test.espresso.action.ViewActions.click
+import androidx.test.espresso.matcher.ViewMatchers.withId
+import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.platform.app.InstrumentationRegistry
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
@@ -28,6 +32,7 @@ import com.tangkinhcac.app.feature.library.IsbnScannerDialog
 import com.tangkinhcac.app.feature.library.LibraryFragment
 import com.tangkinhcac.app.feature.payment.PaymentFragment
 import com.tangkinhcac.app.feature.payment.paymentQr
+import com.tangkinhcac.app.feature.payment.vnd
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -215,7 +220,7 @@ class PaymentFlowTest {
         }
     }
 
-    @Test fun profileCardShowsServerIdentityAndMembership() {
+    @Test fun profileCardShowsServerBalanceAndMembership() {
         assumeTrue(BuildConfig.API_BASE_URL == "http://localhost:18080/api/v1/")
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context = instrumentation.targetContext
@@ -246,12 +251,38 @@ class PaymentFlowTest {
                                 it.findViewById<TextView>(R.id.profile_membership_title).text.toString(),
                             )
                             assertEquals(
-                                context.getString(R.string.profile_account_identity_format, "fixture.reader", "7"),
-                                it.findViewById<TextView>(R.id.profile_account_identity).text.toString(),
+                                vnd(500000),
+                                it.findViewById<TextView>(R.id.profile_wallet_balance).text.toString(),
                             )
                         }
                     }
                     screenshot(scenario, "profile-account.png")
+                    scenario.onActivity { it.findViewById<View>(R.id.profile_transactions_action).performClick() }
+                    waitUntil {
+                        scenario.onActivity { activity ->
+                            val modal = checkNotNull(walletDialogRoot(activity))
+                            assertTrue(activity.findViewById<View>(R.id.profile_transactions_action).isShown)
+                            val reference =
+                                checkNotNull(
+                                    find(modal) {
+                                        it is TextView && it.text.toString() == "TKC7H2K9QXM"
+                                    },
+                                )
+                            (reference.parent as View).performClick()
+                        }
+                    }
+                    waitUntil { assertText(scenario, R.string.payment_cancel) }
+                    scenario.recreate()
+                    waitUntil { assertText(scenario, R.string.payment_cancel) }
+                    scenario.onActivity { activity ->
+                        val modal = checkNotNull(walletDialogRoot(activity))
+                        checkNotNull(
+                            find(modal) {
+                                it.contentDescription == context.getString(R.string.social_close)
+                            },
+                        ).performClick()
+                    }
+                    waitUntil { scenario.onActivity { assertTrue(walletDialogRoot(it) == null) } }
                     scenario.onActivity { it.findViewById<View>(R.id.profile_membership_action).performClick() }
                     waitUntil { assertText(scenario, R.string.payment_vip_active) }
                 }
@@ -297,38 +328,20 @@ class PaymentFlowTest {
                 }
                 waitUntil {
                     scenario.onActivity {
-                        assertNotNull(find(it.window.decorView) { view -> view is Button && view.text.contains("49") })
+                        assertTrue(it.findViewById<View>(R.id.book_detail_unlock).isShown)
+                        assertTrue(!it.findViewById<View>(R.id.book_detail_read).isShown)
+                        assertTrue(!it.findViewById<View>(R.id.book_detail_listen).isShown)
                     }
                 }
-                scenario.onActivity {
-                    checkNotNull(
-                        find(it.window.decorView) { view -> view is Button && view.text.contains("49") },
-                    ).performClick()
-                }
-                waitUntil { assertText(scenario, R.string.payment_create) }
+                scenario.onActivity { it.findViewById<View>(R.id.book_detail_unlock).performClick() }
+                waitUntil { assertText(scenario, R.string.social_confirm) }
                 screenshot(scenario, "payment-quote.png")
-                click(scenario, R.string.payment_create)
-                waitUntil { assertText(scenario, R.string.payment_pending) }
-                waitUntil {
-                    scenario.onActivity {
-                        val root = it.window.decorView
-                        assertNotNull(
-                            find(root) { view ->
-                                view.contentDescription ==
-                                    context.getString(R.string.payment_qr_description)
-                            },
-                        )
-                        assertNotNull(find(root) { view -> view is TextView && view.text.contains("962470001") })
-                    }
-                }
-                screenshot(scenario, "payment-qr.png")
+                click(scenario, R.string.social_confirm)
+                waitUntil { assertText(scenario, R.string.payment_purchase_success) }
                 assertEquals(1, fixture.creates.get())
                 scenario.recreate()
-                waitUntil { assertText(scenario, R.string.payment_pending) }
+                waitUntil { assertText(scenario, R.string.payment_purchase_success) }
                 assertEquals(1, fixture.creates.get())
-                fixture.paid.set(true)
-                click(scenario, R.string.payment_refresh)
-                waitUntil { assertText(scenario, R.string.payment_paid) }
                 screenshot(scenario, "payment-paid.png")
                 click(scenario, R.string.payment_open_purchase)
                 waitUntil { assertText(scenario, R.string.payment_access_owned) }
@@ -359,6 +372,135 @@ class PaymentFlowTest {
         tokens.clear()
     }
 
+    @Test fun profileTopUpRestoresQrAndReloadsConfirmedBalance() {
+        assumeTrue(BuildConfig.API_BASE_URL == "http://localhost:18080/api/v1/")
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val context = instrumentation.targetContext
+        if (Build.VERSION.SDK_INT >= 37) {
+            instrumentation.uiAutomation.grantRuntimePermission(
+                context.packageName,
+                Manifest.permission.ACCESS_LOCAL_NETWORK,
+            )
+        }
+        val tokens = KeystoreAuthTokenStore(context)
+        assertTrue(tokens.save("fixture-token"))
+        try {
+            PaymentFixture().use { fixture ->
+                ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                    waitUntil {
+                        scenario.onActivity {
+                            assertEquals(
+                                R.id.homeFragment,
+                                it.findNavController(R.id.main_nav_host).currentDestination?.id,
+                            )
+                        }
+                    }
+                    scenario.onActivity { it.findViewById<View>(R.id.navigation_profile).performClick() }
+                    waitUntil {
+                        scenario.onActivity {
+                            assertEquals(
+                                vnd(500000),
+                                it.findViewById<TextView>(R.id.profile_wallet_balance).text.toString(),
+                            )
+                            assertTrue(it.findViewById<View>(R.id.profile_wallet_top_up).isShown)
+                        }
+                    }
+                    scenario.onActivity { it.findViewById<View>(R.id.profile_wallet_top_up).performClick() }
+                    waitUntil { assertText(scenario, R.string.wallet_choose_amount) }
+                    scenario.onActivity {
+                        assertNotNull(walletDialogRoot(it))
+                        assertTrue(it.findViewById<View>(R.id.profile_wallet_balance).isShown)
+                    }
+                    onView(withText(vnd(100000))).perform(click())
+                    onView(withText(context.getString(R.string.wallet_top_up_confirm, vnd(100000))))
+                        .check(
+                            androidx.test.espresso.assertion.ViewAssertions.matches(
+                                androidx.test.espresso.matcher.ViewMatchers
+                                    .isDisplayed(),
+                            ),
+                        )
+                    onView(withId(android.R.id.button1)).check(
+                        androidx.test.espresso.assertion.ViewAssertions.matches(
+                            withText(R.string.social_confirm),
+                        ),
+                    )
+                    onView(withId(android.R.id.button1)).perform(click())
+                    waitUntil { assertText(scenario, R.string.payment_pending) }
+                    scenario.recreate()
+                    waitUntil { assertText(scenario, R.string.payment_pending) }
+                    assertEquals(1, fixture.topUpCreates.get())
+                    waitUntil {
+                        scenario.onActivity { activity ->
+                            val modal = checkNotNull(walletDialogRoot(activity))
+                            assertEquals(
+                                "TKC9H2K9QXM",
+                                modal.findViewById<TextView>(R.id.top_up_reference).text.toString(),
+                            )
+                            assertEquals(vnd(100000), modal.findViewById<TextView>(R.id.top_up_amount).text.toString())
+                            assertEquals(
+                                "TEST RECEIVER",
+                                modal.findViewById<TextView>(R.id.top_up_account_name).text.toString(),
+                            )
+                            assertEquals(View.VISIBLE, modal.findViewById<View>(R.id.top_up_bank_badge).visibility)
+                            assertEquals(View.GONE, modal.findViewById<View>(R.id.top_up_bank_fallback).visibility)
+                            val image = modal.findViewById<android.widget.ImageView>(R.id.top_up_qr)
+                            assertTrue(image.width > 0 && image.width == image.height)
+                            assertNotNull(image.drawable)
+                            modal.findViewById<View>(R.id.top_up_copy_transfer_content).performClick()
+                            val clipboard =
+                                context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as
+                                    android.content.ClipboardManager
+                            assertEquals(
+                                "TKC9H2K9QXM",
+                                clipboard.primaryClip
+                                    ?.getItemAt(0)
+                                    ?.text
+                                    .toString(),
+                            )
+                        }
+                    }
+                    fixture.topUpPaid.set(true)
+                    click(scenario, R.string.payment_refresh)
+                    waitUntil { assertText(scenario, R.string.wallet_top_up_success) }
+                    waitUntil {
+                        scenario.onActivity {
+                            assertNotNull(
+                                find(checkNotNull(walletDialogRoot(it))) { view ->
+                                    view is TextView &&
+                                        view.text.contains(vnd(600000))
+                                },
+                            )
+                            assertTrue(
+                                find(checkNotNull(walletDialogRoot(it))) { view ->
+                                    view.contentDescription ==
+                                        context.getString(R.string.payment_qr_description)
+                                } == null,
+                            )
+                        }
+                    }
+                    scenario.onActivity { activity ->
+                        checkNotNull(
+                            find(checkNotNull(walletDialogRoot(activity))) {
+                                it.contentDescription == context.getString(R.string.social_close)
+                            },
+                        ).performClick()
+                    }
+                    waitUntil {
+                        scenario.onActivity {
+                            assertTrue(walletDialogRoot(it) == null)
+                            assertEquals(
+                                vnd(600000),
+                                it.findViewById<TextView>(R.id.profile_wallet_balance).text.toString(),
+                            )
+                        }
+                    }
+                }
+            }
+        } finally {
+            tokens.clear()
+        }
+    }
+
     @Test fun qrPreservesExactServerPayload() {
         val payload = "000201010212-VietQR-fixture-TKC7H2K9QXM"
         val bitmap = paymentQr(payload, 640)
@@ -371,13 +513,27 @@ class PaymentFlowTest {
         assertEquals(payload, decoded.text)
     }
 
+    private fun walletDialogRoot(activity: MainActivity): View? {
+        val home =
+            activity.supportFragmentManager
+                .findFragmentById(R.id.main_nav_host)
+                ?.childFragmentManager
+                ?.fragments
+                ?.filterIsInstance<HomeFragment>()
+                ?.firstOrNull()
+        return (home?.childFragmentManager?.findFragmentByTag(PaymentFragment.WALLET_DIALOG) as? PaymentFragment)
+            ?.dialog
+            ?.window
+            ?.decorView
+    }
+
     private fun click(
         scenario: ActivityScenario<MainActivity>,
         resource: Int,
     ) {
         scenario.onActivity { activity ->
             checkNotNull(
-                find(activity.window.decorView) {
+                find(walletDialogRoot(activity) ?: activity.window.decorView) {
                     it is Button &&
                         it.text.toString() == activity.getString(resource)
                 },
@@ -391,7 +547,7 @@ class PaymentFlowTest {
     ) {
         scenario.onActivity { activity ->
             assertNotNull(
-                find(activity.window.decorView) {
+                find(walletDialogRoot(activity) ?: activity.window.decorView) {
                     it is TextView &&
                         it.text.toString() == activity.getString(resource)
                 },
@@ -460,6 +616,8 @@ private class PaymentFixture : AutoCloseable {
     private val socket = ServerSocket(18080)
     val paid = AtomicBoolean(false)
     val creates = AtomicInteger()
+    val topUpPaid = AtomicBoolean(false)
+    val topUpCreates = AtomicInteger()
     val authenticated = AtomicInteger()
     private val product = """
         {"type":"book",
@@ -515,8 +673,17 @@ private class PaymentFixture : AutoCloseable {
                                     "order_reference":"TKC7H2K9QXM"}]
                                     """
                                 path == "/payments/quote" -> quote()
-                                path == "/payments/orders" && method == "POST" -> {
+                                path == "/me/wallet" ->
+                                    """{"balance_vnd":${500000 + (if (topUpPaid.get()) 100000 else 0) - (if (paid.get()) 49000 else 0)},"top_up_amounts_vnd":[50000,100000],"top_up_enabled":true}"""
+                                path == "/payments/top-ups" && method == "POST" -> {
+                                    topUpCreates.incrementAndGet()
+                                    topUpOrder()
+                                }
+                                path == "/payments/orders" -> "[${order()}]"
+                                path == "/payments/orders/TKC9H2K9QXM" -> topUpOrder()
+                                path == "/payments/purchases" && method == "POST" -> {
                                     creates.incrementAndGet()
+                                    paid.set(true)
                                     order()
                                 }
                                 path.startsWith("/payments/orders/") -> order()
@@ -539,7 +706,7 @@ private class PaymentFixture : AutoCloseable {
                                 else -> "{}"
                             }
                         val response =
-                            if (path == "/me/library") {
+                            if (path in setOf("/me/library", "/payments/orders")) {
                                 """{"data":$data,"meta":{"current_page":1,"last_page":1}}"""
                             } else {
                                 """{"data":$data}"""
@@ -628,6 +795,41 @@ private class PaymentFixture : AutoCloseable {
                     addProperty("expires_at", Instant.now().plusSeconds(1800).toString())
                 }
             json.add("instructions", instructions)
+        }
+        return json.toString()
+    }
+
+    private fun topUpOrder(): String {
+        val json = JsonParser.parseString(order()).asJsonObject
+        json.addProperty("reference", "TKC9H2K9QXM")
+        json.addProperty("status", if (topUpPaid.get()) "paid" else "pending")
+        json.add("product", JsonParser.parseString("""{"type":"wallet_top_up","book":null,"vip_package":null}"""))
+        json.addProperty("amount_vnd", 100000)
+        json.addProperty("list_price_vnd", 100000)
+        json.addProperty("discount_vnd", 0)
+        json.remove("fulfilment")
+        json.remove("instructions")
+        if (topUpPaid.get()) {
+            json.add(
+                "fulfilment",
+                JsonObject().apply {
+                    addProperty("type", "wallet_credit")
+                    addProperty("acquired_at", Instant.now().toString())
+                },
+            )
+        } else {
+            json.add(
+                "instructions",
+                JsonObject().apply {
+                    addProperty("bank_name", "BIDV")
+                    addProperty("account_number", "962470001")
+                    addProperty("account_name", "TEST RECEIVER")
+                    addProperty("amount_vnd", 100000)
+                    addProperty("transfer_content", "TKC9H2K9QXM")
+                    addProperty("qr_payload", "VietQR fixture payload TKC9H2K9QXM")
+                    addProperty("expires_at", Instant.now().plusSeconds(1800).toString())
+                },
+            )
         }
         return json.toString()
     }

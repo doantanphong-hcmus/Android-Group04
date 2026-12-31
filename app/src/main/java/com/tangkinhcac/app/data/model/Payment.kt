@@ -1,5 +1,11 @@
 package com.tangkinhcac.app.data.model
 
+data class Wallet(
+    val balanceVnd: Long,
+    val topUpAmountsVnd: List<Long>,
+    val topUpEnabled: Boolean,
+)
+
 data class PaymentSelection(
     val bookId: Long? = null,
     val packageCode: String? = null,
@@ -52,6 +58,7 @@ data class PaymentProduct(
 ) {
     val title: String get() = book?.title ?: packageName.orEmpty()
     val selection: PaymentSelection get() = PaymentSelection(book?.id, packageCode)
+    val isTopUp: Boolean get() = type in setOf("top_up", "wallet_top_up")
 }
 
 data class PaymentQuote(
@@ -94,7 +101,7 @@ data class PaymentOrder(
     val amountVnd: Long,
     val durationDays: Int?,
     val createdAt: String,
-    val expiresAt: String,
+    val expiresAt: String?,
     val paidAt: String?,
     val fulfilment: PaymentFulfilment?,
     val instructions: PaymentInstructions?,

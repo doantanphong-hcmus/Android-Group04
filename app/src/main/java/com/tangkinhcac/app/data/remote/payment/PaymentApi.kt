@@ -9,6 +9,14 @@ import retrofit2.http.Path
 import retrofit2.http.Query
 
 internal interface PaymentApi {
+    @GET("me/wallet")
+    fun wallet(): Call<JsonObject>
+
+    @POST("payments/top-ups")
+    fun topUp(
+        @Body input: JsonObject,
+    ): Call<JsonObject>
+
     @GET("books/{book}")
     fun book(
         @Path("book") slug: String,
@@ -24,8 +32,8 @@ internal interface PaymentApi {
         @Query("package_code") packageCode: String?,
     ): Call<JsonObject>
 
-    @POST("payments/orders")
-    fun create(
+    @POST("payments/purchases")
+    fun purchase(
         @Body input: JsonObject,
     ): Call<JsonObject>
 

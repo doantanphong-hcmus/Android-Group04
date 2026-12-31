@@ -54,5 +54,9 @@
     <color name="profile_text">#352B25</color>
     <color name="profile_muted">#806E61</color>
     <color name="profile_accent">#963126</color>
+    <color name="payment_status_success">#35634D</color>
+    <color name="payment_status_pending">#88601E</color>
     <color name="community_accent_dark">#8F241D</color>
+    <color name="payment_gold">#C8994C</color>
+    <color name="payment_gold_ink">#956528</color>
 </resources>

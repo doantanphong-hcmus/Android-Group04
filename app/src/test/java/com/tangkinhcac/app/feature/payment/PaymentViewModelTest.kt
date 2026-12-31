@@ -2,6 +2,7 @@ package com.tangkinhcac.app.feature.payment
 
 import androidx.lifecycle.SavedStateHandle
 import com.tangkinhcac.app.data.model.PaymentSelection
+import com.tangkinhcac.app.data.remote.payment.order
 import com.tangkinhcac.app.data.repository.PaymentResult
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -10,20 +11,176 @@ import org.junit.Test
 import java.time.Instant
 
 class PaymentViewModelTest {
-    @Test fun `lost create response cannot request another order even after recreation`() {
+    @Test fun `book checkout can return from top up with a fresh quote and server balance`() {
+        val repository = FakePaymentRepository()
+        val model = PaymentViewModel(repository, SavedStateHandle())
+        model.start("quote", PaymentSelection(bookId = 12), null)
+        model.navigate("wallet")
+        repository.walletResult =
+            PaymentResult.Success(
+                com.tangkinhcac.app.data.model
+                    .Wallet(150000, listOf(50000, 100000), true),
+            )
+        model.navigate("quote")
+        assertEquals("quote", model.currentMode)
+        assertEquals(2, repository.quotes)
+        assertEquals(
+            150000L,
+            model.state.value.wallet
+                ?.balanceVnd,
+        )
+        assertEquals(0, repository.creates)
+    }
+
+    @Test fun `modal navigation restores the selected order and can return to the wallet`() {
+        val repository = FakePaymentRepository()
+        val saved = SavedStateHandle()
+        val model = PaymentViewModel(repository, saved)
+        model.start("wallet", null, null)
+        model.navigate("orders")
+        assertEquals("orders", model.currentMode)
+        model.navigate("order", "TKC7H2K9QXM")
+        repository.orderDone?.invoke(PaymentResult.Success(PaymentFixtures.order()))
+        val restored = PaymentViewModel(repository, saved)
+        restored.start("wallet", null, null)
+        assertEquals("order", restored.currentMode)
+        assertEquals(2, repository.reads)
+        repository.orderDone?.invoke(PaymentResult.Success(PaymentFixtures.order()))
+        restored.navigate("wallet")
+        assertEquals("wallet", restored.currentMode)
+        assertEquals(null, restored.state.value.order)
+        assertEquals(null, saved.get<String>("payment_reference"))
+        assertEquals(0, repository.topUps)
+    }
+
+    @Test fun `modal navigation cannot discard a top up request while it is being created`() {
+        val repository = FakePaymentRepository()
+        val model = PaymentViewModel(repository, SavedStateHandle())
+        model.start("wallet", null, null)
+        model.createTopUp(100000)
+        model.navigate("orders")
+        assertEquals("wallet", model.currentMode)
+        assertTrue(model.state.value.isLoading)
+        assertEquals(1, repository.topUps)
+    }
+
+    @Test fun `restored uncertain purchase can retry even if the product is now owned`() {
         val repository = FakePaymentRepository()
         val saved = SavedStateHandle()
         val model = PaymentViewModel(repository, saved)
         model.start("quote", PaymentSelection(bookId = 12), null)
-        model.createOrder()
+        model.purchase()
         repository.createDone?.invoke(PaymentResult.Failure("NETWORK"))
-        assertTrue(model.state.value.creationUncertain)
-        model.createOrder()
-        assertEquals(1, repository.creates)
+        val requestId = repository.requestIds.single()
+        repository.quoteResult = PaymentResult.Failure("BOOK_ALREADY_OWNED")
         val restored = PaymentViewModel(repository, saved)
         restored.start("quote", PaymentSelection(bookId = 12), null)
-        restored.createOrder()
+        restored.purchase()
+        assertEquals(listOf(requestId, requestId), repository.requestIds)
+    }
+
+    @Test fun `wallet load failure does not invent a zero balance`() {
+        val repository = FakePaymentRepository().apply { walletResult = PaymentResult.Failure("NETWORK") }
+        val model = PaymentViewModel(repository, SavedStateHandle())
+        model.start("wallet", null, null)
+        assertEquals(null, model.state.value.wallet)
+        assertEquals(
+            "NETWORK",
+            model.state.value.error
+                ?.code,
+        )
+        assertFalse(model.state.value.isLoading)
+    }
+
+    @Test fun `wallet top ups only accept enabled denominations and block duplicate taps`() {
+        val repository = FakePaymentRepository()
+        val model = PaymentViewModel(repository, SavedStateHandle())
+        model.start("wallet", null, null)
+        assertEquals(
+            100000L,
+            model.state.value.wallet
+                ?.balanceVnd,
+        )
+        model.createTopUp(75000)
+        assertEquals(0, repository.topUps)
+        model.createTopUp(100000)
+        model.createTopUp(100000)
+        assertEquals(1, repository.topUps)
+        assertEquals(100000L, repository.topUpAmount)
+        repository.topUpDone?.invoke(PaymentResult.Failure("NETWORK"))
+        model.createTopUp(100000)
+        assertEquals(1, repository.topUps)
+        assertTrue(model.state.value.creationUncertain)
+    }
+
+    @Test fun `disabled top ups do not block wallet purchases`() {
+        val repository =
+            FakePaymentRepository().apply {
+                walletResult =
+                    PaymentResult.Success(
+                        com.tangkinhcac.app.data.model
+                            .Wallet(100000, listOf(50000), false),
+                    )
+            }
+        val wallet = PaymentViewModel(repository, SavedStateHandle())
+        wallet.start("wallet", null, null)
+        wallet.createTopUp(50000)
+        assertEquals(0, repository.topUps)
+        val purchase = PaymentViewModel(repository, SavedStateHandle())
+        purchase.start("quote", PaymentSelection(bookId = 12), null)
+        purchase.purchase()
         assertEquals(1, repository.creates)
+    }
+
+    @Test fun `insufficient balance never changes the wallet locally and a new attempt gets a new id`() {
+        val repository = FakePaymentRepository()
+        val model = PaymentViewModel(repository, SavedStateHandle())
+        model.start("quote", PaymentSelection(bookId = 12), null)
+        model.purchase()
+        repository.createDone?.invoke(PaymentResult.Failure("INSUFFICIENT_BALANCE"))
+        assertEquals(
+            100000L,
+            model.state.value.wallet
+                ?.balanceVnd,
+        )
+        assertFalse(model.state.value.creationUncertain)
+        model.purchase()
+        assertEquals(2, repository.requestIds.distinct().size)
+    }
+
+    @Test fun `confirmed payment reloads the server balance rather than adding money locally`() {
+        val repository = FakePaymentRepository()
+        val model = PaymentViewModel(repository, SavedStateHandle())
+        model.start("order", null, "TKC7H2K9QXM")
+        val paid =
+            com.google.gson.JsonParser
+                .parseString(PaymentFixtures.paidOrderJson())
+                .asJsonObject
+        repository.orderDone?.invoke(PaymentResult.Success(paid.order()))
+        assertEquals(1, repository.walletReads)
+        assertEquals(
+            100000L,
+            model.state.value.wallet
+                ?.balanceVnd,
+        )
+    }
+
+    @Test fun `lost purchase response retries the same request id after recreation`() {
+        val repository = FakePaymentRepository()
+        val saved = SavedStateHandle()
+        val model = PaymentViewModel(repository, saved)
+        model.start("quote", PaymentSelection(bookId = 12), null)
+        model.purchase()
+        repository.createDone?.invoke(PaymentResult.Failure("NETWORK"))
+        assertTrue(model.state.value.creationUncertain)
+        model.purchase()
+        assertEquals(2, repository.creates)
+        repository.createDone?.invoke(PaymentResult.Failure("NETWORK"))
+        val restored = PaymentViewModel(repository, saved)
+        restored.start("quote", PaymentSelection(bookId = 12), null)
+        restored.purchase()
+        assertEquals(3, repository.creates)
+        assertEquals(1, repository.requestIds.distinct().size)
     }
 
     @Test fun `duplicate purchase taps create one order and persist its reference`() {
@@ -31,12 +188,12 @@ class PaymentViewModelTest {
         val saved = SavedStateHandle()
         val model = PaymentViewModel(repository, saved)
         model.start("quote", PaymentSelection(bookId = 12), null)
-        model.createOrder()
-        model.createOrder()
+        model.purchase()
+        model.purchase()
         assertEquals(1, repository.creates)
         repository.createDone?.invoke(PaymentResult.Success(PaymentFixtures.order()))
         assertEquals("TKC7H2K9QXM", saved.get<String>("payment_reference"))
-        model.createOrder()
+        model.purchase()
         assertEquals(1, repository.creates)
     }
 

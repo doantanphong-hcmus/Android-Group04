@@ -2,6 +2,7 @@ package com.tangkinhcac.app
 
 import android.app.Application
 import android.os.Build
+import androidx.appcompat.app.AppCompatDelegate
 import com.google.gson.Gson
 import com.tangkinhcac.app.data.local.LocalProgressRepository
 import com.tangkinhcac.app.data.local.LocalReadingNoteRepository
@@ -44,7 +45,11 @@ class TangKinhCacApplication : Application() {
     private val gson: Gson by lazy { Gson() }
 
     private val httpClient: OkHttpClient by lazy {
-        OkHttpClient.Builder().addInterceptor(AuthRequestInterceptor(authTokenStore)).build()
+        OkHttpClient
+            .Builder()
+            .addInterceptor(
+                AuthRequestInterceptor(authTokenStore) { AppCompatDelegate.getApplicationLocales()[0]?.language },
+            ).build()
     }
 
     private val retrofit: Retrofit by lazy {

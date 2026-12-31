@@ -6,6 +6,7 @@ import okhttp3.Response
 
 class AuthRequestInterceptor(
     private val tokenStore: AuthTokenStore,
+    private val language: () -> String? = { null },
 ) : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
         val builder =
@@ -13,6 +14,7 @@ class AuthRequestInterceptor(
                 .request()
                 .newBuilder()
                 .header(ACCEPT_HEADER, JSON_MEDIA_TYPE)
+        language()?.let { builder.header(ACCEPT_LANGUAGE_HEADER, it) }
         tokenStore.token?.let { token ->
             builder.header(AUTHORIZATION_HEADER, "Bearer $token")
         }
@@ -21,6 +23,7 @@ class AuthRequestInterceptor(
 
     private companion object {
         const val ACCEPT_HEADER = "Accept"
+        const val ACCEPT_LANGUAGE_HEADER = "Accept-Language"
         const val AUTHORIZATION_HEADER = "Authorization"
         const val JSON_MEDIA_TYPE = "application/json"
     }

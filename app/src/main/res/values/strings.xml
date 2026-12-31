@@ -114,8 +114,6 @@
     <string name="library_filter_free">Miễn phí</string>
     <string name="library_filter_vip" translatable="false">VIP</string>
     <string name="library_filter_empty">Chưa có tác phẩm phù hợp.</string>
-    <string name="library_featured_title">Tam Quốc Diễn Nghĩa</string>
-    <string name="library_featured_subtitle">Thiên hạ đại thế…</string>
     <string name="library_watch_now">Khám phá ngay →</string>
     <string name="library_recommended">♛  Đề xuất cho bạn</string>
     <string name="library_view_all">Xem tất cả →</string>
@@ -600,6 +598,7 @@
     <string name="wallet_top_up_disabled">Nạp tiền đang tạm dừng. Bạn vẫn có thể mua bằng số dư hiện có.</string>
     <string name="wallet_insufficient">Số dư không đủ. Vui lòng nạp tiền rồi thử lại; giao dịch này chưa bị trừ tiền.</string>
     <string name="wallet_request_reused">Không thể dùng lại giao dịch này cho sản phẩm khác. Vui lòng mở lại trang mua hàng.</string>
+    <string name="library_featured_position" translatable="false">%1$d / %2$d</string>
     <string name="payment_unlock_book">Mở khóa sách</string>
     <string name="payment_purchase_title">Xác nhận mở khóa</string>
     <string name="payment_purchase_success">Mở khóa thành công</string>

@@ -8,9 +8,13 @@ import android.widget.Button
 import android.widget.TextView
 import androidx.camera.view.PreviewView
 import androidx.navigation.findNavController
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ActivityScenario
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.click
+import androidx.test.espresso.action.ViewActions.swipeLeft
+import androidx.test.espresso.action.ViewActions.swipeRight
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.platform.app.InstrumentationRegistry
@@ -69,6 +73,17 @@ class PaymentFlowTest {
                         scenario.onActivity { assertTrue(it.findViewById<View>(R.id.library_search_input).isShown) }
                     }
                     screenshot(scenario, "home-discovery.png")
+                    onView(withId(R.id.library_featured_slider)).perform(swipeLeft())
+                    waitUntil { scenario.onActivity { featuredPosition(it) } }
+                    Thread.sleep(2500)
+                    onView(withId(R.id.library_featured_slider)).perform(swipeRight())
+                    var selectedBook = RecyclerView.NO_POSITION
+                    waitUntil { scenario.onActivity { selectedBook = featuredPosition(it) } }
+                    Thread.sleep(2500)
+                    scenario.onActivity { assertEquals(selectedBook, featuredPosition(it)) }
+                    waitUntil {
+                        scenario.onActivity { assertTrue(selectedBook != featuredPosition(it)) }
+                    }
                     scenario.onActivity { it.findViewById<View>(R.id.navigation_library).performClick() }
                     waitUntil {
                         scenario.onActivity { activity ->
@@ -553,6 +568,14 @@ class PaymentFlowTest {
                 BinaryBitmap(HybridBinarizer(RGBLuminanceSource(bitmap.width, bitmap.height, pixels))),
             )
         assertEquals(payload, decoded.text)
+    }
+
+    private fun featuredPosition(activity: MainActivity): Int {
+        val slider = activity.findViewById<RecyclerView>(R.id.library_featured_slider)
+        assertEquals(RecyclerView.SCROLL_STATE_IDLE, slider.scrollState)
+        val position = (slider.layoutManager as LinearLayoutManager).findFirstCompletelyVisibleItemPosition()
+        assertTrue(position != RecyclerView.NO_POSITION)
+        return position
     }
 
     private fun walletDialogRoot(activity: MainActivity): View? {

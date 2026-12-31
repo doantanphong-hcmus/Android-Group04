@@ -1,0 +1,47 @@
+<resources>
+    <string name="profile_information">Thông tin và hỗ trợ</string>
+    <string name="profile_information_subtitle">Không gian đọc · Kết nối tri thức</string>
+    <string name="profile_support_title">Liên hệ hỗ trợ</string>
+    <string name="profile_terms_title">Chính sách và điều khoản sử dụng</string>
+    <string name="profile_guide_title">Hướng dẫn sử dụng</string>
+    <string name="profile_email_address" translatable="false">24120408@student.hcmus.edu.vn</string>
+    <string name="profile_zalo_number" translatable="false">0374560408</string>
+    <string name="profile_support_intro">Nếu cần trợ giúp về tài khoản, nội dung hoặc giao dịch, vui lòng liên hệ Tàng Kinh Các qua một trong các kênh dưới đây.</string>
+    <string name="profile_support_email">Hỗ trợ qua email</string>
+    <string name="profile_support_zalo">Hỗ trợ qua Zalo</string>
+    <string name="profile_contact_open">Liên hệ</string>
+    <string name="profile_contact_copy">Sao chép</string>
+    <string name="profile_contact_copied">Đã sao chép thông tin liên hệ.</string>
+    <string name="profile_contact_unavailable">Không có ứng dụng phù hợp để mở liên hệ. Vui lòng sao chép thông tin và liên hệ thủ công.</string>
+    <string name="profile_support_request_title">Thông tin cần cung cấp</string>
+    <string name="profile_support_request_body">Vui lòng mô tả vấn đề, thời điểm xảy ra, tên sách hoặc mã giao dịch liên quan và ảnh chụp lỗi nếu có. Với lỗi tra cứu ISBN, hãy gửi kèm mã hỗ trợ được hiển thị.</string>
+    <string name="profile_support_safety_title">Bảo vệ thông tin cá nhân</string>
+    <string name="profile_support_safety_body">Không gửi mật khẩu, mã OTP, mã xác thực hoặc thông tin thẻ ngân hàng. Che các dữ liệu nhạy cảm không cần thiết trước khi gửi ảnh. Nút Liên hệ sẽ mở ứng dụng email hoặc trang Zalo bên ngoài; thông tin chỉ được gửi khi bạn chủ động thực hiện.</string>
+    <string name="profile_terms_intro">Các nội dung dưới đây hướng dẫn việc sử dụng Tàng Kinh Các và những giới hạn người dùng cần biết. Vui lòng đọc trước khi sử dụng tài khoản, đăng nội dung hoặc thực hiện giao dịch.</string>
+    <string name="profile_terms_account_title">01. Tài khoản và trách nhiệm sử dụng</string>
+    <string name="profile_terms_account_body">Cung cấp thông tin tài khoản chính xác và tự bảo quản thông tin đăng nhập. Không mạo danh, truy cập trái phép, khai thác lỗ hổng hoặc sử dụng ứng dụng để gây ảnh hưởng đến người khác. Liên hệ hỗ trợ khi phát hiện dấu hiệu tài khoản bị sử dụng trái phép.</string>
+    <string name="profile_terms_content_title">02. Nội dung và cộng đồng</string>
+    <string name="profile_terms_content_body">Tôn trọng quyền tác giả và quyền riêng tư. Chỉ đăng tải nội dung bạn có quyền chia sẻ; không phát tán sách trái phép, thông tin cá nhân của người khác, nội dung lừa đảo, xúc phạm hoặc vi phạm pháp luật. Bài viết và bình luận có thể được xử lý theo cơ chế quản lý của dịch vụ.</string>
+    <string name="profile_terms_payment_title">03. Số dư và giao dịch</string>
+    <string name="profile_terms_payment_body">Kiểm tra mệnh giá, thông tin nhận tiền, nội dung chuyển khoản và giá xác nhận trước khi thanh toán. Số dư được dùng để mua sách hoặc hội viên theo lựa chọn được cung cấp. Chỉ trạng thái thành công do hệ thống xác nhận mới là căn cứ cập nhật số dư và quyền sử dụng. Không chuyển tiền theo hướng dẫn của người lạ. Khi có sai lệch, gửi mã giao dịch cho hỗ trợ để kiểm tra; không tự chuyển lại nhiều lần. Biên nhận trong ứng dụng là thông tin xác nhận giao dịch, không thay thế hóa đơn điện tử thuế.</string>
+    <string name="profile_terms_data_title">04. Dữ liệu và quyền riêng tư</string>
+    <string name="profile_terms_data_body">Thông tin tài khoản, ảnh hồ sơ, hoạt động cộng đồng và dữ liệu giao dịch được gửi đến dịch vụ để xử lý chức năng tương ứng. Camera được dùng khi bạn cấp quyền quét ISBN; bạn có thể thu hồi quyền trong cài đặt thiết bị. Ghi chú đoạn trích hiện được lưu theo tài khoản trên thiết bị, chưa đồng bộ máy chủ và có thể mất khi xóa dữ liệu ứng dụng. Không đăng thông tin riêng tư trong nội dung công khai. Để yêu cầu hỗ trợ về dữ liệu tài khoản, liên hệ các kênh hỗ trợ trong ứng dụng.</string>
+    <string name="profile_terms_ai_title">05. Tra cứu ISBN và nội dung tham khảo</string>
+    <string name="profile_terms_ai_body">Kết quả tra cứu và tổng hợp bằng AI có thể thiếu hoặc sai thông tin. Review thể hiện quan điểm của nguồn được ghi nhận, không phải cam kết về chất lượng sách. Hãy đối chiếu ISBN, tên sách, tác giả và ấn bản trước khi quyết định mua. Tính khả dụng của nội dung phụ thuộc vào dữ liệu và dịch vụ cung cấp.</string>
+    <string name="profile_terms_contact_title">06. Giải đáp và phản ánh</string>
+    <string name="profile_terms_contact_body">Mọi yêu cầu về tài khoản, dữ liệu, bản quyền hoặc giao dịch có thể gửi qua mục Liên hệ hỗ trợ. Vui lòng cung cấp thông tin đủ để xác minh vấn đề; không gửi thông tin đăng nhập hoặc mã xác thực.</string>
+    <string name="profile_guide_discover_title">01. Khám phá sách</string>
+    <string name="profile_guide_discover_body">Tại Trang chủ, tìm kiếm hoặc chọn sách từ các danh mục và banner giới thiệu. Mở chi tiết để xem nội dung, tác giả và các lựa chọn đọc hoặc nghe được cung cấp.</string>
+    <string name="profile_guide_library_title">02. Quản lý thư viện</string>
+    <string name="profile_guide_library_body">Vào Thư viện để xem bộ sưu tập, sách yêu thích, đánh dấu và lịch sử đọc hoặc nghe. Chọn Bộ sưu tập để trở lại danh sách các bộ sách sau khi chuyển sang mục khác.</string>
+    <string name="profile_guide_read_title">03. Đọc và ghi chú</string>
+    <string name="profile_guide_read_body">Mở sách có quyền truy cập và chọn Đọc sách. Nhấn giữ để bôi đen đoạn văn, chọn Ghi chú đoạn trích, nhập cảm nghĩ nếu muốn rồi lưu. Xem, sửa hoặc đọc lại đoạn trích tại Thư viện → Đánh dấu. Ghi chú hiện chỉ được lưu trên thiết bị.</string>
+    <string name="profile_guide_listen_title">04. Nghe sách</string>
+    <string name="profile_guide_listen_body">Chọn Nghe sách khi sách có bản âm thanh. Bạn có thể tạm dừng, tua, thay đổi tốc độ và chuyển phần. Khi rời màn hình nghe, dùng thanh phát thu nhỏ để tiếp tục điều khiển; nhấn dấu × để dừng và đóng.</string>
+    <string name="profile_guide_isbn_title">05. Quét mã ISBN</string>
+    <string name="profile_guide_isbn_body">Nhấn biểu tượng quét mã tại Thư viện và cấp quyền camera khi được yêu cầu. Đưa mã vạch sách vào khung quét, kiểm tra ISBN được nhận diện rồi thực hiện tra cứu. Đọc thông tin sách và các review kèm tên nguồn; kết quả AI chỉ mang tính tham khảo.</string>
+    <string name="profile_guide_wallet_title">06. Nạp số dư và mở khóa sách</string>
+    <string name="profile_guide_wallet_body">Trong Cá nhân, xem số dư và chọn Nạp tiền. Chọn mệnh giá có sẵn, xác nhận rồi chuyển khoản đúng thông tin và nội dung được hiển thị trước khi hết hạn. Chờ hệ thống xác nhận thành công. Để mua sách hoặc hội viên, kiểm tra giá và số dư trong hộp xác nhận. Khi mua thành công, bạn có thể xem và xuất biên nhận từ thông báo giao dịch.</string>
+    <string name="profile_guide_community_title">07. Tham gia cộng đồng</string>
+    <string name="profile_guide_community_body">Tại Cộng đồng, xem bài viết, bình luận và lưu nội dung quan tâm. Nhấn dấu + cạnh ảnh đại diện để theo dõi tác giả. Các bài viết tiếp theo được tải khi bạn cuộn xuống. Luôn tôn trọng tác giả và các thành viên khác.</string>
+</resources>

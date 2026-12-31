@@ -382,41 +382,40 @@ class ProfileFragment : Fragment() {
                 row(getString(R.string.profile_following_posts), R.drawable.ic_community_follow) { open("following") },
             ),
         )
+        section(body, getString(R.string.profile_information))
+        group(
+            body,
+            listOf(
+                row(getString(R.string.profile_support_title), R.drawable.ic_profile_support) {
+                    ProfileInformationDialog.newInstance("support").show(childFragmentManager, "profile_information")
+                },
+                row(getString(R.string.profile_terms_title), R.drawable.ic_profile_shield) {
+                    ProfileInformationDialog.newInstance("terms").show(childFragmentManager, "profile_information")
+                },
+                row(getString(R.string.profile_guide_title), R.drawable.ic_profile_book) {
+                    ProfileInformationDialog.newInstance("guide").show(childFragmentManager, "profile_information")
+                },
+            ),
+        )
     }
 
     private fun socialStats(body: LinearLayout) {
         val state = viewModel.state.value
-        val stats =
-            horizontal().apply {
-                gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(12), dp(12), dp(12), dp(12))
-                background = shape(R.color.profile_surface, 14, R.color.profile_border)
-            }
         val counts =
             listOf(
-                R.string.profile_followers to state.socialProfile?.followerCount,
-                R.string.profile_following to state.socialProfile?.followingCount,
-            )
-        counts.forEachIndexed { index, (title, count) ->
-            if (index > 0) {
-                stats.addView(
-                    View(requireContext()).apply { setBackgroundColor(color(R.color.profile_border)) },
-                    LinearLayout.LayoutParams(dp(1), dp(36)),
-                )
-            }
-            val column = vertical().apply { gravity = Gravity.CENTER }
-            val number =
+                state.socialProfile?.followerCount,
+                state.socialProfile?.followingCount,
+            ).map { count ->
                 count?.let {
                     java.text.NumberFormat
                         .getIntegerInstance()
                         .format(it)
                 }
                     ?: getString(R.string.profile_social_count_pending)
-            column.addView(label(number, 23, true, true))
-            column.addView(label(getString(title), 13, false, false).withTop(3))
-            stats.addView(column, LinearLayout.LayoutParams(0, -2, 1f))
-        }
-        body.addView(stats.withTop(14))
+            }
+        body.addView(
+            label(getString(R.string.social_follow_counts, counts[0], counts[1]), 13, false, false).withTop(8),
+        )
         if (state.isLoadingSocial) {
             body.addView(
                 android.widget.ProgressBar(requireContext()).apply {
@@ -856,8 +855,8 @@ class ProfileFragment : Fragment() {
             }
         line.addView(icon(iconId, 22), LinearLayout.LayoutParams(dp(26), dp(48)))
         line.addView(
-            label(title, 15, true, false),
-            LinearLayout.LayoutParams(0, dp(56), 1f).apply { leftMargin = dp(10) },
+            label(title, 15, true, false).apply { minHeight = dp(56) },
+            LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = dp(10) },
         )
         if (subtitle.isNotEmpty()) line.addView(label(subtitle, 12, false, false))
         line.addView(

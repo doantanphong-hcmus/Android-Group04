@@ -151,7 +151,7 @@ class AudiobookFragment : Fragment(R.layout.fragment_audiobook) {
         click(R.id.audiobook_forward, R.id.audiobook_drive_forward) { it.seekForward() }
         click(R.id.audiobook_speed_button) { showSpeedPicker(it) }
         click(R.id.audiobook_contents_button) { showContents(it) }
-        click(R.id.audiobook_voice_button) { showVoicePicker(it) }
+        click(R.id.audiobook_voice_button, R.id.audiobook_drive_voice) { showVoicePicker(it) }
 
         val seekListener =
             object : SeekBar.OnSeekBarChangeListener {
@@ -324,10 +324,14 @@ class AudiobookFragment : Fragment(R.layout.fragment_audiobook) {
         }
         root.findViewById<TextView>(R.id.audiobook_speed_value).text = speedLabel(player.playbackParameters.speed)
         val voice = voices.firstOrNull { it.voice == AudiobookPlaybackService.playingVoice(player) }
-        root.findViewById<View>(R.id.audiobook_voice_button).isVisible = voice != null
+        listOf(R.id.audiobook_voice_button, R.id.audiobook_drive_voice).forEach {
+            root.findViewById<View>(it).isVisible = voice != null
+        }
         if (voice != null) {
-            root.findViewById<TextView>(R.id.audiobook_voice_value).text =
-                getString(R.string.audiobook_voice_short, regionLabel(voice.region), genderLabel(voice.gender))
+            val label = getString(R.string.audiobook_voice_short, regionLabel(voice.region), genderLabel(voice.gender))
+            listOf(R.id.audiobook_voice_value, R.id.audiobook_drive_voice_value).forEach {
+                root.findViewById<TextView>(it).text = label
+            }
         }
 
         if (player.playerError == null) {
@@ -388,10 +392,22 @@ class AudiobookFragment : Fragment(R.layout.fragment_audiobook) {
         val dialog = BottomSheetDialog(requireContext()).apply { setContentView(R.layout.sheet_audiobook_voice) }
         val sheet = dialog.findViewById<View>(R.id.audiobook_voice_sheet) ?: return
         (sheet.parent as View).setBackgroundColor(Color.TRANSPARENT)
-        val dark = displayState.isDark
+        // The driving screen is always dark; its sheet matches it.
+        val dark = displayState.isDark || displayState.isDriving
         val foreground = color(if (dark) R.color.audiobook_dark_text else R.color.audiobook_light_text)
         val regions = sheet.findViewById<LinearLayout>(R.id.audiobook_voice_regions)
         val genders = sheet.findViewById<LinearLayout>(R.id.audiobook_voice_genders)
+        if (displayState.isDriving) {
+            // Glance-and-tap targets while driving.
+            val height = (DRIVE_SEGMENT_HEIGHT_DP * resources.displayMetrics.density).toInt()
+            listOf(regions, genders).forEach { it.layoutParams.height = height }
+            sheet.findViewById<TextView>(R.id.audiobook_voice_save).apply {
+                layoutParams.height = height
+                textSize = DRIVE_SEGMENT_SP
+            }
+            listOf(R.id.audiobook_voice_region_label, R.id.audiobook_voice_gender_label)
+                .forEach { sheet.findViewById<TextView>(it).textSize = DRIVE_LABEL_SP }
+        }
         if (dark) {
             sheet.backgroundTintList = ColorStateList.valueOf(color(R.color.audiobook_dark_background))
             listOf(regions, genders).forEach {
@@ -453,6 +469,7 @@ class AudiobookFragment : Fragment(R.layout.fragment_audiobook) {
                     isSelected = value == selected
                     backgroundTintList = ColorStateList.valueOf(color(R.color.audiobook_accent))
                     setTextColor(if (isSelected) Color.WHITE else foreground)
+                    if (displayState.isDriving) textSize = DRIVE_SEGMENT_SP
                     setOnClickListener { if (!isSelected) onPick(value) }
                     setAvailable(available(value))
                 }
@@ -637,6 +654,9 @@ class AudiobookFragment : Fragment(R.layout.fragment_audiobook) {
         private const val ARG_BOOK_ID = "book_id"
         private const val KEY_DARK = "dark"
         private const val KEY_DRIVING = "driving"
+        private const val DRIVE_SEGMENT_HEIGHT_DP = 80
+        private const val DRIVE_SEGMENT_SP = 26f
+        private const val DRIVE_LABEL_SP = 20f
         private const val PROGRESS_REFRESH_MS = 500L
         private const val DISABLED_ALPHA = 0.35f
         private val SPEEDS = listOf(0.75f, 1f, 1.25f, 1.5f, 2f)

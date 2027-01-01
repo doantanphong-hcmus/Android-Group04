@@ -44,3 +44,14 @@ internal fun listeningPosition(
     if (index < 0) return 0 to 0L
     return index to progress.position.coerceIn(0L, (tracks[index].durationSeconds * 1000 - 1).coerceAtLeast(0L))
 }
+
+/** The part with the same sort order in another voice; durations differ, so the position is approximate. */
+internal fun voiceSwitchPosition(
+    tracks: List<AudioTrack>,
+    sortOrder: Int?,
+    positionMs: Long,
+): Pair<Int, Long> {
+    val index = tracks.indexOfFirst { it.sortOrder == sortOrder }
+    if (index < 0) return 0 to 0L
+    return index to positionMs.coerceIn(0L, (tracks[index].durationSeconds * 1000 - 1).coerceAtLeast(0L))
+}

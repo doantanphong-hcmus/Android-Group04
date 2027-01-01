@@ -240,6 +240,17 @@
     <string name="audiobook_drive_title">Chế độ lái xe</string>
     <string name="audiobook_exit_drive">Thoát chế độ lái xe</string>
     <string name="audiobook_speed">Tốc độ</string>
+    <string name="audiobook_voice">Giọng đọc</string>
+    <string name="audiobook_voice_north">Bắc</string>
+    <string name="audiobook_voice_central">Trung</string>
+    <string name="audiobook_voice_south">Nam</string>
+    <string name="audiobook_voice_female">Nữ</string>
+    <string name="audiobook_voice_male">Nam</string>
+    <string name="audiobook_voice_region">Vùng miền</string>
+    <string name="audiobook_voice_gender">Giới tính</string>
+    <string name="audiobook_voice_hint">Đổi giọng vẫn nghe tiếp đúng đoạn đang dở</string>
+    <string name="audiobook_voice_save">Lưu</string>
+    <string name="audiobook_voice_short" translatable="false">%1$s – %2$s</string>
     <string name="audiobook_timer">Hẹn giờ</string>
     <string name="audiobook_contents">Mục lục</string>
     <string name="audiobook_drive_label">Lái xe</string>

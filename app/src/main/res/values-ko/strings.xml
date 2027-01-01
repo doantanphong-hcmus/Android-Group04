@@ -218,6 +218,16 @@
     <string name="audiobook_drive_title">운전 모드</string>
     <string name="audiobook_exit_drive">운전 모드 종료</string>
     <string name="audiobook_speed">속도</string>
+    <string name="audiobook_voice">음성</string>
+    <string name="audiobook_voice_north">북부</string>
+    <string name="audiobook_voice_central">중부</string>
+    <string name="audiobook_voice_south">남부</string>
+    <string name="audiobook_voice_female">여성</string>
+    <string name="audiobook_voice_male">남성</string>
+    <string name="audiobook_voice_region">지역</string>
+    <string name="audiobook_voice_gender">성별</string>
+    <string name="audiobook_voice_hint">음성을 바꿔도 듣던 부분부터 이어집니다</string>
+    <string name="audiobook_voice_save">저장</string>
     <string name="audiobook_timer">타이머</string>
     <string name="audiobook_contents">목차</string>
     <string name="audiobook_drive_label">운전</string>

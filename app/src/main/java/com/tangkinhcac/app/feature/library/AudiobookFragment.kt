@@ -1,10 +1,12 @@
 package com.tangkinhcac.app.feature.library
 
 import android.content.res.ColorStateList
+import android.graphics.Color
 import android.os.Bundle
 import android.text.format.DateUtils
 import android.view.View
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.SeekBar
 import android.widget.TextView
 import androidx.activity.addCallback
@@ -26,11 +28,13 @@ import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.common.util.Util
 import androidx.media3.session.MediaController
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import com.tangkinhcac.app.R
 import com.tangkinhcac.app.TangKinhCacApplication
 import com.tangkinhcac.app.data.repository.AudioTrack
+import com.tangkinhcac.app.data.repository.AudiobookVoice
 import com.tangkinhcac.app.data.repository.ReaderFailure
 import com.tangkinhcac.app.feature.home.HomeFragment
 import kotlinx.coroutines.delay
@@ -49,6 +53,7 @@ class AudiobookFragment : Fragment(R.layout.fragment_audiobook) {
     private var playbackError: Snackbar? = null
     private var seeking = false
     private var tracks: List<AudioTrack> = emptyList()
+    private var voices: List<AudiobookVoice> = emptyList()
 
     override fun onViewCreated(
         view: View,
@@ -146,6 +151,7 @@ class AudiobookFragment : Fragment(R.layout.fragment_audiobook) {
         click(R.id.audiobook_forward, R.id.audiobook_drive_forward) { it.seekForward() }
         click(R.id.audiobook_speed_button) { showSpeedPicker(it) }
         click(R.id.audiobook_contents_button) { showContents(it) }
+        click(R.id.audiobook_voice_button) { showVoicePicker(it) }
 
         val seekListener =
             object : SeekBar.OnSeekBarChangeListener {
@@ -184,7 +190,10 @@ class AudiobookFragment : Fragment(R.layout.fragment_audiobook) {
                 },
             )
             val playing = AudiobookPlaybackService.isPlayingBook(connected, book.id)
-            if (!playing && viewModel.state.value == AudiobookLoadState.Idle) viewModel.load()
+            // Reload even while playing: the voice picker needs the book's voices.
+            if (viewModel.state.value == AudiobookLoadState.Idle) {
+                viewModel.load(AudiobookPlaybackService.playingVoice(connected).takeIf { playing })
+            }
             // Tracks that arrived before the controller connected; errors are shown by the collector.
             (viewModel.state.value as? AudiobookLoadState.Ready)?.let { renderLoad(root, book, it) }
             renderPlayback(root)
@@ -223,13 +232,32 @@ class AudiobookFragment : Fragment(R.layout.fragment_audiobook) {
         when (state) {
             is AudiobookLoadState.Ready -> {
                 tracks = state.tracks
+                voices = state.voices
                 val player = controller ?: return
-                if (AudiobookPlaybackService.isPlayingBook(player, book.id)) return
-                val (index, position) = listeningPosition(state.tracks, state.progress)
-                player.setMediaItems(state.tracks.map { mediaItem(book, it, state.userId) }, index, position)
-                player.setPlaybackSpeed(state.progress?.speed?.takeIf { it.isFinite() && it in 0.5f..2f } ?: 1f)
+                val playing = AudiobookPlaybackService.isPlayingBook(player, book.id)
+                if (playing && AudiobookPlaybackService.playingVoice(player) == state.voice) return
+                // A voice switch resumes the same part by sort order, since track ids differ per voice.
+                val (index, position) =
+                    if (playing) {
+                        voiceSwitchPosition(
+                            state.tracks,
+                            player.currentMediaItem?.mediaMetadata?.trackNumber,
+                            player.currentPosition,
+                        )
+                    } else {
+                        listeningPosition(state.tracks, state.progress)
+                    }
+                val play = !playing || player.playWhenReady
+                player.setMediaItems(
+                    state.tracks.map { mediaItem(book, state.voice, it, state.userId) },
+                    index,
+                    position,
+                )
+                if (!playing) {
+                    player.setPlaybackSpeed(state.progress?.speed?.takeIf { it.isFinite() && it in 0.5f..2f } ?: 1f)
+                }
                 player.prepare()
-                player.play()
+                if (play) player.play()
             }
 
             is AudiobookLoadState.Error -> {
@@ -295,6 +323,12 @@ class AudiobookFragment : Fragment(R.layout.fragment_audiobook) {
             root.findViewById<View>(it).setAvailable(player.hasNextMediaItem())
         }
         root.findViewById<TextView>(R.id.audiobook_speed_value).text = speedLabel(player.playbackParameters.speed)
+        val voice = voices.firstOrNull { it.voice == AudiobookPlaybackService.playingVoice(player) }
+        root.findViewById<View>(R.id.audiobook_voice_button).isVisible = voice != null
+        if (voice != null) {
+            root.findViewById<TextView>(R.id.audiobook_voice_value).text =
+                getString(R.string.audiobook_voice_short, regionLabel(voice.region), genderLabel(voice.gender))
+        }
 
         if (player.playerError == null) {
             playbackError?.dismiss()
@@ -347,6 +381,100 @@ class AudiobookFragment : Fragment(R.layout.fragment_audiobook) {
             }.show()
     }
 
+    /** Taps only preview the choice; Save applies it once and closes the sheet. */
+    private fun showVoicePicker(player: Player) {
+        val current = voices.firstOrNull { it.voice == AudiobookPlaybackService.playingVoice(player) } ?: return
+        var selected = current
+        val dialog = BottomSheetDialog(requireContext()).apply { setContentView(R.layout.sheet_audiobook_voice) }
+        val sheet = dialog.findViewById<View>(R.id.audiobook_voice_sheet) ?: return
+        (sheet.parent as View).setBackgroundColor(Color.TRANSPARENT)
+        val dark = displayState.isDark
+        val foreground = color(if (dark) R.color.audiobook_dark_text else R.color.audiobook_light_text)
+        val regions = sheet.findViewById<LinearLayout>(R.id.audiobook_voice_regions)
+        val genders = sheet.findViewById<LinearLayout>(R.id.audiobook_voice_genders)
+        if (dark) {
+            sheet.backgroundTintList = ColorStateList.valueOf(color(R.color.audiobook_dark_background))
+            listOf(regions, genders).forEach {
+                it.backgroundTintList = ColorStateList.valueOf(color(R.color.audiobook_mini_background))
+            }
+        }
+        listOf(R.id.audiobook_voice_sheet_title, R.id.audiobook_voice_region_label, R.id.audiobook_voice_gender_label)
+            .forEach { sheet.findViewById<TextView>(it).setTextColor(foreground) }
+
+        fun render() {
+            val pick = { voice: AudiobookVoice? ->
+                if (voice != null) {
+                    selected = voice
+                    render()
+                }
+            }
+            regions.segments(
+                sheet.findViewById(R.id.audiobook_voice_region_label),
+                voices.map { it.region }.distinct(),
+                selected.region,
+                foreground,
+                ::regionLabel,
+                { true },
+            ) { pick(pickVoice(voices, selected, region = it)) }
+            genders.segments(
+                sheet.findViewById(R.id.audiobook_voice_gender_label),
+                voices.map { it.gender }.distinct(),
+                selected.gender,
+                foreground,
+                ::genderLabel,
+                { gender -> voices.any { it.region == selected.region && it.gender == gender } },
+            ) { pick(pickVoice(voices, selected, gender = it)) }
+        }
+        render()
+        sheet.findViewById<View>(R.id.audiobook_voice_save).setOnClickListener {
+            if (selected != current) viewModel.load(selected.voice)
+            dialog.dismiss()
+        }
+        dialog.show()
+    }
+
+    /** One choice per segment; a row with a single choice is hidden along with its label. */
+    private fun LinearLayout.segments(
+        label: View,
+        values: List<String>,
+        selected: String,
+        foreground: Int,
+        text: (String) -> String,
+        available: (String) -> Boolean,
+        onPick: (String) -> Unit,
+    ) {
+        isVisible = values.size > 1
+        label.isVisible = isVisible
+        removeAllViews()
+        values.forEach { value ->
+            val option =
+                TextView(context, null, 0, R.style.RankingsSegmentOption).apply {
+                    this.text = text(value)
+                    isSelected = value == selected
+                    backgroundTintList = ColorStateList.valueOf(color(R.color.audiobook_accent))
+                    setTextColor(if (isSelected) Color.WHITE else foreground)
+                    setOnClickListener { if (!isSelected) onPick(value) }
+                    setAvailable(available(value))
+                }
+            addView(option, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
+        }
+    }
+
+    private fun regionLabel(region: String) =
+        when (region) {
+            "north" -> getString(R.string.audiobook_voice_north)
+            "central" -> getString(R.string.audiobook_voice_central)
+            "south" -> getString(R.string.audiobook_voice_south)
+            else -> region
+        }
+
+    private fun genderLabel(gender: String) =
+        when (gender) {
+            "female" -> getString(R.string.audiobook_voice_female)
+            "male" -> getString(R.string.audiobook_voice_male)
+            else -> gender
+        }
+
     private fun speedLabel(speed: Float) =
         getString(R.string.audiobook_speed_value, DecimalFormat("0.##").format(speed))
 
@@ -357,10 +485,11 @@ class AudiobookFragment : Fragment(R.layout.fragment_audiobook) {
 
     private fun mediaItem(
         book: LibraryBook,
+        voice: String?,
         track: AudioTrack,
         userId: Long,
     ): MediaItem {
-        val id = AudiobookPlaybackService.mediaId(book.id, track.id)
+        val id = AudiobookPlaybackService.mediaId(book.id, voice, track.id)
         return MediaItem
             .Builder()
             .setMediaId(id)
@@ -370,6 +499,7 @@ class AudiobookFragment : Fragment(R.layout.fragment_audiobook) {
                 MediaMetadata
                     .Builder()
                     .setTitle(track.title)
+                    .setTrackNumber(track.sortOrder)
                     .setArtist(book.author)
                     .setAlbumTitle(book.title)
                     .setDurationMs(track.durationSeconds * 1000)
@@ -424,6 +554,8 @@ class AudiobookFragment : Fragment(R.layout.fragment_audiobook) {
             R.id.audiobook_duration,
             R.id.audiobook_speed,
             R.id.audiobook_speed_value,
+            R.id.audiobook_voice,
+            R.id.audiobook_voice_value,
             R.id.audiobook_timer,
             R.id.audiobook_contents,
             R.id.audiobook_drive_label,

@@ -28,4 +28,6 @@ data class BookProgress(
     val completed: Boolean,
     val updatedAt: Long,
     val speed: Float = 1f,
+    /** Narration voice of [chapterId]; null for reading or a human recording. */
+    val voice: String? = null,
 )

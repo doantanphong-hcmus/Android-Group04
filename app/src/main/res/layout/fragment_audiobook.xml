@@ -264,6 +264,40 @@
             </LinearLayout>
 
             <LinearLayout
+                android:id="@+id/audiobook_voice_button"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:visibility="gone"
+                tools:ignore="UseCompoundDrawables">
+
+                <TextView
+                    android:id="@+id/audiobook_voice_value"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:maxLines="1"
+                    android:textColor="@color/audiobook_light_text"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    tools:text="Bắc – Nữ" />
+
+                <TextView
+                    android:id="@+id/audiobook_voice"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="serif"
+                    android:maxLines="1"
+                    android:text="@string/audiobook_voice"
+                    android:textColor="@color/audiobook_light_text"
+                    android:textSize="15sp" />
+            </LinearLayout>
+
+            <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"

@@ -12,7 +12,8 @@ class BookProgressPositionsTest {
         listOf(ReaderChapter("One", "a".repeat(100), "one"), ReaderChapter("Two", "b".repeat(300), "two"))
     private val saved =
         BookProgress(1, "book", ProgressKind.READING, "Book", "two", "Two", 1, 2, 150, 300, 0.625f, false, 1)
-    private val tracks = listOf(AudioTrack(10, "One", 100, "audio/mpeg"), AudioTrack(20, "Two", 200, "audio/mpeg"))
+    private val tracks =
+        listOf(AudioTrack(10, "One", 100, "audio/mpeg", 1), AudioTrack(20, "Two", 200, "audio/mpeg", 2))
 
     @Test
     fun `reading uses chapter identity after chapters are reordered`() {
@@ -58,5 +59,15 @@ class BookProgressPositionsTest {
         assertEquals(0 to 0L, listeningPosition(tracks, audio.copy(completed = true)))
         assertEquals(0 to 0L, listeningPosition(tracks, audio.copy(chapterId = "removed")))
         assertEquals(0 to 0L, listeningPosition(tracks, null))
+    }
+
+    @Test
+    fun `switching voice resumes the same part by sort order, clamped to its length`() {
+        val otherVoice =
+            listOf(AudioTrack(31, "Một", 90, "audio/mpeg", 1), AudioTrack(32, "Hai", 60, "audio/mpeg", 2))
+        assertEquals(1 to 42_000L, voiceSwitchPosition(otherVoice, 2, 42_000L))
+        assertEquals(1 to 59_999L, voiceSwitchPosition(otherVoice, 2, 150_000L))
+        assertEquals(0 to 0L, voiceSwitchPosition(otherVoice, 7, 42_000L))
+        assertEquals(0 to 0L, voiceSwitchPosition(otherVoice, null, 42_000L))
     }
 }

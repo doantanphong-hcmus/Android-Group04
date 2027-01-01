@@ -292,6 +292,36 @@
                             android:textColor="@color/audiobook_dark_text"
                             android:textSize="16sp" />
                     </LinearLayout>
+                    <LinearLayout
+                        android:id="@+id/audiobook_drive_voice"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_audiobook_outline"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+                        <TextView
+                            android:id="@+id/audiobook_drive_voice_value"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="serif"
+                            android:maxLines="1"
+                            android:textColor="@color/audiobook_dark_text"
+                            android:textSize="18sp"
+                            android:textStyle="bold"
+                            tools:text="Bắc – Nữ" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="serif"
+                            android:text="@string/audiobook_voice"
+                            android:textColor="@color/audiobook_dark_text"
+                            android:textSize="14sp" />
+                    </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
         </ScrollView>

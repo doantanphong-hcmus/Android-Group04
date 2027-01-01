@@ -218,6 +218,16 @@
     <string name="audiobook_drive_title">ドライブモード</string>
     <string name="audiobook_exit_drive">ドライブモードを終了</string>
     <string name="audiobook_speed">速度</string>
+    <string name="audiobook_voice">音声</string>
+    <string name="audiobook_voice_north">北部</string>
+    <string name="audiobook_voice_central">中部</string>
+    <string name="audiobook_voice_south">南部</string>
+    <string name="audiobook_voice_female">女性</string>
+    <string name="audiobook_voice_male">男性</string>
+    <string name="audiobook_voice_region">地域</string>
+    <string name="audiobook_voice_gender">性別</string>
+    <string name="audiobook_voice_hint">声を変えても、聴いていた箇所から続きます</string>
+    <string name="audiobook_voice_save">保存</string>
     <string name="audiobook_timer">タイマー</string>
     <string name="audiobook_contents">目次</string>
     <string name="audiobook_drive_label">ドライブ</string>

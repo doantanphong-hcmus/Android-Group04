@@ -66,6 +66,7 @@ internal class AudiobookProgressTracker(
                 completed = completed,
                 updatedAt = System.currentTimeMillis(),
                 speed = player.playbackParameters.speed,
+                voice = uri.getQueryParameter(AudiobookPlaybackService.VOICE),
             ),
         )
     }

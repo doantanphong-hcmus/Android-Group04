@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/audiobook_voice_sheet"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_book_review_sheet"
+    android:orientation="vertical"
+    android:paddingHorizontal="24dp"
+    android:paddingTop="10dp"
+    android:paddingBottom="28dp">
+
+    <View
+        android:layout_width="48dp"
+        android:layout_height="5dp"
+        android:layout_gravity="center_horizontal"
+        android:background="@drawable/bg_book_review_handle" />
+
+    <TextView
+        android:id="@+id/audiobook_voice_sheet_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="18dp"
+        android:fontFamily="serif"
+        android:gravity="center"
+        android:text="@string/audiobook_voice"
+        android:textColor="@color/audiobook_light_text"
+        android:textSize="22sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:fontFamily="serif"
+        android:gravity="center"
+        android:text="@string/audiobook_voice_hint"
+        android:textColor="@color/library_text_secondary"
+        android:textSize="14sp" />
+
+    <TextView
+        android:id="@+id/audiobook_voice_region_label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:fontFamily="serif"
+        android:text="@string/audiobook_voice_region"
+        android:textColor="@color/audiobook_light_text"
+        android:textSize="15sp" />
+
+    <LinearLayout
+        android:id="@+id/audiobook_voice_regions"
+        android:layout_width="match_parent"
+        android:layout_height="46dp"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_rankings_segment_container"
+        android:orientation="horizontal"
+        android:padding="3dp" />
+
+    <TextView
+        android:id="@+id/audiobook_voice_gender_label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:fontFamily="serif"
+        android:text="@string/audiobook_voice_gender"
+        android:textColor="@color/audiobook_light_text"
+        android:textSize="15sp" />
+
+    <LinearLayout
+        android:id="@+id/audiobook_voice_genders"
+        android:layout_width="match_parent"
+        android:layout_height="46dp"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_rankings_segment_container"
+        android:orientation="horizontal"
+        android:padding="3dp" />
+
+    <TextView
+        android:id="@+id/audiobook_voice_save"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:layout_marginTop="28dp"
+        android:background="@drawable/bg_audiobook_primary"
+        android:fontFamily="serif"
+        android:gravity="center"
+        android:text="@string/audiobook_voice_save"
+        android:textColor="@android:color/white"
+        android:textSize="18sp"
+        android:textStyle="bold" />
+</LinearLayout>

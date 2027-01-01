@@ -218,6 +218,16 @@
     <string name="audiobook_drive_title">驾驶模式</string>
     <string name="audiobook_exit_drive">退出驾驶模式</string>
     <string name="audiobook_speed">速度</string>
+    <string name="audiobook_voice">语音</string>
+    <string name="audiobook_voice_north">北方</string>
+    <string name="audiobook_voice_central">中部</string>
+    <string name="audiobook_voice_south">南方</string>
+    <string name="audiobook_voice_female">女声</string>
+    <string name="audiobook_voice_male">男声</string>
+    <string name="audiobook_voice_region">地区</string>
+    <string name="audiobook_voice_gender">性别</string>
+    <string name="audiobook_voice_hint">切换语音后从当前段落继续播放</string>
+    <string name="audiobook_voice_save">保存</string>
     <string name="audiobook_timer">定时</string>
     <string name="audiobook_contents">目录</string>
     <string name="audiobook_drive_label">驾驶</string>

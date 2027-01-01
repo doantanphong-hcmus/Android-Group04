@@ -52,7 +52,7 @@ class AudiobookPlaybackService : MediaSessionService() {
                 val uri = spec.uri
                 val trackId = uri.lastPathSegment?.toLongOrNull()
                 if (uri.scheme != SCHEME || trackId == null) throw IOException("Unsupported audiobook URI")
-                spec.withUri(repository.streamUrl(uri.host.orEmpty(), trackId).toUri())
+                spec.withUri(repository.streamUrl(uri.host.orEmpty(), uri.getQueryParameter(VOICE), trackId).toUri())
             }
         val player =
             ExoPlayer
@@ -132,11 +132,19 @@ class AudiobookPlaybackService : MediaSessionService() {
         private const val SCHEME = "audiobook"
         private const val SEEK_INCREMENT_MS = 15_000L
         internal const val PROGRESS_USER_ID = "progress_user_id"
+        internal const val VOICE = "voice"
 
         fun mediaId(
             bookSlug: String,
+            voice: String?,
             trackId: Long,
-        ) = "$SCHEME://$bookSlug/$trackId"
+        ) = "$SCHEME://$bookSlug/$trackId" + voice?.let { "?$VOICE=$it" }.orEmpty()
+
+        fun playingVoice(player: Player): String? =
+            player.currentMediaItem
+                ?.mediaId
+                ?.toUri()
+                ?.getQueryParameter(VOICE)
 
         fun isPlayingBook(
             player: Player,

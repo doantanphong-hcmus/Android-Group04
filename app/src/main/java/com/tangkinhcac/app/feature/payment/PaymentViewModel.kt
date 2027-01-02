@@ -99,7 +99,7 @@ class PaymentViewModel(
         when (mode) {
             "wallet" -> repository.wallet { result -> finish(result) { copy(wallet = it) } }
             "quote" ->
-                repository.quote(requireNotNull(selection)) { result ->
+                repository.quote(requireNotNull(selection), null) { result ->
                     finish(result) { copy(quote = it) }
                     if (result is PaymentResult.Success) loadWallet()
                 }
@@ -169,7 +169,7 @@ class PaymentViewModel(
                 savedState["payment_purchase_request_id"] = it
             }
         savedState["payment_create_uncertain"] = true
-        repository.purchase(product, requestId) { result ->
+        repository.purchase(product, null, requestId) { result ->
             if (cleared) return@purchase
             val uncertain = isUncertain(result)
             savedState["payment_create_uncertain"] = uncertain

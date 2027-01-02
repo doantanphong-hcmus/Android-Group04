@@ -51,21 +51,32 @@ internal class RetrofitPaymentGateway(
 
     override fun quote(
         selection: PaymentSelection,
+        promoCode: String?,
         done: (PaymentResult<PaymentQuote>) -> Unit,
     ) = api
         .quote(
             selection.type,
             selection.bookId,
             selection.packageCode,
-        ).mapped(done) { it.getAsJsonObject("data").quote() }
+            promoCode,
+        ).mapped(done) {
+            it.getAsJsonObject("data").quote().also { quote ->
+                require(promoCode == null || quote.discounts.any { discount -> discount.type == "promo_code" })
+            }
+        }
 
     override fun purchase(
         selection: PaymentSelection,
+        promoCode: String?,
         requestId: String,
         done: (PaymentResult<PaymentOrder>) -> Unit,
     ) = api
-        .purchase(selection.body().apply { addProperty("request_id", requestId) })
-        .mapped(done) {
+        .purchase(
+            selection.body().apply {
+                promoCode?.let { addProperty("promo_code", it) }
+                addProperty("request_id", requestId)
+            },
+        ).mapped(done) {
             it.getAsJsonObject("data").order().also { order ->
                 require(order.status == "paid" && !order.product.isTopUp && order.product.selection == selection)
             }

@@ -110,7 +110,7 @@ class RetrofitPaymentGatewayTest {
     @Test fun `purchase sends a stable request id and never sends a client price`() {
         body = """{"data":${PaymentFixtures.paidOrderJson()}}"""
         val requestId = "898c54da-6f37-4a1c-b7cf-370ecf70d613"
-        val result = await { done -> gateway.purchase(PaymentSelection(bookId = 12), requestId, done) }
+        val result = await { done -> gateway.purchase(PaymentSelection(bookId = 12), null, requestId, done) }
         assertTrue(result is PaymentResult.Success)
         assertEquals("/api/v1/payments/purchases", path)
         val json = JsonParser.parseString(request).asJsonObject
@@ -148,9 +148,35 @@ class RetrofitPaymentGatewayTest {
 
     @Test fun `quote VIP package uses documented query parameters without client prices`() {
         body = """{"data":${PaymentFixtures.quoteJson}}"""
-        await { done -> gateway.quote(PaymentSelection(packageCode = "vip_1m"), done) }
+        await { done -> gateway.quote(PaymentSelection(packageCode = "vip_1m"), null, done) }
         assertEquals("/api/v1/payments/quote?product_type=vip_package&package_code=vip_1m", path)
         assertFalse(path.contains("amount"))
+    }
+
+    @Test fun `promo code is sent and a quote that ignores it is rejected`() {
+        val selection = PaymentSelection(bookId = 12)
+        body = """{"data":${PaymentFixtures.quoteJson}}"""
+        assertTrue(await { done -> gateway.quote(selection, "DOCGIAMOI", done) } is PaymentResult.Failure)
+        assertEquals("/api/v1/payments/quote?product_type=book&book_id=12&promo_code=DOCGIAMOI", path)
+        val quote = JsonParser.parseString(PaymentFixtures.quoteJson).asJsonObject
+        quote.addProperty("discount_vnd", 11515)
+        quote.addProperty("amount_vnd", 37485)
+        quote.getAsJsonArray("discounts").add(
+            JsonParser.parseString("""{"type":"promo_code","code":"DOCGIAMOI","percent":15,"amount_vnd":6615}"""),
+        )
+        body = """{"data":$quote}"""
+        val result = await { done -> gateway.quote(selection, "DOCGIAMOI", done) } as PaymentResult.Success
+        assertEquals(listOf(4900L, 6615L), result.value.discounts.map { it.amountVnd })
+        body = """{"data":${PaymentFixtures.paidOrderJson()}}"""
+        await { done -> gateway.purchase(selection, "DOCGIAMOI", "898c54da-6f37-4a1c-b7cf-370ecf70d613", done) }
+        assertEquals(
+            "DOCGIAMOI",
+            JsonParser
+                .parseString(request)
+                .asJsonObject
+                .get("promo_code")
+                .asString,
+        )
     }
 
     @Test fun `checkout disabled and rate limits return recoverable errors without replaying writes`() {

@@ -28,6 +28,7 @@ internal object PaymentFixtures {
         {"product":$PRODUCT,
         "list_price_vnd":49000,
         "discount_vnd":4900,
+        "discounts":[{"type":"vip_member","code":null,"percent":10,"amount_vnd":4900}],
         "amount_vnd":44100,
         "vip_duration_days":null,
         "vip_starts_at":null,
@@ -113,6 +114,9 @@ internal class FakePaymentRepository : PaymentRepository {
         topUpDone = done
     }
 
+    val quoteCodes = mutableListOf<String?>()
+    val purchaseCodes = mutableListOf<String?>()
+    var promoError: PaymentResult.Failure? = null
     var creates = 0
     var reads = 0
     var quotes = 0
@@ -130,18 +134,22 @@ internal class FakePaymentRepository : PaymentRepository {
 
     override fun quote(
         selection: PaymentSelection,
+        promoCode: String?,
         done: (PaymentResult<PaymentQuote>) -> Unit,
     ) {
         quotes++
-        done(quoteResult)
+        quoteCodes.add(promoCode)
+        done(promoError?.takeIf { promoCode != null } ?: quoteResult)
     }
 
     override fun purchase(
         selection: PaymentSelection,
+        promoCode: String?,
         requestId: String,
         done: (PaymentResult<PaymentOrder>) -> Unit,
     ) {
         requestIds.add(requestId)
+        purchaseCodes.add(promoCode)
         creates++
         createDone = done
     }

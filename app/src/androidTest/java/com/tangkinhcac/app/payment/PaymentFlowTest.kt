@@ -814,6 +814,7 @@ private class PaymentFixture : AutoCloseable {
         {"product":$product,
         "list_price_vnd":49000,
         "discount_vnd":0,
+        "discounts":[],
         "amount_vnd":49000,
         "benefits":"Permanent ebook and audiobook",
         "vip_duration_days":null,

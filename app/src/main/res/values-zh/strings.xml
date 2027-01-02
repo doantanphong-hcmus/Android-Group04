@@ -587,6 +587,8 @@
     <string name="payment_purchase_success_hint">书籍已加入您的收藏书架。</string>
     <string name="payment_price_label">原价</string>
     <string name="payment_discount_label">优惠</string>
+    <string name="payment_discount_vip">VIP 优惠 %1$d%%</string>
+    <string name="payment_discount_promo">优惠码 %1$s %2$d%%</string>
     <string name="payment_total_label">支付金额</string>
     <string name="payment_balance_label">当前余额</string>
     <string name="payment_balance_after">支付后余额</string>

@@ -5,6 +5,7 @@ import com.tangkinhcac.app.data.model.BookAccess
 import com.tangkinhcac.app.data.model.Membership
 import com.tangkinhcac.app.data.model.OwnedBook
 import com.tangkinhcac.app.data.model.PaymentBook
+import com.tangkinhcac.app.data.model.PaymentDiscount
 import com.tangkinhcac.app.data.model.PaymentFulfilment
 import com.tangkinhcac.app.data.model.PaymentInstructions
 import com.tangkinhcac.app.data.model.PaymentOrder
@@ -97,10 +98,22 @@ internal fun JsonObject.quote(): PaymentQuote {
     val discount = money("discount_vnd")
     val amount = money("amount_vnd")
     require(amount > 0 && list - discount == amount)
+    val discounts =
+        getAsJsonArray("discounts").map { entry ->
+            entry.asJsonObject.let {
+                PaymentDiscount(
+                    it.text("type"),
+                    it.optionalText("code"),
+                    it.text("percent").toInt(),
+                    it.money("amount_vnd"),
+                )
+            }
+        }
+    require(discounts.sumOf { it.amountVnd } == discount)
     return PaymentQuote(
         getAsJsonObject("product").product(),
         list,
-        discount,
+        discounts,
         amount,
         optionalText("vip_duration_days")?.toInt(),
         optionalDate("vip_starts_at"),

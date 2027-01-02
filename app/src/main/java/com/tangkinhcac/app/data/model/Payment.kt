@@ -61,10 +61,17 @@ data class PaymentProduct(
     val isTopUp: Boolean get() = type in setOf("top_up", "wallet_top_up")
 }
 
+data class PaymentDiscount(
+    val type: String,
+    val code: String?,
+    val percent: Int,
+    val amountVnd: Long,
+)
+
 data class PaymentQuote(
     val product: PaymentProduct,
     val listPriceVnd: Long,
-    val discountVnd: Long,
+    val discounts: List<PaymentDiscount>,
     val amountVnd: Long,
     val durationDays: Int?,
     val startsAt: String?,

@@ -353,8 +353,14 @@ class PaymentFragment : BottomSheetDialogFragment() {
         )
         card.addView(hero)
         card.paymentLine(getString(R.string.payment_price_label), vnd(quote.listPriceVnd))
-        if (quote.discountVnd > 0) {
-            card.paymentLine(getString(R.string.payment_discount_label), vnd(quote.discountVnd))
+        quote.discounts.forEach {
+            val label =
+                when (it.type) {
+                    "vip_member" -> getString(R.string.payment_discount_vip, it.percent)
+                    "promo_code" -> getString(R.string.payment_discount_promo, it.code.orEmpty(), it.percent)
+                    else -> getString(R.string.payment_discount_label)
+                }
+            card.paymentLine(label, "−${vnd(it.amountVnd)}")
         }
         card.paymentLine(getString(R.string.payment_total_label), vnd(quote.amountVnd), emphasized = true)
         if (quote.product.type == "vip_package") {

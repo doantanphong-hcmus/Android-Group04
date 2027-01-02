@@ -39,11 +39,13 @@ interface PaymentRepository {
 
     fun quote(
         selection: PaymentSelection,
+        promoCode: String?,
         done: (PaymentResult<PaymentQuote>) -> Unit,
     )
 
     fun purchase(
         selection: PaymentSelection,
+        promoCode: String?,
         requestId: String,
         done: (PaymentResult<PaymentOrder>) -> Unit,
     )

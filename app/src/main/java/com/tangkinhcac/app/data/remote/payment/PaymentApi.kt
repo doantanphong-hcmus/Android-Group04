@@ -30,6 +30,7 @@ internal interface PaymentApi {
         @Query("product_type") type: String,
         @Query("book_id") bookId: Long?,
         @Query("package_code") packageCode: String?,
+        @Query("promo_code") promoCode: String?,
     ): Call<JsonObject>
 
     @POST("payments/purchases")

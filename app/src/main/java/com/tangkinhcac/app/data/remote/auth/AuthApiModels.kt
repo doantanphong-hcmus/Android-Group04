@@ -44,9 +44,9 @@ internal data class UserApiModel(
     val id: Long,
     @SerializedName("full_name") val fullName: String,
     val username: String,
-    @SerializedName("birth_date") val birthDate: String,
-    @SerializedName("phone_number") val phoneNumber: String,
-    val email: String,
+    @SerializedName("birth_date") val birthDate: String?,
+    @SerializedName("phone_number") val phoneNumber: String?,
+    val email: String?,
     val role: String,
     // "standard" | "vip"; absent on servers that predate membership, which means standard.
     val membership: String? = null,

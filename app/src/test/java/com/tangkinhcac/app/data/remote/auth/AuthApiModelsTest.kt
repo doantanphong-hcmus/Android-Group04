@@ -3,6 +3,7 @@ package com.tangkinhcac.app.data.remote.auth
 import com.google.gson.Gson
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -60,5 +61,21 @@ class AuthApiModelsTest {
         assertEquals("Doan Tan Phong", response.data.user.fullName)
         assertEquals(7L, response.data.user.id)
         assertEquals("vip", response.data.user.membership)
+    }
+
+    @Test
+    fun `social account without birth date phone or email still becomes a user`() {
+        val json =
+            """
+            {"id": 9, "full_name": "Reader", "username": "reader", "birth_date": null,
+             "phone_number": null, "email": null, "role": "reader"}
+            """.trimIndent()
+
+        val user = gson.fromJson(json, UserApiModel::class.java).toUserAccount()
+
+        assertEquals(9L, user.id)
+        assertNull(user.birthDate)
+        assertNull(user.phoneNumber)
+        assertNull(user.email)
     }
 }

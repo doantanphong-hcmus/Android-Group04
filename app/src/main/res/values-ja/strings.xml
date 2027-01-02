@@ -728,4 +728,18 @@
     <string name="article_tool_divider">区切り線</string>
     <string name="article_tool_link">リンクを挿入</string>
     <string name="article_default_author">Tàng Kinh Các の読者</string>
+    <string name="promotion_others">ほかのキャンペーン</string>
+    <string name="promotion_kind_title">特典の種類</string>
+    <string name="promotion_kind_sale">本の価格から直接割引。コードは不要です。</string>
+    <string name="promotion_kind_code">お支払い時に入力する割引コードです。</string>
+    <string name="promotion_period_title">期間</string>
+    <string name="promotion_period">%1$sから%2$sまで。</string>
+    <string name="promotion_applies_title">対象</string>
+    <string name="promotion_how_title">利用方法</string>
+    <string name="promotion_vip_title">VIP会員はさらにお得</string>
+    <string name="promotion_copy">コピー</string>
+    <string name="promotion_copied">コピー済み</string>
+    <plurals name="promotion_days_left">
+        <item quantity="other">残り%1$d日</item>
+    </plurals>
 </resources>

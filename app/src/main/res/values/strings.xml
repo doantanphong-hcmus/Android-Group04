@@ -772,4 +772,19 @@
     <string name="article_glyph_numbered" translatable="false">1.</string>
     <string name="article_glyph_divider" translatable="false">—</string>
     <string name="article_glyph_link" translatable="false">🔗</string>
+    <string name="promotion_others">Ưu đãi khác</string>
+    <string name="promotion_kind_title">Loại ưu đãi</string>
+    <string name="promotion_kind_sale">Giảm thẳng vào giá sách, không cần nhập mã.</string>
+    <string name="promotion_kind_code">Mã giảm giá, nhập khi thanh toán.</string>
+    <string name="promotion_period_title">Thời gian</string>
+    <string name="promotion_period">Từ %1$s đến hết %2$s.</string>
+    <string name="promotion_applies_title">Áp dụng cho</string>
+    <string name="promotion_how_title">Cách nhận ưu đãi</string>
+    <string name="promotion_vip_title">Hội viên VIP còn lợi hơn</string>
+    <string name="promotion_copy">Chép mã</string>
+    <string name="promotion_copied">Đã chép</string>
+    <plurals name="promotion_days_left">
+        <item quantity="other">Còn %1$d ngày</item>
+    </plurals>
+    <string name="promotion_discount" translatable="false">−%1$d%%</string>
 </resources>

@@ -728,4 +728,18 @@
     <string name="article_tool_divider">구분선</string>
     <string name="article_tool_link">링크 삽입</string>
     <string name="article_default_author">Tàng Kinh Các 독자</string>
+    <string name="promotion_others">다른 혜택</string>
+    <string name="promotion_kind_title">혜택 종류</string>
+    <string name="promotion_kind_sale">코드 없이 책값에서 바로 할인됩니다.</string>
+    <string name="promotion_kind_code">결제할 때 입력하는 할인 코드입니다.</string>
+    <string name="promotion_period_title">기간</string>
+    <string name="promotion_period">%1$s부터 %2$s까지.</string>
+    <string name="promotion_applies_title">적용 대상</string>
+    <string name="promotion_how_title">이용 방법</string>
+    <string name="promotion_vip_title">VIP 회원은 더 저렴하게</string>
+    <string name="promotion_copy">코드 복사</string>
+    <string name="promotion_copied">복사됨</string>
+    <plurals name="promotion_days_left">
+        <item quantity="other">%1$d일 남음</item>
+    </plurals>
 </resources>

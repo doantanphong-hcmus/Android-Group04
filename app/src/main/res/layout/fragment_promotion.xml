@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/promotion_scroll"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingBottom="12dp">
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/promotion_background"
+            android:paddingBottom="68dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="40dp"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/library_content_padding">
+
+                <TextView
+                    android:id="@+id/promotion_discount"
+                    android:layout_width="match_parent"
+                    android:layout_height="104dp"
+                    android:autoSizeTextType="uniform"
+                    android:autoSizeMinTextSize="24sp"
+                    android:autoSizeMaxTextSize="88sp"
+                    android:maxLines="1"
+                    android:gravity="center"
+                    android:fontFamily="serif"
+                    android:textColor="@android:color/white"
+                    android:textSize="88sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/promotion_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:fontFamily="serif"
+                    android:textColor="@android:color/white"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/promotion_days_left"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:gravity="center"
+                    android:fontFamily="serif"
+                    android:textColor="@color/promotion_text_secondary"
+                    android:textSize="15sp" />
+            </LinearLayout>
+
+            <ImageButton
+                android:id="@+id/promotion_back"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_margin="8dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/library_back_content_description"
+                android:padding="12dp"
+                android:src="@drawable/ic_library_back"
+                app:tint="@android:color/white" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:id="@+id/promotion_offer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="-44dp"
+            android:baselineAligned="false"
+            android:gravity="center_horizontal"
+            android:orientation="horizontal"
+            android:paddingHorizontal="10dp"
+            android:weightSum="3" />
+
+        <TextView
+            android:id="@+id/promotion_intro"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/library_content_padding"
+            android:layout_marginTop="24dp"
+            android:fontFamily="serif"
+            android:lineSpacingMultiplier="1.3"
+            android:textColor="@color/library_text_primary"
+            android:textSize="17sp" />
+
+        <LinearLayout
+            android:id="@+id/promotion_sections"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/library_content_padding" />
+
+        <TextView
+            android:id="@+id/promotion_others_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/library_content_padding"
+            android:layout_marginTop="36dp"
+            android:text="@string/promotion_others"
+            android:fontFamily="serif"
+            android:textColor="@color/library_text_primary"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:id="@+id/promotion_others"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/library_content_padding" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

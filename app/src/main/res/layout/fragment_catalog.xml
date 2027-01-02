@@ -294,6 +294,13 @@
                 android:textColor="@color/library_text_secondary"
                 android:textSize="13sp"
                 android:visibility="gone" />
+
+            <include
+                android:id="@+id/promotion_banner"
+                layout="@layout/view_promotion_banner"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 </FrameLayout>

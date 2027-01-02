@@ -728,4 +728,18 @@
     <string name="article_tool_divider">分隔线</string>
     <string name="article_tool_link">插入链接</string>
     <string name="article_default_author">Tàng Kinh Các 读者</string>
+    <string name="promotion_others">其他优惠</string>
+    <string name="promotion_kind_title">优惠类型</string>
+    <string name="promotion_kind_sale">直接降价，无需输入优惠码。</string>
+    <string name="promotion_kind_code">优惠码，结账时输入。</string>
+    <string name="promotion_period_title">活动时间</string>
+    <string name="promotion_period">%1$s 至 %2$s（含当天）。</string>
+    <string name="promotion_applies_title">适用范围</string>
+    <string name="promotion_how_title">如何使用</string>
+    <string name="promotion_vip_title">VIP会员更优惠</string>
+    <string name="promotion_copy">复制</string>
+    <string name="promotion_copied">已复制</string>
+    <plurals name="promotion_days_left">
+        <item quantity="other">还剩%1$d天</item>
+    </plurals>
 </resources>

@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_promotion_banner"
+    android:baselineAligned="false"
+    android:gravity="center_vertical"
+    android:minHeight="172dp"
+    android:orientation="horizontal"
+    android:paddingStart="18dp"
+    android:paddingTop="0dp"
+    android:paddingEnd="6dp"
+    android:paddingBottom="0dp">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:paddingTop="34dp"
+        android:paddingBottom="10dp">
+
+        <TextView
+            android:id="@+id/promotion_discount"
+            android:layout_width="match_parent"
+            android:layout_height="68dp"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="24sp"
+            android:autoSizeMaxTextSize="58sp"
+            android:maxLines="1"
+            android:gravity="center_vertical"
+            android:fontFamily="serif"
+            android:textColor="@android:color/white"
+            android:textSize="58sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/promotion_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:fontFamily="serif"
+            android:textColor="@android:color/white"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/promotion_days_left"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:fontFamily="serif"
+            android:textColor="@color/promotion_text_secondary"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:layout_width="188dp"
+        android:layout_height="164dp">
+
+        <ImageView
+            android:id="@+id/promotion_cover_left"
+            android:layout_width="84dp"
+            android:layout_height="126dp"
+            android:layout_gravity="top|start"
+            android:layout_marginStart="10dp"
+            android:layout_marginTop="22dp"
+            android:background="@drawable/bg_library_cover"
+            android:contentDescription="@null"
+            android:elevation="2dp"
+            android:rotation="-9"
+            android:scaleType="centerCrop" />
+
+        <ImageView
+            android:id="@+id/promotion_cover_right"
+            android:layout_width="84dp"
+            android:layout_height="126dp"
+            android:layout_gravity="top|end"
+            android:layout_marginEnd="10dp"
+            android:layout_marginTop="22dp"
+            android:background="@drawable/bg_library_cover"
+            android:contentDescription="@null"
+            android:elevation="2dp"
+            android:rotation="9"
+            android:scaleType="centerCrop" />
+
+        <ImageView
+            android:id="@+id/promotion_cover_front"
+            android:layout_width="84dp"
+            android:layout_height="126dp"
+            android:layout_gravity="top|center_horizontal"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/bg_library_cover"
+            android:contentDescription="@null"
+            android:elevation="6dp"
+            android:scaleType="centerCrop" />
+    </FrameLayout>
+</LinearLayout>

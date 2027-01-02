@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The top inset lets the book covers stick out above the red panel. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="?attr/colorControlHighlight">
+    <item>
+        <inset android:insetTop="24dp">
+            <shape android:shape="rectangle">
+                <solid android:color="@color/promotion_background" />
+                <corners android:radius="@dimen/library_corner_radius" />
+            </shape>
+        </inset>
+    </item>
+</ripple>

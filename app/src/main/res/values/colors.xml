@@ -22,6 +22,8 @@
     <color name="library_free">#6EAF56</color>
     <color name="library_vip">#D9A22E</color>
     <color name="library_star">#E39622</color>
+    <color name="promotion_background">#A92D1D</color>
+    <color name="promotion_text_secondary">#FFE3B8</color>
     <!-- Muted ink tones for author monograms; one is picked per author name. -->
     <color name="article_avatar_cinnabar">#B0503A</color>
     <color name="article_avatar_ochre">#A07636</color>

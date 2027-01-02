@@ -21,6 +21,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.PagerSnapHelper
 import androidx.recyclerview.widget.RecyclerView
 import com.tangkinhcac.app.R
+import com.tangkinhcac.app.feature.promotion.bindPromotionBanner
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -38,6 +39,7 @@ class CatalogFragment : Fragment(R.layout.fragment_catalog) {
         bindFilters(view)
         renderBooks(view)
         bindFeaturedBooks(view)
+        bindPromotionBanner(view.findViewById(R.id.promotion_banner))
 
         val searchInput = view.findViewById<EditText>(R.id.library_search_input)
         searchInput.setOnEditorActionListener { _, actionId, _ ->

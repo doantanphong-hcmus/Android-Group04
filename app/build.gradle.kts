@@ -28,6 +28,10 @@ android {
         // Override with -PTANG_KINH_CAC_API_BASE_URL=https://host/api/v1/ for another environment.
         buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
 
+        // Public sign-in IDs live in gradle.properties; the server holds the matching secrets.
+        val googleWebClientId = providers.gradleProperty("TANG_KINH_CAC_GOOGLE_WEB_CLIENT_ID").get()
+        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$googleWebClientId\"")
+
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -101,5 +105,8 @@ dependencies {
     implementation(libs.androidx.camera.view)
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.media3.session)
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.credentials.play.services)
+    implementation(libs.googleid)
     ksp(libs.androidx.room.compiler)
 }

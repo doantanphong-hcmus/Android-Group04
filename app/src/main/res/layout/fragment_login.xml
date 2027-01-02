@@ -185,22 +185,16 @@
                     android:gravity="center"
                     android:orientation="horizontal">
 
-                    <FrameLayout
+                    <ImageButton
+                        android:id="@+id/google_button"
                         android:layout_width="@dimen/auth_social_button_size"
                         android:layout_height="@dimen/auth_social_button_size"
                         android:background="@drawable/bg_social_circle"
-                        android:clickable="false"
-                        android:focusable="false"
-                        android:importantForAccessibility="no">
-
-                        <ImageView
-                            android:layout_width="28dp"
-                            android:layout_height="28dp"
-                            android:layout_gravity="center"
-                            android:importantForAccessibility="no"
-                            android:scaleType="fitCenter"
-                            android:src="@drawable/ic_google" />
-                    </FrameLayout>
+                        android:contentDescription="@string/login_google"
+                        android:foreground="?attr/selectableItemBackgroundBorderless"
+                        android:padding="10dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_google" />
 
                     <FrameLayout
                         android:layout_width="@dimen/auth_social_button_size"

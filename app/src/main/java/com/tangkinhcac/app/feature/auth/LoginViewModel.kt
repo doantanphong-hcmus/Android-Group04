@@ -63,8 +63,8 @@ class LoginViewModel(
         _uiState.value = LoginUiState()
     }
 
-    fun failSocialSignIn() {
-        _uiState.value = LoginUiState(error = LoginUiState.Error.SOCIAL_SIGN_IN_FAILED)
+    fun failSocialSignIn(error: LoginUiState.Error = LoginUiState.Error.SOCIAL_SIGN_IN_FAILED) {
+        _uiState.value = LoginUiState(error = error)
     }
 
     private fun showResult(result: AuthRepository.SignInResult) {

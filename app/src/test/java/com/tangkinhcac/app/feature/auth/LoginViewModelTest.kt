@@ -100,6 +100,29 @@ class LoginViewModelTest {
         assertFalse(viewModel.uiState.value.isLoading)
     }
 
+    @Test
+    fun `provider screen blocks other attempts until its token signs the user in`() {
+        assertTrue(viewModel.startSocialSignIn())
+        assertFalse(viewModel.startSocialSignIn())
+        viewModel.signIn("reader@example.com", "12345678")
+        assertEquals(0, repository.signInCalls)
+
+        viewModel.completeSocialSignIn(SocialProvider.GOOGLE, "google-id-token")
+        assertEquals(SocialProvider.GOOGLE to "google-id-token", repository.lastProvider)
+
+        repository.complete(AuthRepository.SignInResult.Success)
+        assertTrue(viewModel.uiState.value.isAuthenticated)
+    }
+
+    @Test
+    fun `closing the provider screen lets the user try again without an error`() {
+        viewModel.startSocialSignIn()
+        viewModel.cancelSocialSignIn()
+
+        assertEquals(LoginUiState(), viewModel.uiState.value)
+        assertTrue(viewModel.startSocialSignIn())
+    }
+
     private class FakeAuthRepository : AuthRepository {
         override val hasAuthenticatedUser = false
 

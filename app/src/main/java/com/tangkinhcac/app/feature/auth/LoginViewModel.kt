@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.tangkinhcac.app.data.model.SocialProvider
 import com.tangkinhcac.app.data.repository.AuthRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -37,16 +38,44 @@ class LoginViewModel(
         authRepository.signIn(
             email = normalizedEmail,
             password = password,
-        ) { result ->
-            _uiState.value =
-                when (result) {
-                    AuthRepository.SignInResult.Success ->
-                        LoginUiState(isAuthenticated = true)
+            onResult = ::showResult,
+        )
+    }
 
-                    is AuthRepository.SignInResult.Failure ->
-                        LoginUiState(error = result.reason.toUiError())
-                }
+    /** Blocks other sign-in attempts while the provider screen is open. Returns false if one is already running. */
+    fun startSocialSignIn(): Boolean {
+        if (_uiState.value.isLoading) {
+            return false
         }
+        _uiState.value = LoginUiState(isLoading = true)
+        return true
+    }
+
+    fun completeSocialSignIn(
+        provider: SocialProvider,
+        providerToken: String,
+    ) {
+        _uiState.value = LoginUiState(isLoading = true)
+        authRepository.signInWithProvider(provider, providerToken, ::showResult)
+    }
+
+    fun cancelSocialSignIn() {
+        _uiState.value = LoginUiState()
+    }
+
+    fun failSocialSignIn() {
+        _uiState.value = LoginUiState(error = LoginUiState.Error.SOCIAL_SIGN_IN_FAILED)
+    }
+
+    private fun showResult(result: AuthRepository.SignInResult) {
+        _uiState.value =
+            when (result) {
+                AuthRepository.SignInResult.Success ->
+                    LoginUiState(isAuthenticated = true)
+
+                is AuthRepository.SignInResult.Failure ->
+                    LoginUiState(error = result.reason.toUiError())
+            }
     }
 
     fun clearError() {

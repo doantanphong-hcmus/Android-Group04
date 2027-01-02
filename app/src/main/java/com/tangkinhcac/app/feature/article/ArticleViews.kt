@@ -2,7 +2,6 @@ package com.tangkinhcac.app.feature.article
 
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.text.SpannableStringBuilder
@@ -10,17 +9,31 @@ import android.text.Spanned
 import android.text.format.DateUtils
 import android.text.style.StyleSpan
 import android.text.style.URLSpan
+import android.util.LruCache
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
+import com.google.android.material.snackbar.Snackbar
 import com.tangkinhcac.app.R
 import com.tangkinhcac.app.TangKinhCacApplication
 import com.tangkinhcac.app.data.model.Article
 import com.tangkinhcac.app.data.repository.ArticleRepository
-import com.tangkinhcac.app.feature.library.LibrarySearchCatalog
+import com.tangkinhcac.app.data.repository.CommunityError
+import com.tangkinhcac.app.data.repository.CommunityResult
+import com.tangkinhcac.app.feature.community.communityApp
+import com.tangkinhcac.app.feature.community.communityErrorText
+import com.tangkinhcac.app.feature.community.communityImagePermits
+import com.tangkinhcac.app.feature.community.communityRecover
 import com.tangkinhcac.app.ui.decodeSampledImage
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withContext
 
 internal val Fragment.articleRepository: ArticleRepository
     get() = (requireActivity().application as TangKinhCacApplication).articleRepository
@@ -46,11 +59,12 @@ internal fun articleDate(millis: Long): CharSequence =
     DateUtils.getRelativeTimeSpanString(millis, System.currentTimeMillis(), DateUtils.DAY_IN_MILLIS)
 
 /** Reading time first: it is what readers weigh before opening an article. */
-internal fun Context.articleMeta(
-    article: Article,
-    minutes: Int,
-): String =
-    getString(R.string.article_meta, getString(R.string.article_minutes, minutes), articleDate(article.publishedAt))
+internal fun Context.articleMeta(article: Article): String =
+    getString(
+        R.string.article_meta,
+        getString(R.string.article_minutes, article.minutes),
+        articleDate(article.publishedAt),
+    )
 
 /** A monogram in one of a few ink tones, stable per name, until authors can upload a picture. */
 internal fun TextView.showAvatar(name: String) {
@@ -78,26 +92,86 @@ private val AVATAR_TONES =
         R.color.article_avatar_plum,
     )
 
-/** Seeded articles name catalog covers ("tay-du-ky.jpg"); the reader's own pictures live in the repository. */
+/** A picture of the draft, still on this device. */
 internal fun ArticleRepository.bitmap(
-    context: Context,
     name: String,
     maxSide: Int,
-): Bitmap? {
-    LibrarySearchCatalog.books.firstOrNull { "${it.id}.jpg" == name }?.let {
-        return BitmapFactory.decodeResource(context.resources, it.coverResId)
+): Bitmap? = imageFile(name)?.let { runCatching { decodeSampledImage(it.readBytes(), maxSide) }.getOrNull() }
+
+/** Lists rebind rows often; keeping decoded pictures avoids a download and a flicker each time. */
+private val pictures =
+    object : LruCache<String, Bitmap>((Runtime.getRuntime().maxMemory() / 8).toInt()) {
+        override fun sizeOf(
+            key: String,
+            value: Bitmap,
+        ) = value.byteCount
     }
-    val file = imageFile(name) ?: return null
-    return runCatching { decodeSampledImage(file.readBytes(), maxSide) }.getOrNull()
+
+/** The published picture at [url], null when it cannot be loaded. */
+internal suspend fun Fragment.loadPicture(url: String): Bitmap? {
+    pictures[url]?.let { return it }
+    val repository = communityApp.communityRepository
+    return try {
+        communityImagePermits
+            .withPermit {
+                val bytes = repository.image(url)
+                withContext(Dispatchers.Default) { decodeSampledImage(bytes, COVER_MAX_SIDE) }
+            }.also { pictures.put(url, it) }
+    } catch (error: CancellationException) {
+        throw error
+    } catch (_: Exception) {
+        null
+    }
 }
 
-internal fun ImageView.showCover(
-    repository: ArticleRepository,
-    article: Article,
+/** Shows the published picture at [url]; [done] tells whether there is one to show. */
+internal fun Fragment.showPicture(
+    view: ImageView,
+    url: String?,
+    done: (Boolean) -> Unit = { view.isVisible = it },
 ) {
-    val picture = article.coverFile?.let { repository.bitmap(context, it, COVER_MAX_SIDE) }
-    setImageBitmap(picture)
-    isVisible = picture != null
+    (view.getTag(R.id.community_image_job) as? Job)?.cancel()
+    val ready = url?.let(pictures::get)
+    view.setImageBitmap(ready)
+    view.isVisible = url != null
+    if (url == null || ready != null) return done(ready != null)
+    val job =
+        viewLifecycleOwner.lifecycleScope.launch {
+            val bitmap = loadPicture(url)
+            if (bitmap != null) view.setImageBitmap(bitmap)
+            done(bitmap != null)
+        }
+    view.setTag(R.id.community_image_job, job)
+}
+
+/** Something to tell the reader once. */
+internal sealed interface ArticleNotice {
+    class Failed(
+        val failure: CommunityResult.Failure,
+        val retry: () -> Unit,
+    ) : ArticleNotice
+
+    data object Reported : ArticleNotice
+
+    data object CommentSent : ArticleNotice
+}
+
+internal fun Fragment.articleErrorText(failure: CommunityResult.Failure): String =
+    if (failure.reason == CommunityError.VALIDATION) {
+        getString(R.string.article_error_validation)
+    } else {
+        communityErrorText(failure)
+    }
+
+/** The messages ask for a tap, so the whole bar retries or signs in. */
+internal fun Fragment.showArticleFailure(notice: ArticleNotice.Failed) {
+    Snackbar.make(requireView(), articleErrorText(notice.failure), Snackbar.LENGTH_LONG).apply {
+        view.setOnClickListener {
+            dismiss()
+            communityRecover(notice.failure, notice.retry)
+        }
+        show()
+    }
 }
 
 /** Filled while not followed so the action stands out; quiet once following. */

@@ -695,6 +695,11 @@
     <string name="article_editor_error_title">タイトルは%1$d文字以上必要です。</string>
     <string name="article_editor_error_body">本文は%1$d語以上必要です。</string>
     <string name="article_editor_error_image">画像を読み込めません（5MB未満のJPG・PNG・WebPのみ）。</string>
+    <string name="article_error_validation">内容に不備があります。確認してもう一度お試しください。</string>
+    <string name="article_comments_more">コメントをもっと見る</string>
+    <string name="article_editor_publishing">公開中…</string>
+    <string name="article_editor_error_body_long">記事は最大 %1$d 文字です。</string>
+    <string name="article_editor_error_image_count">1つの記事に載せられる画像は最大 %1$d 枚です。</string>
     <string name="article_editor_link_invalid">リンクは http:// または https:// で始めてください。</string>
     <string name="article_tool_h2">大見出し</string>
     <string name="article_tool_h3">小見出し</string>

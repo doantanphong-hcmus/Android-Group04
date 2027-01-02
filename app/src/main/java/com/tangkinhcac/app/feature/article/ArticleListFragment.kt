@@ -30,7 +30,9 @@ import androidx.recyclerview.widget.PagerSnapHelper
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
 import com.tangkinhcac.app.R
-import com.tangkinhcac.app.data.repository.ArticleRepository
+import com.tangkinhcac.app.data.model.Article
+import com.tangkinhcac.app.data.model.ArticleAuthor
+import com.tangkinhcac.app.feature.community.communityRecover
 import kotlinx.coroutines.launch
 import java.text.NumberFormat
 
@@ -42,10 +44,11 @@ class ArticleListFragment : Fragment(R.layout.fragment_article_list) {
         savedInstanceState: Bundle?,
     ) {
         super.onViewCreated(view, savedInstanceState)
-        val adapter = ArticleRowsAdapter(articleRepository, ::open, viewModel::search, viewModel::follow)
+        val adapter = ArticleRowsAdapter(this, ::open, viewModel::search, viewModel::follow, ::recover)
         val write = view.findViewById<ExtendedFloatingActionButton>(R.id.article_write)
         view.findViewById<RecyclerView>(R.id.article_list).apply {
-            layoutManager = LinearLayoutManager(context)
+            val manager = LinearLayoutManager(context)
+            layoutManager = manager
             this.adapter = adapter
             // Shrink the write button while reading down so it does not cover article text.
             addOnScrollListener(
@@ -60,6 +63,8 @@ class ArticleListFragment : Fragment(R.layout.fragment_article_list) {
                         } else if (dy < 0) {
                             write.extend()
                         }
+                        // Posted: the list cannot change while it is laying out.
+                        post { viewModel.prefetch(manager.findLastVisibleItemPosition(), manager.itemCount) }
                     }
                 },
             )
@@ -79,6 +84,7 @@ class ArticleListFragment : Fragment(R.layout.fragment_article_list) {
             action == EditorInfo.IME_ACTION_SEARCH
         }
         clear.setOnClickListener { search.text = null }
+        empty.setOnClickListener { recover() }
         explore.setOnClickListener { viewModel.feed(ArticleFeed.EXPLORE) }
         following.setOnClickListener { viewModel.feed(ArticleFeed.FOLLOWING) }
         // Back first leaves the search, the way the library search behaves.
@@ -93,23 +99,37 @@ class ArticleListFragment : Fragment(R.layout.fragment_article_list) {
                 // Returning from the editor or reader may have published, commented or moved progress.
                 viewModel.refresh()
                 viewModel.state.collect { state ->
-                    val searching = state.query.isNotBlank()
                     if (search.text.toString() != state.query) {
                         search.setText(state.query)
                         search.setSelection(search.length())
                     }
                     clear.isVisible = state.query.isNotEmpty()
                     leaveSearch.isEnabled = state.query.isNotEmpty()
-                    feeds.isVisible = !searching
+                    feeds.isVisible = !state.searching
                     selectChip(explore, state.feed == ArticleFeed.EXPLORE)
                     selectChip(following, state.feed == ArticleFeed.FOLLOWING)
                     write.setText(if (state.hasDraft) R.string.article_continue_draft else R.string.article_write)
-                    empty.setText(if (searching) R.string.article_search_empty else R.string.article_empty)
+                    empty.text =
+                        when {
+                            state.loading -> getString(R.string.social_loading)
+                            state.failure != null -> articleErrorText(state.failure)
+                            state.searching -> getString(R.string.article_search_empty)
+                            else -> getString(R.string.article_empty)
+                        }
+                    empty.isClickable = state.failure != null
                     empty.isVisible = state.rows.isEmpty()
                     adapter.submitList(state.rows)
+                    (state.notice as? ArticleNotice.Failed)?.let {
+                        viewModel.noticeShown()
+                        showArticleFailure(it)
+                    }
                 }
             }
         }
+    }
+
+    private fun recover() {
+        communityRecover(viewModel.state.value.failure, viewModel::retry)
     }
 
     private fun selectChip(
@@ -128,7 +148,7 @@ class ArticleListFragment : Fragment(R.layout.fragment_article_list) {
         WindowCompat.getInsetsController(requireActivity().window, input).hide(WindowInsetsCompat.Type.ime())
     }
 
-    private fun open(id: String) {
+    private fun open(id: Long) {
         requireActivity().findNavController(R.id.main_nav_host).navigate(
             R.id.articleReaderFragment,
             bundleOf(ArticleReaderFragment.ARG_ARTICLE_ID to id),
@@ -137,10 +157,11 @@ class ArticleListFragment : Fragment(R.layout.fragment_article_list) {
 }
 
 private class ArticleRowsAdapter(
-    private val repository: ArticleRepository,
-    private val open: (String) -> Unit,
+    private val fragment: Fragment,
+    private val open: (Long) -> Unit,
     private val showWriter: (String) -> Unit,
-    private val follow: (String, Boolean) -> Unit,
+    private val follow: (ArticleAuthor) -> Unit,
+    private val recover: () -> Unit,
 ) : ListAdapter<ArticleRow, RecyclerView.ViewHolder>(rowDiff()) {
     override fun getItemViewType(position: Int) =
         when (getItem(position)) {
@@ -148,6 +169,7 @@ private class ArticleRowsAdapter(
             is ArticleRow.Section -> R.layout.item_article_section
             is ArticleRow.Item -> R.layout.item_article
             is ArticleRow.Writer -> R.layout.item_article_writer
+            is ArticleRow.Status -> R.layout.item_article_status
         }
 
     override fun onCreateViewHolder(
@@ -170,7 +192,7 @@ private class ArticleRowsAdapter(
         val view = holder.itemView
         val context = view.context
         when (val row = getItem(position)) {
-            is ArticleRow.Hero -> (view as RecyclerView).adapter = HeroAdapter(row.items, repository, open)
+            is ArticleRow.Hero -> (view as RecyclerView).adapter = HeroAdapter(row.items, fragment, open)
             is ArticleRow.Section -> {
                 val (title, hint) =
                     when (row.section) {
@@ -191,7 +213,7 @@ private class ArticleRowsAdapter(
                     isVisible = hint != null
                 }
             }
-            is ArticleRow.Item -> bindItem(view, row.summary)
+            is ArticleRow.Item -> bindItem(view, row.article)
             is ArticleRow.Writer -> {
                 val writer = row.writer
                 view.findViewById<TextView>(R.id.article_avatar).showAvatar(writer.name)
@@ -204,43 +226,46 @@ private class ArticleRowsAdapter(
                     )
                 view.findViewById<TextView>(R.id.article_follow).apply {
                     showFollow(writer.name, writer.following)
-                    setOnClickListener { follow(writer.name, !writer.following) }
+                    setOnClickListener { follow(writer) }
                 }
                 view.setOnClickListener { showWriter(writer.name) }
+            }
+            is ArticleRow.Status -> {
+                (view as TextView).text =
+                    row.failure?.let(fragment::articleErrorText) ?: context.getString(R.string.social_loading)
+                view.setOnClickListener { recover() }
+                view.isClickable = row.failure != null
             }
         }
     }
 
     private fun bindItem(
         view: View,
-        summary: ArticleSummary,
+        article: Article,
     ) {
-        val article = summary.article
         val context = view.context
         view.findViewById<TextView>(R.id.article_title).text = article.title
-        view.findViewById<TextView>(R.id.article_excerpt).text = summary.excerpt
-        view.findViewById<ImageView>(R.id.article_cover).showCover(repository, article)
-        view.findViewById<TextView>(R.id.article_avatar).showAvatar(article.author)
-        view.findViewById<TextView>(R.id.article_author).text = article.author
-        view.findViewById<TextView>(R.id.article_meta).text = context.articleMeta(article, summary.minutes)
+        view.findViewById<TextView>(R.id.article_excerpt).text = article.excerpt
+        view.findViewById<ImageView>(R.id.article_cover).let { fragment.showPicture(it, article.coverUrl) }
+        view.findViewById<TextView>(R.id.article_avatar).showAvatar(article.author.name)
+        view.findViewById<TextView>(R.id.article_author).text = article.author.name
+        view.findViewById<TextView>(R.id.article_meta).text = context.articleMeta(article)
         view.findViewById<TextView>(R.id.article_state).apply {
             text =
-                if (summary.read) {
-                    context.getString(
-                        R.string.article_read,
-                    )
+                if (article.progress >= READ_PERCENT) {
+                    context.getString(R.string.article_read)
                 } else {
-                    context.getString(R.string.article_percent, summary.progress)
+                    context.getString(R.string.article_percent, article.progress)
                 }
-            isVisible = summary.progress > 0
+            isVisible = article.progress > 0
         }
         view.findViewById<View>(R.id.article_comments).apply {
-            isVisible = summary.comments > 0
+            isVisible = article.comments > 0
             contentDescription =
-                context.resources.getQuantityString(R.plurals.article_comment_count, summary.comments, summary.comments)
+                context.resources.getQuantityString(R.plurals.article_comment_count, article.comments, article.comments)
         }
         view.findViewById<TextView>(R.id.article_comment_count).text =
-            NumberFormat.getIntegerInstance().format(summary.comments)
+            NumberFormat.getIntegerInstance().format(article.comments)
         view.setOnClickListener { open(article.id) }
     }
 
@@ -264,17 +289,18 @@ private class ArticleRowsAdapter(
                     when (row) {
                         is ArticleRow.Hero -> "hero"
                         is ArticleRow.Section -> "section:" + row.section
-                        is ArticleRow.Item -> row.summary.article.id
-                        is ArticleRow.Writer -> "writer:" + row.writer.name
+                        is ArticleRow.Item -> "article:" + row.article.id
+                        is ArticleRow.Writer -> "writer:" + row.writer.id
+                        is ArticleRow.Status -> "status"
                     }
             }
     }
 }
 
 private class HeroAdapter(
-    private val items: List<ArticleSummary>,
-    private val repository: ArticleRepository,
-    private val open: (String) -> Unit,
+    private val items: List<Article>,
+    private val fragment: Fragment,
+    private val open: (Long) -> Unit,
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
     override fun getItemCount() = items.size
 
@@ -297,17 +323,16 @@ private class HeroAdapter(
         holder: RecyclerView.ViewHolder,
         position: Int,
     ) {
-        val summary = items[position]
-        val article = summary.article
+        val article = items[position]
         val view = holder.itemView
         val context = view.context
         view.findViewById<TextView>(R.id.article_title).text = article.title
-        view.findViewById<TextView>(R.id.article_excerpt).text = summary.excerpt
-        view.findViewById<ImageView>(R.id.article_cover).showCover(repository, article)
-        view.findViewById<TextView>(R.id.article_avatar).showAvatar(article.author)
-        view.findViewById<TextView>(R.id.article_author).text = article.author
+        view.findViewById<TextView>(R.id.article_excerpt).text = article.excerpt
+        view.findViewById<ImageView>(R.id.article_cover).let { fragment.showPicture(it, article.coverUrl) }
+        view.findViewById<TextView>(R.id.article_avatar).showAvatar(article.author.name)
+        view.findViewById<TextView>(R.id.article_author).text = article.author.name
         view.findViewById<TextView>(R.id.article_meta).text =
-            context.getString(R.string.article_minutes, summary.minutes)
+            context.getString(R.string.article_minutes, article.minutes)
         view.setOnClickListener { open(article.id) }
     }
 }

@@ -695,6 +695,11 @@
     <string name="article_editor_error_title">标题至少需要 %1$d 个字符。</string>
     <string name="article_editor_error_body">正文至少需要 %1$d 个词。</string>
     <string name="article_editor_error_image">无法读取图片（仅支持 5MB 以下的 JPG、PNG、WebP）。</string>
+    <string name="article_error_validation">内容不符合要求，请检查后重试。</string>
+    <string name="article_comments_more">查看更多评论</string>
+    <string name="article_editor_publishing">正在发布…</string>
+    <string name="article_editor_error_body_long">文章最多 %1$d 个字符。</string>
+    <string name="article_editor_error_image_count">每篇文章最多 %1$d 张图片。</string>
     <string name="article_editor_link_invalid">链接必须以 http:// 或 https:// 开头。</string>
     <string name="article_tool_h2">大标题</string>
     <string name="article_tool_h3">小标题</string>

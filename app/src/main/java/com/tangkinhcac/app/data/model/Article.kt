@@ -1,31 +1,58 @@
 package com.tangkinhcac.app.data.model
 
-data class Article(
-    val id: String,
-    val title: String,
-    val subtitle: String,
-    val author: String,
-    val publishedAt: Long,
-    val body: String,
-    /** A picture name, resolved by [com.tangkinhcac.app.data.repository.ArticleRepository] or the seed covers. */
-    val coverFile: String? = null,
-    val featured: Boolean = false,
-    val mine: Boolean = false,
+data class ArticleAuthor(
+    val id: Long,
+    val name: String,
+    val articles: Int,
+    val following: Boolean,
 )
 
+data class Article(
+    val id: Long,
+    val title: String,
+    val subtitle: String,
+    val excerpt: String,
+    val minutes: Int,
+    val author: ArticleAuthor,
+    val publishedAt: Long,
+    val coverUrl: String? = null,
+    /** Empty in lists; only the article detail carries the text. */
+    val body: String = "",
+    /** Picture name in [body] to the address it loads from. */
+    val images: Map<String, String> = emptyMap(),
+    val mine: Boolean = false,
+    val comments: Int = 0,
+    /** Percent read, 0 when never opened. */
+    val progress: Int = 0,
+)
+
+/** Lives on this device until it is published. */
 data class ArticleDraft(
     val title: String = "",
     val subtitle: String = "",
     val body: String = "",
     val coverFile: String? = null,
     val savedAt: Long = 0,
+    /** Sent with every attempt to publish this exact text, so a retry cannot publish it twice. */
+    val publishKey: String? = null,
+    /** Local picture name to the name the server gave it, so a retry does not upload it again. */
+    val uploads: Map<String, String> = emptyMap(),
 ) {
     val isEmpty get() = title.isBlank() && subtitle.isBlank() && body.isBlank() && coverFile == null
 }
 
+/** What the server receives; pictures carry their server names. */
+data class ArticleInput(
+    val title: String,
+    val subtitle: String,
+    val body: String,
+    val coverImage: String?,
+)
+
 data class ArticleComment(
-    val id: String,
-    val author: String,
+    val id: Long,
+    /** Null when the account no longer exists. */
+    val author: CommunityAuthor?,
     val body: String,
     val createdAt: Long,
     val mine: Boolean = false,

@@ -164,7 +164,7 @@
                 android:hint="@string/article_editor_body_hint"
                 android:importantForAutofill="no"
                 android:inputType="textCapSentences|textMultiLine"
-                android:lineSpacingMultiplier="1.45"
+                android:lineSpacingExtra="9sp"
                 android:minHeight="320dp"
                 android:textColor="@color/library_text_primary"
                 android:textColorHint="@color/library_text_secondary"

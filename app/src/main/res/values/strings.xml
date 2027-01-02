@@ -725,6 +725,11 @@
     <string name="article_editor_error_title">Tiêu đề cần ít nhất %1$d ký tự.</string>
     <string name="article_editor_error_body">Bài viết cần ít nhất %1$d từ.</string>
     <string name="article_editor_error_image">Không đọc được ảnh (chỉ nhận JPG, PNG, WebP dưới 5 MB).</string>
+    <string name="article_error_validation">Nội dung chưa hợp lệ. Hãy kiểm tra lại rồi thử lần nữa.</string>
+    <string name="article_comments_more">Xem thêm bình luận</string>
+    <string name="article_editor_publishing">Đang đăng bài…</string>
+    <string name="article_editor_error_body_long">Bài viết tối đa %1$d ký tự.</string>
+    <string name="article_editor_error_image_count">Mỗi bài tối đa %1$d ảnh.</string>
     <string name="article_editor_link_invalid">Liên kết phải bắt đầu bằng http:// hoặc https://.</string>
     <string name="article_tool_h2">Tiêu đề lớn</string>
     <string name="article_tool_h3">Tiêu đề nhỏ</string>

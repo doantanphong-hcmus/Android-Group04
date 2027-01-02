@@ -4,12 +4,12 @@ import android.app.Application
 import android.os.Build
 import androidx.appcompat.app.AppCompatDelegate
 import com.google.gson.Gson
-import com.tangkinhcac.app.data.local.LocalArticleRepository
 import com.tangkinhcac.app.data.local.LocalProgressRepository
 import com.tangkinhcac.app.data.local.LocalReadingNoteRepository
 import com.tangkinhcac.app.data.local.TangKinhCacDatabase
 import com.tangkinhcac.app.data.local.auth.AuthTokenStore
 import com.tangkinhcac.app.data.local.auth.KeystoreAuthTokenStore
+import com.tangkinhcac.app.data.remote.article.RetrofitArticleGateway
 import com.tangkinhcac.app.data.remote.auth.AuthApi
 import com.tangkinhcac.app.data.remote.auth.AuthRequestInterceptor
 import com.tangkinhcac.app.data.remote.auth.RetrofitAuthGateway
@@ -20,6 +20,7 @@ import com.tangkinhcac.app.data.remote.payment.RetrofitPaymentGateway
 import com.tangkinhcac.app.data.repository.ArticleRepository
 import com.tangkinhcac.app.data.repository.AudiobookRepository
 import com.tangkinhcac.app.data.repository.AuthRepository
+import com.tangkinhcac.app.data.repository.BackendArticleRepository
 import com.tangkinhcac.app.data.repository.BackendAuthRepository
 import com.tangkinhcac.app.data.repository.BackendCommunityRepository
 import com.tangkinhcac.app.data.repository.BookReaderRepository
@@ -76,7 +77,11 @@ class TangKinhCacApplication : Application() {
     }
 
     val articleRepository: ArticleRepository by lazy {
-        LocalArticleRepository(applicationContext) { authTokenStore.accountId }
+        BackendArticleRepository(
+            applicationContext,
+            RetrofitArticleGateway(retrofit, authTokenStore, gson),
+            communityRepository,
+        ) { authTokenStore.accountId }
     }
 
     val readingNoteRepository: ReadingNoteRepository by lazy {

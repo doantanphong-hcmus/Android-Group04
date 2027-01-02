@@ -111,6 +111,19 @@ class RetrofitArticleGatewayTest {
         assertEquals("c.jpg", JsonParser.parseString(sent).asJsonObject["cover_image"].asString)
     }
 
+    @Test fun `editing sends the whole article and deleting expects no body`() {
+        response = """{"data":$ARTICLE}"""
+        value<Article> { gateway.update(3, ArticleInput("T", "", "B", "c.jpg"), it) }
+        assertEquals("PATCH articles/3", request)
+        assertEquals("""{"title":"T","subtitle":"","body":"B","cover_image":"c.jpg"}""", sent)
+        value<Article> { gateway.update(3, ArticleInput("T", "", "B", null), it) }
+        assertEquals("""{"title":"T","subtitle":"","body":"B"}""", sent)
+        status = 204
+        response = ""
+        value<Unit> { gateway.delete(3, it) }
+        assertEquals("DELETE articles/3", request)
+    }
+
     @Test fun `pictures are uploaded as a file part`() {
         status = 201
         response = """{"data":{"name":"s.png","url":"http://host/s"}}"""

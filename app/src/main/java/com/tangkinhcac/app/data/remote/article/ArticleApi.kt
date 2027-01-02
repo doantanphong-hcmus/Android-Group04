@@ -9,6 +9,7 @@ import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.Multipart
+import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Part
@@ -59,6 +60,17 @@ internal interface ArticleApi {
         @Header("Idempotency-Key") key: String,
         @Body input: JsonObject,
     ): Call<CommunityEnvelope<ArticleApiModel>>
+
+    @PATCH("articles/{id}")
+    fun update(
+        @Path("id") id: Long,
+        @Body input: JsonObject,
+    ): Call<CommunityEnvelope<ArticleApiModel>>
+
+    @DELETE("articles/{id}")
+    fun delete(
+        @Path("id") id: Long,
+    ): Call<Unit>
 
     @GET("articles/{id}/comments")
     fun comments(

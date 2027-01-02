@@ -30,6 +30,7 @@ internal class FakeArticleRepository : ArticleRepository {
     private val held = mutableListOf<() -> Unit>()
     private var draft = ArticleDraft()
     override var readerTextSize = 18
+    override var changes = 0
 
     fun fail(
         call: String,
@@ -126,6 +127,20 @@ internal class FakeArticleRepository : ArticleRepository {
         percent: Int,
         done: (CommunityResult<Unit>) -> Unit,
     ) = answer("progress", percent, done) { }
+
+    override fun update(
+        id: Long,
+        input: ArticleInput,
+        done: (CommunityResult<Article>) -> Unit,
+    ) {
+        inputs += "$id" to input
+        answer("update", id, done) { testArticle(id) }
+    }
+
+    override fun delete(
+        id: Long,
+        done: (CommunityResult<Unit>) -> Unit,
+    ) = answer("delete", id, done) { }
 
     override fun follow(
         authorId: Long,

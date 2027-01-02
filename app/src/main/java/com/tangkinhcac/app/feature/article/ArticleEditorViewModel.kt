@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.tangkinhcac.app.data.model.Article
 import com.tangkinhcac.app.data.model.ArticleDraft
 import com.tangkinhcac.app.data.model.ArticleInput
 import com.tangkinhcac.app.data.repository.ArticleRepository
@@ -20,17 +21,87 @@ internal data class ArticleEditorUiState(
     val error: Error? = null,
     val notice: ArticleNotice.Failed? = null,
     val publishedId: Long? = null,
+    /** True when changing a published article instead of writing a new one. */
+    val editing: Boolean = false,
+    /** The article as published; null for a new one, while loading, or after [loadFailure]. */
+    val original: Article? = null,
+    val loadFailure: CommunityResult.Failure? = null,
 ) {
+    val ready get() = !editing || original != null
+
+    /** Whether there are edits to a published article that leaving would lose. */
+    val changed
+        get() =
+            original != null &&
+                (
+                    draft.title != original.title ||
+                        draft.subtitle != original.subtitle ||
+                        draft.body != original.body ||
+                        draft.coverFile != original.coverImage
+                )
+
+    /** Addresses of the pictures already published, by name. */
+    val pictures: Map<String, String>
+        get() {
+            val cover = original?.coverImage ?: return original?.images.orEmpty()
+            return original.images + (cover to original.coverUrl.orEmpty())
+        }
+
     enum class Error { TITLE_TOO_SHORT, BODY_TOO_SHORT, BODY_TOO_LONG, TOO_MANY_IMAGES, IMAGE }
 }
 
 internal class ArticleEditorViewModel(
     private val repository: ArticleRepository,
+    private val articleId: Long? = null,
     private val clock: () -> Long = System::currentTimeMillis,
 ) : ViewModel() {
-    private val _state = MutableStateFlow(ArticleEditorUiState(repository.draft()))
+    private val _state =
+        MutableStateFlow(
+            if (articleId == null) ArticleEditorUiState(repository.draft()) else ArticleEditorUiState(editing = true),
+        )
     val state: StateFlow<ArticleEditorUiState> = _state.asStateFlow()
     private var cleared = false
+
+    init {
+        load()
+    }
+
+    fun retryLoad() {
+        if (_state.value.loadFailure == null) return
+        _state.value = _state.value.copy(loadFailure = null)
+        load()
+    }
+
+    private fun load() {
+        if (articleId == null) return
+        repository.article(articleId) { result ->
+            _state.value =
+                when (result) {
+                    is CommunityResult.Success -> {
+                        val article = result.value
+                        if (article.mine) {
+                            val loaded = _state.value.copy(original = article)
+                            loaded.copy(
+                                draft =
+                                    ArticleDraft(
+                                        title = article.title,
+                                        subtitle = article.subtitle,
+                                        body = article.body,
+                                        coverFile = article.coverImage,
+                                        uploads = loaded.published(),
+                                    ),
+                            )
+                        } else {
+                            _state.value.copy(loadFailure = CommunityResult.Failure(CommunityError.FORBIDDEN))
+                        }
+                    }
+                    is CommunityResult.Failure -> _state.value.copy(loadFailure = result)
+                }
+        }
+    }
+
+    /** Pictures the server already has keep their names and are not uploaded again. */
+    private fun ArticleEditorUiState.published() = pictures.keys.associateWith { it }
 
     fun title(value: String) = edit { it.copy(title = value) }
 
@@ -49,7 +120,7 @@ internal class ArticleEditorViewModel(
     }
 
     fun discard() {
-        if (_state.value.publishing) return
+        if (_state.value.publishing || articleId != null) return
         repository.saveDraft(ArticleDraft())
         _state.value = ArticleEditorUiState()
     }
@@ -57,7 +128,7 @@ internal class ArticleEditorViewModel(
     /** Uploads the pictures one by one, then sends the article. A failure keeps the draft and what was uploaded. */
     fun publish() {
         val current = _state.value
-        if (current.publishing || current.publishedId != null) return
+        if (current.publishing || current.publishedId != null || (current.editing && !current.changed)) return
         val draft = current.draft
         val error =
             when {
@@ -119,7 +190,7 @@ internal class ArticleEditorViewModel(
                 body = ArticleMarkup.renameImages(draft.body, draft.uploads).trim(),
                 coverImage = draft.coverFile?.let(draft.uploads::getValue),
             )
-        repository.publish(input, key) { result ->
+        val done = { result: CommunityResult<Article> ->
             when (result) {
                 is CommunityResult.Success -> {
                     // Also after the editor closed, unless the draft was changed since.
@@ -129,12 +200,13 @@ internal class ArticleEditorViewModel(
                 is CommunityResult.Failure -> {
                     // The server drops unused pictures after a day, so a refused article uploads them again.
                     if (!cleared && result.fields.any { it == "body" || it == "cover_image" }) {
-                        save(draft.copy(uploads = emptyMap(), publishKey = null))
+                        save(draft.copy(uploads = _state.value.published(), publishKey = null))
                     }
                     failed(result)
                 }
             }
         }
+        if (articleId == null) repository.publish(input, key, done) else repository.update(articleId, input, done)
     }
 
     private fun failed(failure: CommunityResult.Failure) {
@@ -144,7 +216,7 @@ internal class ArticleEditorViewModel(
 
     private fun edit(change: (ArticleDraft) -> ArticleDraft) {
         val current = _state.value
-        if (current.publishing || current.publishedId != null) return
+        if (current.publishing || current.publishedId != null || !current.ready) return
         val changed = change(current.draft)
         if (changed == current.draft) return
         // A new text is a new article to the server, so it needs its own key.
@@ -153,7 +225,8 @@ internal class ArticleEditorViewModel(
     }
 
     private fun save(draft: ArticleDraft) {
-        repository.saveDraft(draft)
+        // The device keeps one draft, for the next new article; edits to a published one must not replace it.
+        if (articleId == null) repository.saveDraft(draft)
         _state.value = _state.value.copy(draft = draft)
     }
 
@@ -163,7 +236,10 @@ internal class ArticleEditorViewModel(
         const val MAX_BODY_LENGTH = 50_000
         const val MAX_BODY_IMAGES = 20
 
-        fun factory(repository: ArticleRepository): ViewModelProvider.Factory =
-            viewModelFactory { initializer { ArticleEditorViewModel(repository) } }
+        fun factory(
+            repository: ArticleRepository,
+            articleId: Long?,
+        ): ViewModelProvider.Factory =
+            viewModelFactory { initializer { ArticleEditorViewModel(repository, articleId) } }
     }
 }

@@ -1,6 +1,7 @@
 package com.tangkinhcac.app.feature.article
 
 import com.tangkinhcac.app.data.model.ArticleDraft
+import com.tangkinhcac.app.data.repository.ArticleSource
 import com.tangkinhcac.app.data.repository.CommunityError
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -95,5 +96,52 @@ class ArticleEditorViewModelTest {
         assertEquals(ArticleEditorUiState.Error.TOO_MANY_IMAGES, errorFor(valid.copy(body = "$words\n$pictures")))
         assertEquals(ArticleEditorUiState.Error.IMAGE, errorFor(valid.copy(coverFile = "lost.png")))
         assertTrue(repository.asked.isEmpty())
+    }
+
+    private fun editor(mine: Boolean = true): ArticleEditorViewModel {
+        val article =
+            testArticle(5).copy(
+                title = "Một tiêu đề đủ dài",
+                body = "$words\n![Hình](old.png)",
+                images = mapOf("old.png" to "http://host/old"),
+                coverImage = "cover.png",
+                coverUrl = "http://host/cover",
+                mine = mine,
+            )
+        repository.pages[ArticleSource.LATEST] = listOf(listOf(article))
+        return ArticleEditorViewModel(repository, 5)
+    }
+
+    @Test
+    fun `editing keeps published pictures, uploads new ones, and leaves the draft alone`() {
+        viewModel.title("Nháp của bài khác")
+        val editor = editor()
+        editor.publish()
+        assertTrue("nothing changed, nothing sent", repository.inputs.isEmpty())
+        editor.body("$words\n![Hình](old.png)\n![Hình](new.png)")
+        repository.fail("update", CommunityError.VALIDATION, setOf("body"))
+        editor.publish()
+        assertTrue(editor.state.value.changed)
+        editor.publish()
+        val (id, input) = repository.inputs.last()
+        assertEquals("5", id)
+        assertEquals("cover.png", input.coverImage)
+        assertTrue(input.body.endsWith("![Hình](old.png)\n![Hình](server-new.png)"))
+        assertEquals(setOf("upload new.png"), repository.asked.filter { it.startsWith("upload") }.toSet())
+        assertEquals(5L, editor.state.value.publishedId)
+        assertEquals("Nháp của bài khác", repository.draft().title)
+    }
+
+    @Test
+    fun `someone else's article cannot be edited`() {
+        val editor = editor(mine = false)
+        assertEquals(
+            CommunityError.FORBIDDEN,
+            editor.state.value.loadFailure
+                ?.reason,
+        )
+        editor.title("Một tiêu đề khác hẳn")
+        editor.publish()
+        assertTrue(repository.inputs.isEmpty())
     }
 }

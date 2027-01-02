@@ -357,5 +357,14 @@
             style="@style/ArticleTool"
             android:contentDescription="@string/article_text_size"
             android:text="@string/article_text_size_label" />
+
+        <ImageButton
+            android:id="@+id/article_manage"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/article_manage"
+            android:src="@drawable/ic_community_more"
+            android:visibility="gone" />
     </LinearLayout>
 </FrameLayout>

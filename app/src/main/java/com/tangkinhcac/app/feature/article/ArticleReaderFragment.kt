@@ -24,6 +24,7 @@ import android.widget.Toast
 import androidx.activity.addCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
+import androidx.core.os.bundleOf
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -88,6 +89,7 @@ class ArticleReaderFragment : Fragment(R.layout.fragment_article_reader) {
         view.findViewById<View>(R.id.article_back).setOnClickListener { findNavController().navigateUp() }
         view.findViewById<View>(R.id.article_text_size).setOnClickListener { viewModel.cycleTextSize() }
         view.findViewById<View>(R.id.article_follow).setOnClickListener { viewModel.toggleFollow() }
+        view.findViewById<View>(R.id.article_manage).setOnClickListener { manage() }
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner) { findNavController().navigateUp() }
 
         view.findViewById<View>(R.id.article_comments_button).setOnClickListener {
@@ -131,8 +133,14 @@ class ArticleReaderFragment : Fragment(R.layout.fragment_article_reader) {
     }
 
     private fun render(state: ArticleReaderUiState) {
+        if (state.deleted) {
+            Toast.makeText(requireContext(), R.string.article_deleted, Toast.LENGTH_SHORT).show()
+            findNavController().navigateUp()
+            return
+        }
         val view = requireView()
         val article = state.article
+        view.findViewById<View>(R.id.article_manage).isVisible = article?.mine == true
         listOf(
             R.id.article_scroll,
             R.id.article_progress,
@@ -193,6 +201,19 @@ class ArticleReaderFragment : Fragment(R.layout.fragment_article_reader) {
                 restored = true
             }
         }
+    }
+
+    private fun manage() {
+        showArticleOptions(
+            viewModel.state.value.article ?: return,
+            edit = {
+                findNavController().navigate(
+                    R.id.articleEditorFragment,
+                    bundleOf(ARG_ARTICLE_ID to requireArguments().getLong(ARG_ARTICLE_ID)),
+                )
+            },
+            delete = viewModel::delete,
+        )
     }
 
     private fun scrollToProgress(percent: Int) {

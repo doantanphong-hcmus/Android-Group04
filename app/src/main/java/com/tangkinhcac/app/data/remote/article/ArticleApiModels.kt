@@ -50,6 +50,7 @@ internal data class ArticleApiModel(
             author = author.domain(),
             publishedAt = Instant.parse(publishedAt).toEpochMilli(),
             coverUrl = coverImage?.url,
+            coverImage = coverImage?.name,
             body = body.orEmpty(),
             images = images.orEmpty().associate { it.name to it.url },
             mine = isMine,

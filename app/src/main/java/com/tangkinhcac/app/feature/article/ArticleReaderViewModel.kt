@@ -29,6 +29,7 @@ internal data class ArticleReaderUiState(
     /** The signed-in reader's name, null until known. */
     val me: String? = null,
     val notice: ArticleNotice? = null,
+    val deleted: Boolean = false,
 )
 
 internal class ArticleReaderViewModel(
@@ -45,7 +46,7 @@ internal class ArticleReaderViewModel(
     val state: StateFlow<ArticleReaderUiState> = _state.asStateFlow()
     private var commentPage = 0
 
-    /** Comment ids and the follow button waiting for an answer; a second tap meanwhile is ignored. */
+    /** Comment ids, the follow button and the author's own actions waiting for an answer; a second tap meanwhile is ignored. */
     private val busy = mutableSetOf<Long>()
 
     init {
@@ -193,6 +194,20 @@ internal class ArticleReaderViewModel(
         }
     }
 
+    /** Only the author's own article; the server has the final say. */
+    fun delete() {
+        if (_state.value.article?.mine != true || !busy.add(MANAGE)) return
+        repository.delete(articleId) { result ->
+            busy -= MANAGE
+            val state = _state.value
+            _state.value =
+                when (result) {
+                    is CommunityResult.Success -> state.copy(deleted = true)
+                    is CommunityResult.Failure -> state.copy(notice = ArticleNotice.Failed(result, ::delete))
+                }
+        }
+    }
+
     fun noticeShown() {
         _state.value = _state.value.copy(notice = null)
     }
@@ -212,6 +227,7 @@ internal class ArticleReaderViewModel(
         val TEXT_SIZES = listOf(16, 18, 20)
         const val MAX_COMMENT_LENGTH = 1000
         private const val FOLLOW = 0L
+        private const val MANAGE = -1L
 
         fun factory(
             repository: ArticleRepository,

@@ -81,6 +81,7 @@ internal class ArticleListViewModel(
 
     /** What each feed last showed, so switching back is instant while it refreshes. */
     private var contents = emptyMap<Screen, Content>()
+    private var changes = repository.changes
 
     /** Answers to an older request are dropped. */
     private var generation = 0
@@ -124,6 +125,11 @@ internal class ArticleListViewModel(
     /** The draft and the articles may have changed while another screen was open. */
     fun refresh() {
         _state.value = _state.value.copy(hasDraft = !repository.draft().isEmpty)
+        if (changes != repository.changes) {
+            // Later pages are not reloaded, so they could keep showing a deleted article or an old title.
+            changes = repository.changes
+            contents = emptyMap()
+        }
         if (typing?.isActive != true) load()
     }
 

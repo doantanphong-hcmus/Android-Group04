@@ -5,6 +5,7 @@ import android.graphics.BitmapFactory
 import androidx.core.content.edit
 import com.tangkinhcac.app.data.model.Article
 import com.tangkinhcac.app.data.model.ArticleDraft
+import com.tangkinhcac.app.data.model.ArticleInput
 import com.tangkinhcac.app.data.model.CommunityProfile
 import org.json.JSONObject
 import java.io.File
@@ -20,6 +21,29 @@ internal class BackendArticleRepository(
     // The draft belongs to the signed-in account, like reading notes.
     private val prefs get() = context.getSharedPreferences("articles_${accountId() ?: 0}", Context.MODE_PRIVATE)
     private val imageDir get() = File(context.filesDir, "article_images").apply { mkdirs() }
+
+    override var changes = 0
+        private set
+
+    override fun update(
+        id: Long,
+        input: ArticleInput,
+        done: (CommunityResult<Article>) -> Unit,
+    ) = service.update(id, input) { result ->
+        if (result is CommunityResult.Success) changes++
+        done(result)
+    }
+
+    override fun delete(
+        id: Long,
+        done: (CommunityResult<Unit>) -> Unit,
+    ) = service.delete(id) { result ->
+        // Already gone, for example when the answer to an earlier attempt was lost.
+        val gone = result is CommunityResult.Failure && result.reason == CommunityError.NOT_FOUND
+        val outcome = if (gone) CommunityResult.Success(Unit) else result
+        if (outcome is CommunityResult.Success) changes++
+        done(outcome)
+    }
 
     override fun follow(
         authorId: Long,

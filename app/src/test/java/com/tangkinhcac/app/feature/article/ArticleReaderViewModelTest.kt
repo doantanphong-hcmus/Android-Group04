@@ -4,6 +4,7 @@ import com.tangkinhcac.app.data.model.CommentReportReason
 import com.tangkinhcac.app.data.repository.ArticleSource
 import com.tangkinhcac.app.data.repository.CommunityError
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -106,5 +107,18 @@ class ArticleReaderViewModelTest {
         viewModel.saveProgress(60)
         viewModel.saveProgress(60)
         assertEquals(listOf("progress 60"), repository.asked.filter { it.startsWith("progress") })
+    }
+
+    @Test
+    fun `only the author can delete, and a failure keeps the article open`() {
+        open().delete()
+        assertTrue(repository.asked.none { it.startsWith("delete") })
+        repository.pages[ArticleSource.LATEST] = listOf(listOf(testArticle(1).copy(mine = true)))
+        val viewModel = open()
+        repository.fail("delete", CommunityError.NETWORK)
+        viewModel.delete()
+        assertFalse(viewModel.state.value.deleted)
+        (viewModel.state.value.notice as ArticleNotice.Failed).retry()
+        assertTrue(viewModel.state.value.deleted)
     }
 }

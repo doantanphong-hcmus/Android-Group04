@@ -47,6 +47,16 @@ class ArticleListViewModelTest {
     }
 
     @Test
+    fun `later pages are dropped once an article was edited or deleted`() {
+        viewModel.refresh()
+        viewModel.prefetch(2, 3)
+        assertEquals(listOf(2L, 3L), items)
+        repository.changes++
+        viewModel.refresh()
+        assertEquals(listOf(2L), items)
+    }
+
+    @Test
     fun `a failed next page keeps the list and retries that page only`() {
         viewModel.refresh()
         repository.fail("articles", CommunityError.NETWORK)

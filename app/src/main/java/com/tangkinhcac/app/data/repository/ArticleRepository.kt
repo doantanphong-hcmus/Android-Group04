@@ -48,6 +48,19 @@ interface ArticleService {
         done: (CommunityResult<Article>) -> Unit,
     )
 
+    /** Replaces the text and pictures of the reader's own article; a cover left out is removed. */
+    fun update(
+        id: Long,
+        input: ArticleInput,
+        done: (CommunityResult<Article>) -> Unit,
+    )
+
+    /** Deletes the reader's own article. */
+    fun delete(
+        id: Long,
+        done: (CommunityResult<Unit>) -> Unit,
+    )
+
     /** Ranked by the server, the reader's own first. */
     fun comments(
         articleId: Long,
@@ -84,6 +97,9 @@ interface ArticleService {
 
 /** Articles from the server, plus the draft and reading preferences kept on this device. */
 interface ArticleRepository : ArticleService {
+    /** Grows when the reader edits or deletes an article, so lists loaded before know they are out of date. */
+    val changes: Int
+
     fun follow(
         authorId: Long,
         enabled: Boolean,

@@ -16,6 +16,8 @@ data class Article(
     val author: ArticleAuthor,
     val publishedAt: Long,
     val coverUrl: String? = null,
+    /** The server's name for the cover, which an edit sends back to keep it. */
+    val coverImage: String? = null,
     /** Empty in lists; only the article detail carries the text. */
     val body: String = "",
     /** Picture name in [body] to the address it loads from. */

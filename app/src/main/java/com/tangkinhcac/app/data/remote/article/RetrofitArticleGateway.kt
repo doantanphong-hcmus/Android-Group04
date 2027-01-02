@@ -70,6 +70,17 @@ internal class RetrofitArticleGateway(
         done: (CommunityResult<Article>) -> Unit,
     ) = api.publish(key, input.json()).mapped(done) { it.data.domain() }
 
+    override fun update(
+        id: Long,
+        input: ArticleInput,
+        done: (CommunityResult<Article>) -> Unit,
+    ) = api.update(id, input.json()).mapped(done) { it.data.domain() }
+
+    override fun delete(
+        id: Long,
+        done: (CommunityResult<Unit>) -> Unit,
+    ) = api.delete(id).empty(done)
+
     private fun ArticleInput.json() =
         JsonObject().also { json ->
             json.addProperty("title", title)

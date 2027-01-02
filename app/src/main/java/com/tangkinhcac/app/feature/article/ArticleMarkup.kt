@@ -147,6 +147,21 @@ internal object ArticleMarkup {
             .firstNotNullOfOrNull { (it as? ArticleBlock.Paragraph)?.let { paragraph -> plain(paragraph.text) } }
             .orEmpty()
 
+    /** The pictures of the body, in order and without repeats. */
+    fun imageNames(body: String): List<String> =
+        body.lines().mapNotNull { imagePattern.matchEntire(it.trim())?.groupValues?.get(2) }.distinct()
+
+    /** Points picture lines at new file names; names missing from [names] stay. */
+    fun renameImages(
+        body: String,
+        names: Map<String, String>,
+    ): String =
+        body.lines().joinToString("\n") { line ->
+            val image = imagePattern.matchEntire(line.trim()) ?: return@joinToString line
+            val (caption, file) = image.destructured
+            "![$caption](${names[file] ?: file})"
+        }
+
     /** Long articles get a table of contents (NN/g treats 1,000+ words as long-form). */
     fun tableOfContents(blocks: List<ArticleBlock>): List<ArticleBlock.Heading> {
         val headings = blocks.filterIsInstance<ArticleBlock.Heading>()

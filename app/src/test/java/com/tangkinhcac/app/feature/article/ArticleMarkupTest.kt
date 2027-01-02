@@ -84,6 +84,16 @@ class ArticleMarkupTest {
     }
 
     @Test
+    fun `pictures are found and renamed only on their own line`() {
+        val body = "Xem ![](a.jpg) nhé\n  ![Bìa](b.png)\n![](c.webp)\n![](b.png)"
+        assertEquals(listOf("b.png", "c.webp"), ArticleMarkup.imageNames(body))
+        assertEquals(
+            "Xem ![](a.jpg) nhé\n![Bìa](x.png)\n![](c.webp)\n![](x.png)",
+            ArticleMarkup.renameImages(body, mapOf("a.jpg" to "y.jpg", "b.png" to "x.png")),
+        )
+    }
+
+    @Test
     fun `seed articles are unique, reference known pictures, and several get a table of contents`() {
         val seed = JsonParser.parseString(File("src/main/res/raw/articles_seed.json").readText()).asJsonArray
         val articles = seed.map { it.asJsonObject }

@@ -68,6 +68,10 @@
     <string name="login_error_too_many_requests">試行回数が多すぎます。しばらくしてからお試しください。</string>
     <string name="login_error_service_unavailable">ログインサービスを利用できません。しばらくしてからお試しください。</string>
     <string name="login_error_unknown">ログインできませんでした。もう一度お試しください。</string>
+    <string name="login_error_social">このアカウントではログインできませんでした。もう一度お試しください。</string>
+    <string name="login_error_no_google_account">端末にGoogleアカウントがありません。設定で追加してからもう一度お試しください。</string>
+    <string name="login_google">Googleでログイン</string>
+    <string name="login_facebook">Facebookでログイン</string>
     <string name="register_back_content_description">ログイン画面に戻る</string>
     <string name="register_title">アカウント登録</string>
     <string name="register_subtitle">アカウントを作成して読書の旅を記録しましょう</string>

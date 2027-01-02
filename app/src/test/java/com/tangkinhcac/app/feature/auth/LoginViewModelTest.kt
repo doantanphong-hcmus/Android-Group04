@@ -1,6 +1,7 @@
 package com.tangkinhcac.app.feature.auth
 
 import com.tangkinhcac.app.data.model.RegistrationRequest
+import com.tangkinhcac.app.data.model.SocialProvider
 import com.tangkinhcac.app.data.repository.AuthRepository
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -99,6 +100,29 @@ class LoginViewModelTest {
         assertFalse(viewModel.uiState.value.isLoading)
     }
 
+    @Test
+    fun `provider screen blocks other attempts until its token signs the user in`() {
+        assertTrue(viewModel.startSocialSignIn())
+        assertFalse(viewModel.startSocialSignIn())
+        viewModel.signIn("reader@example.com", "12345678")
+        assertEquals(0, repository.signInCalls)
+
+        viewModel.completeSocialSignIn(SocialProvider.GOOGLE, "google-id-token")
+        assertEquals(SocialProvider.GOOGLE to "google-id-token", repository.lastProvider)
+
+        repository.complete(AuthRepository.SignInResult.Success)
+        assertTrue(viewModel.uiState.value.isAuthenticated)
+    }
+
+    @Test
+    fun `closing the provider screen lets the user try again without an error`() {
+        viewModel.startSocialSignIn()
+        viewModel.cancelSocialSignIn()
+
+        assertEquals(LoginUiState(), viewModel.uiState.value)
+        assertTrue(viewModel.startSocialSignIn())
+    }
+
     private class FakeAuthRepository : AuthRepository {
         override val hasAuthenticatedUser = false
 
@@ -106,6 +130,9 @@ class LoginViewModelTest {
             private set
 
         var lastEmail: String? = null
+            private set
+
+        var lastProvider: Pair<SocialProvider, String>? = null
             private set
 
         private var callback: ((AuthRepository.SignInResult) -> Unit)? = null
@@ -117,6 +144,15 @@ class LoginViewModelTest {
         ) {
             signInCalls += 1
             lastEmail = email
+            callback = onResult
+        }
+
+        override fun signInWithProvider(
+            provider: SocialProvider,
+            providerToken: String,
+            onResult: (AuthRepository.SignInResult) -> Unit,
+        ) {
+            lastProvider = provider to providerToken
             callback = onResult
         }
 

@@ -2,6 +2,7 @@ package com.tangkinhcac.app.data.remote.auth
 
 import com.google.gson.Gson
 import com.tangkinhcac.app.data.model.RegistrationRequest
+import com.tangkinhcac.app.data.model.SocialProvider
 import com.tangkinhcac.app.data.model.UserAccount
 import retrofit2.Call
 import retrofit2.Callback
@@ -48,14 +49,21 @@ internal class RetrofitAuthGateway(
                     deviceName = deviceName,
                 ),
             ).enqueueMapped(
-                transform = { response ->
-                    require(response.data.tokenType == BEARER_TOKEN_TYPE)
-                    require(response.data.token.isNotBlank())
-                    AuthSession(
-                        token = response.data.token,
-                        user = response.data.user.toUserAccount(),
-                    )
-                },
+                transform = { response -> response.toAuthSession() },
+                onResult = onResult,
+            )
+    }
+
+    override fun socialLogin(
+        provider: SocialProvider,
+        providerToken: String,
+        deviceName: String,
+        onResult: (AuthGatewayResult<AuthSession>) -> Unit,
+    ) {
+        api
+            .socialLogin(provider.apiName, SocialLoginApiRequest(providerToken, deviceName))
+            .enqueueMapped(
+                transform = { response -> response.toAuthSession() },
                 onResult = onResult,
             )
     }
@@ -89,6 +97,12 @@ internal class RetrofitAuthGateway(
                 }
             },
         )
+    }
+
+    private fun LoginApiResponse.toAuthSession(): AuthSession {
+        require(data.tokenType == BEARER_TOKEN_TYPE)
+        require(data.token.isNotBlank())
+        return AuthSession(token = data.token, user = data.user.toUserAccount())
     }
 
     private fun <ResponseT, ValueT> Call<ResponseT>.enqueueMapped(

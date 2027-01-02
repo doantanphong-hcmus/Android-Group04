@@ -5,6 +5,7 @@ import com.tangkinhcac.app.data.local.dao.BookProgressDao
 import com.tangkinhcac.app.data.model.BookProgress
 import com.tangkinhcac.app.data.model.ProgressKind
 import com.tangkinhcac.app.data.model.RegistrationRequest
+import com.tangkinhcac.app.data.model.SocialProvider
 import com.tangkinhcac.app.data.repository.AuthRepository
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -54,6 +55,12 @@ class LocalProgressRepositoryTest {
                 password: String,
                 onResult: (AuthRepository.SignInResult) -> Unit,
             ) = error("Unused")
+
+            override fun signInWithProvider(
+                provider: SocialProvider,
+                providerToken: String,
+                onResult: (AuthRepository.SignInResult) -> Unit,
+            ) = error("Not used")
 
             override fun registerAccount(
                 request: RegistrationRequest,

@@ -1,6 +1,7 @@
 package com.tangkinhcac.app.data.remote.auth
 
 import com.tangkinhcac.app.data.model.RegistrationRequest
+import com.tangkinhcac.app.data.model.SocialProvider
 import com.tangkinhcac.app.data.model.UserAccount
 
 interface AuthGateway {
@@ -12,6 +13,13 @@ interface AuthGateway {
     fun login(
         email: String,
         password: String,
+        deviceName: String,
+        onResult: (AuthGatewayResult<AuthSession>) -> Unit,
+    )
+
+    fun socialLogin(
+        provider: SocialProvider,
+        providerToken: String,
         deviceName: String,
         onResult: (AuthGatewayResult<AuthSession>) -> Unit,
     )

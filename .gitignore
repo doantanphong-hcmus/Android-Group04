@@ -21,6 +21,8 @@ Thumbs.db
 # Signing
 *.jks
 *.keystore
+# Shared debug key: Google and Facebook sign-in accept only registered signatures.
+!app/debug.keystore
 
 # Firebase local configuration
 app/google-services.json

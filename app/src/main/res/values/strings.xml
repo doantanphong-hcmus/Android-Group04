@@ -68,6 +68,10 @@
     <string name="login_error_too_many_requests">Bạn đã thử quá nhiều lần. Vui lòng thử lại sau.</string>
     <string name="login_error_service_unavailable">Hệ thống đăng nhập chưa sẵn sàng. Vui lòng thử lại sau.</string>
     <string name="login_error_unknown">Đăng nhập thất bại. Vui lòng thử lại.</string>
+    <string name="login_error_social">Không đăng nhập được bằng tài khoản này. Vui lòng thử lại.</string>
+    <string name="login_error_no_google_account">Chưa có tài khoản Google trên máy. Hãy thêm tài khoản trong Cài đặt rồi thử lại.</string>
+    <string name="login_google">Đăng nhập bằng Google</string>
+    <string name="login_facebook">Đăng nhập bằng Facebook</string>
     <string name="register_back_content_description">Quay lại màn hình đăng nhập</string>
     <string name="register_title">Đăng ký tài khoản</string>
     <string name="register_subtitle">Lập tài khoản để lưu lại hành trình đọc sách của bạn</string>

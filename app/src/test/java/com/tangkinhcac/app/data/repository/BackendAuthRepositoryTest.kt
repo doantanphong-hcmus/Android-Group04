@@ -2,6 +2,7 @@ package com.tangkinhcac.app.data.repository
 
 import com.tangkinhcac.app.data.local.auth.AuthTokenStore
 import com.tangkinhcac.app.data.model.RegistrationRequest
+import com.tangkinhcac.app.data.model.SocialProvider
 import com.tangkinhcac.app.data.model.UserAccount
 import com.tangkinhcac.app.data.remote.auth.AuthGateway
 import com.tangkinhcac.app.data.remote.auth.AuthGatewayResult
@@ -138,6 +139,34 @@ class BackendAuthRepositoryTest {
         assertNull(tokenStore.token)
     }
 
+    @Test
+    fun `social login persists the session for an account without personal details`() {
+        val facebookUser = user.copy(id = 9L, birthDate = null, phoneNumber = null, email = null)
+        gateway.loginResult = AuthGatewayResult.Success(AuthSession("social-token", facebookUser))
+
+        var result: AuthRepository.SignInResult? = null
+        repository.signInWithProvider(SocialProvider.FACEBOOK, "facebook-token") { result = it }
+
+        assertEquals(AuthRepository.SignInResult.Success, result)
+        assertEquals("social-token", tokenStore.token)
+        assertEquals(9L, tokenStore.accountId)
+        assertEquals(SocialProvider.FACEBOOK to "facebook-token", gateway.lastSocialLogin)
+    }
+
+    @Test
+    fun `rejected provider token is not reported as a wrong password`() {
+        gateway.loginResult = AuthGatewayResult.Failure(errorCode = "INVALID_SOCIAL_TOKEN", httpStatus = 401)
+
+        var result: AuthRepository.SignInResult? = null
+        repository.signInWithProvider(SocialProvider.GOOGLE, "expired") { result = it }
+
+        assertEquals(
+            AuthRepository.SignInResult.Failure(AuthRepository.FailureReason.INVALID_SOCIAL_TOKEN),
+            result,
+        )
+        assertNull(tokenStore.token)
+    }
+
     private fun validRegistrationRequest(): RegistrationRequest =
         RegistrationRequest(
             fullName = "Nguyen Van An",
@@ -174,6 +203,8 @@ class BackendAuthRepositoryTest {
         var logoutResult: AuthGatewayResult<Unit> = AuthGatewayResult.Success(Unit)
         var lastDeviceName: String? = null
             private set
+        var lastSocialLogin: Pair<SocialProvider, String>? = null
+            private set
         var delayCurrentUser = false
         var pendingCurrentUser: ((AuthGatewayResult<UserAccount>) -> Unit)? = null
 
@@ -191,6 +222,16 @@ class BackendAuthRepositoryTest {
             onResult: (AuthGatewayResult<AuthSession>) -> Unit,
         ) {
             lastDeviceName = deviceName
+            onResult(loginResult)
+        }
+
+        override fun socialLogin(
+            provider: SocialProvider,
+            providerToken: String,
+            deviceName: String,
+            onResult: (AuthGatewayResult<AuthSession>) -> Unit,
+        ) {
+            lastSocialLogin = provider to providerToken
             onResult(loginResult)
         }
 

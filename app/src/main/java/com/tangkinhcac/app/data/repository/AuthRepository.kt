@@ -1,6 +1,7 @@
 package com.tangkinhcac.app.data.repository
 
 import com.tangkinhcac.app.data.model.RegistrationRequest
+import com.tangkinhcac.app.data.model.SocialProvider
 import com.tangkinhcac.app.data.model.UserAccount
 
 /**
@@ -12,6 +13,12 @@ interface AuthRepository {
     fun signIn(
         email: String,
         password: String,
+        onResult: (SignInResult) -> Unit,
+    )
+
+    fun signInWithProvider(
+        provider: SocialProvider,
+        providerToken: String,
         onResult: (SignInResult) -> Unit,
     )
 
@@ -34,6 +41,7 @@ interface AuthRepository {
 
     enum class FailureReason {
         INVALID_CREDENTIALS,
+        INVALID_SOCIAL_TOKEN,
         NETWORK,
         TOO_MANY_REQUESTS,
         SERVICE_UNAVAILABLE,

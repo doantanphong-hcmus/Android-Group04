@@ -10,6 +10,8 @@ data class LoginUiState(
         EMAIL_INVALID,
         PASSWORD_REQUIRED,
         INVALID_CREDENTIALS,
+        SOCIAL_SIGN_IN_FAILED,
+        NO_GOOGLE_ACCOUNT,
         NETWORK,
         TOO_MANY_REQUESTS,
         SERVICE_UNAVAILABLE,

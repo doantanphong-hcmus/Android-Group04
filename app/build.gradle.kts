@@ -31,6 +31,9 @@ android {
         // Public sign-in IDs live in gradle.properties; the server holds the matching secrets.
         val googleWebClientId = providers.gradleProperty("TANG_KINH_CAC_GOOGLE_WEB_CLIENT_ID").get()
         buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$googleWebClientId\"")
+        manifestPlaceholders["facebookAppId"] = providers.gradleProperty("TANG_KINH_CAC_FACEBOOK_APP_ID").get()
+        manifestPlaceholders["facebookClientToken"] =
+            providers.gradleProperty("TANG_KINH_CAC_FACEBOOK_CLIENT_TOKEN").get()
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -108,5 +111,6 @@ dependencies {
     implementation(libs.androidx.credentials)
     implementation(libs.androidx.credentials.play.services)
     implementation(libs.googleid)
+    implementation(libs.facebook.login)
     ksp(libs.androidx.room.compiler)
 }

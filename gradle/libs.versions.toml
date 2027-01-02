@@ -52,6 +52,7 @@ androidx-media3-session = { module = "androidx.media3:media3-session", version.r
 androidx-credentials = { module = "androidx.credentials:credentials", version.ref = "credentials" }
 androidx-credentials-play-services = { module = "androidx.credentials:credentials-play-services-auth", version.ref = "credentials" }
 googleid = { module = "com.google.android.libraries.identity.googleid:googleid", version = "1.1.1" }
+facebook-login = { module = "com.facebook.android:facebook-login", version = "19.1.0" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

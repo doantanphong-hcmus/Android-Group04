@@ -21,6 +21,11 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
+import com.facebook.CallbackManager
+import com.facebook.FacebookCallback
+import com.facebook.FacebookException
+import com.facebook.login.LoginManager
+import com.facebook.login.LoginResult
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
@@ -40,6 +45,14 @@ class LoginFragment : Fragment(R.layout.fragment_login) {
         LoginViewModel.factory(application.authRepository)
     }
 
+    private val facebookCallbackManager = CallbackManager.Factory.create()
+
+    // The result reaches the callback registered in onViewCreated, also after the activity is recreated.
+    private val facebookLogin =
+        registerForActivityResult(
+            LoginManager.getInstance().createLogInActivityResultContract(facebookCallbackManager),
+        ) {}
+
     override fun onViewCreated(
         view: View,
         savedInstanceState: Bundle?,
@@ -53,6 +66,7 @@ class LoginFragment : Fragment(R.layout.fragment_login) {
         val passwordEditText = view.findViewById<TextInputEditText>(R.id.password_edit_text)
         val loginButton = view.findViewById<AppCompatButton>(R.id.login_button)
         val googleButton = view.findViewById<ImageButton>(R.id.google_button)
+        val facebookButton = view.findViewById<ImageButton>(R.id.facebook_button)
         val loginProgress = view.findViewById<ProgressBar>(R.id.login_progress)
         val loginError = view.findViewById<TextView>(R.id.login_error)
         val registerLink = view.findViewById<TextView>(R.id.register_link)
@@ -69,6 +83,13 @@ class LoginFragment : Fragment(R.layout.fragment_login) {
         googleButton.setOnClickListener {
             if (viewModel.startSocialSignIn()) {
                 viewLifecycleOwner.lifecycleScope.launch { signInWithGoogle() }
+            }
+        }
+
+        LoginManager.getInstance().registerCallback(facebookCallbackManager, facebookCallback)
+        facebookButton.setOnClickListener {
+            if (viewModel.startSocialSignIn()) {
+                facebookLogin.launch(FACEBOOK_PERMISSIONS)
             }
         }
 
@@ -93,6 +114,7 @@ class LoginFragment : Fragment(R.layout.fragment_login) {
                     passwordInput.isEnabled = !state.isLoading
                     loginButton.isEnabled = !state.isLoading
                     googleButton.isEnabled = !state.isLoading
+                    facebookButton.isEnabled = !state.isLoading
                     loginButton.text =
                         if (state.isLoading) {
                             ""
@@ -158,6 +180,23 @@ class LoginFragment : Fragment(R.layout.fragment_login) {
         }
     }
 
+    private val facebookCallback =
+        object : FacebookCallback<LoginResult> {
+            override fun onSuccess(result: LoginResult) {
+                val token = result.accessToken.token
+                // Our server owns the session, so the SDK must not keep the Facebook token on the device.
+                LoginManager.getInstance().logOut()
+                viewModel.completeSocialSignIn(SocialProvider.FACEBOOK, token)
+            }
+
+            override fun onCancel() = viewModel.cancelSocialSignIn()
+
+            override fun onError(error: FacebookException) {
+                Log.w(TAG, "Facebook sign-in failed", error)
+                viewModel.failSocialSignIn()
+            }
+        }
+
     private fun LoginUiState.Error.toMessage(): String =
         getString(
             when (this) {
@@ -176,5 +215,6 @@ class LoginFragment : Fragment(R.layout.fragment_login) {
 
     private companion object {
         const val TAG = "LoginFragment"
+        val FACEBOOK_PERMISSIONS = listOf("public_profile", "email")
     }
 }

@@ -1,6 +1,7 @@
 package com.tangkinhcac.app.feature.auth
 
 import com.tangkinhcac.app.data.model.RegistrationRequest
+import com.tangkinhcac.app.data.model.SocialProvider
 import com.tangkinhcac.app.data.repository.AuthRepository
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -243,6 +244,12 @@ class RegisterViewModelTest {
         ) {
             error("Login is not used by RegisterViewModel tests")
         }
+
+        override fun signInWithProvider(
+            provider: SocialProvider,
+            providerToken: String,
+            onResult: (AuthRepository.SignInResult) -> Unit,
+        ) = error("Not used")
 
         override fun registerAccount(
             request: RegistrationRequest,

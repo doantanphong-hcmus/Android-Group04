@@ -12,6 +12,7 @@ import com.tangkinhcac.app.data.model.CommunityProfile
 import com.tangkinhcac.app.data.model.CommunityTopic
 import com.tangkinhcac.app.data.model.CommunityUpload
 import com.tangkinhcac.app.data.model.RegistrationRequest
+import com.tangkinhcac.app.data.model.SocialProvider
 import com.tangkinhcac.app.data.model.UserAccount
 import com.tangkinhcac.app.data.remote.community.CommunityGateway
 import com.tangkinhcac.app.data.repository.AuthRepository
@@ -189,6 +190,12 @@ internal class CommunityTestAuth : AuthRepository {
         password: String,
         onResult: (AuthRepository.SignInResult) -> Unit,
     ) = Unit
+
+    override fun signInWithProvider(
+        provider: SocialProvider,
+        providerToken: String,
+        onResult: (AuthRepository.SignInResult) -> Unit,
+    ) = error("Not used")
 
     override fun registerAccount(
         request: RegistrationRequest,

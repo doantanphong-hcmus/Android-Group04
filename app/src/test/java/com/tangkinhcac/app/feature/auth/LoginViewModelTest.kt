@@ -1,6 +1,7 @@
 package com.tangkinhcac.app.feature.auth
 
 import com.tangkinhcac.app.data.model.RegistrationRequest
+import com.tangkinhcac.app.data.model.SocialProvider
 import com.tangkinhcac.app.data.repository.AuthRepository
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -108,6 +109,9 @@ class LoginViewModelTest {
         var lastEmail: String? = null
             private set
 
+        var lastProvider: Pair<SocialProvider, String>? = null
+            private set
+
         private var callback: ((AuthRepository.SignInResult) -> Unit)? = null
 
         override fun signIn(
@@ -117,6 +121,15 @@ class LoginViewModelTest {
         ) {
             signInCalls += 1
             lastEmail = email
+            callback = onResult
+        }
+
+        override fun signInWithProvider(
+            provider: SocialProvider,
+            providerToken: String,
+            onResult: (AuthRepository.SignInResult) -> Unit,
+        ) {
+            lastProvider = provider to providerToken
             callback = onResult
         }
 

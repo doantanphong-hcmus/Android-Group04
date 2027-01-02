@@ -101,6 +101,7 @@ class LoginFragment : Fragment(R.layout.fragment_login) {
                 LoginUiState.Error.EMAIL_INVALID -> R.string.login_error_email_invalid
                 LoginUiState.Error.PASSWORD_REQUIRED -> R.string.login_error_password_required
                 LoginUiState.Error.INVALID_CREDENTIALS -> R.string.login_error_invalid_credentials
+                LoginUiState.Error.SOCIAL_SIGN_IN_FAILED -> R.string.login_error_social
                 LoginUiState.Error.NETWORK -> R.string.login_error_network
                 LoginUiState.Error.TOO_MANY_REQUESTS -> R.string.login_error_too_many_requests
                 LoginUiState.Error.SERVICE_UNAVAILABLE -> R.string.login_error_service_unavailable

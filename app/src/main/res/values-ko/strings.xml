@@ -68,6 +68,7 @@
     <string name="login_error_too_many_requests">시도 횟수가 너무 많습니다. 나중에 다시 시도해 주세요.</string>
     <string name="login_error_service_unavailable">로그인 서비스를 사용할 수 없습니다. 나중에 다시 시도해 주세요.</string>
     <string name="login_error_unknown">로그인에 실패했습니다. 다시 시도해 주세요.</string>
+    <string name="login_error_social">이 계정으로 로그인할 수 없습니다. 다시 시도해 주세요.</string>
     <string name="register_back_content_description">로그인 화면으로 돌아가기</string>
     <string name="register_title">계정 만들기</string>
     <string name="register_subtitle">계정을 만들어 독서 여정을 기록하세요</string>

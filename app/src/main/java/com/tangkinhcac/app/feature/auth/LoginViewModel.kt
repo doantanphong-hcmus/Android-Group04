@@ -69,6 +69,7 @@ class LoginViewModel(
     private fun AuthRepository.FailureReason.toUiError(): LoginUiState.Error =
         when (this) {
             AuthRepository.FailureReason.INVALID_CREDENTIALS -> LoginUiState.Error.INVALID_CREDENTIALS
+            AuthRepository.FailureReason.INVALID_SOCIAL_TOKEN -> LoginUiState.Error.SOCIAL_SIGN_IN_FAILED
             AuthRepository.FailureReason.NETWORK -> LoginUiState.Error.NETWORK
             AuthRepository.FailureReason.TOO_MANY_REQUESTS -> LoginUiState.Error.TOO_MANY_REQUESTS
             AuthRepository.FailureReason.SERVICE_UNAVAILABLE -> LoginUiState.Error.SERVICE_UNAVAILABLE

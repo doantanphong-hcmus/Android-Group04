@@ -2,8 +2,10 @@ package com.tangkinhcac.app.data.repository
 
 import com.tangkinhcac.app.data.local.auth.AuthTokenStore
 import com.tangkinhcac.app.data.model.RegistrationRequest
+import com.tangkinhcac.app.data.model.SocialProvider
 import com.tangkinhcac.app.data.remote.auth.AuthGateway
 import com.tangkinhcac.app.data.remote.auth.AuthGatewayResult
+import com.tangkinhcac.app.data.remote.auth.AuthSession
 
 /** Owns the backend Auth session and exposes UI-oriented outcomes instead of HTTP details. */
 class BackendAuthRepository(
@@ -24,24 +26,35 @@ class BackendAuthRepository(
             password = password,
             deviceName = deviceName,
         ) { result ->
-            onResult(
-                when (result) {
-                    is AuthGatewayResult.Success ->
-                        if (tokenStore.save(result.value.token)) {
-                            tokenStore.accountId = result.value.user.id
-                            AuthRepository.SignInResult.Success
-                        } else {
-                            // Do not leave a previous account's token active after a failed save.
-                            tokenStore.clear()
-                            AuthRepository.SignInResult.Failure(AuthRepository.FailureReason.UNKNOWN)
-                        }
-
-                    is AuthGatewayResult.Failure ->
-                        AuthRepository.SignInResult.Failure(result.toSignInFailureReason())
-                },
-            )
+            onResult(startSession(result))
         }
     }
+
+    override fun signInWithProvider(
+        provider: SocialProvider,
+        providerToken: String,
+        onResult: (AuthRepository.SignInResult) -> Unit,
+    ) {
+        gateway.socialLogin(provider, providerToken, deviceName) { result ->
+            onResult(startSession(result))
+        }
+    }
+
+    private fun startSession(result: AuthGatewayResult<AuthSession>): AuthRepository.SignInResult =
+        when (result) {
+            is AuthGatewayResult.Success ->
+                if (tokenStore.save(result.value.token)) {
+                    tokenStore.accountId = result.value.user.id
+                    AuthRepository.SignInResult.Success
+                } else {
+                    // Do not leave a previous account's token active after a failed save.
+                    tokenStore.clear()
+                    AuthRepository.SignInResult.Failure(AuthRepository.FailureReason.UNKNOWN)
+                }
+
+            is AuthGatewayResult.Failure ->
+                AuthRepository.SignInResult.Failure(result.toSignInFailureReason())
+        }
 
     override fun registerAccount(
         request: RegistrationRequest,
@@ -120,6 +133,7 @@ class BackendAuthRepository(
     private fun AuthGatewayResult.Failure.toSignInFailureReason(): AuthRepository.FailureReason =
         when {
             isNetworkError -> AuthRepository.FailureReason.NETWORK
+            errorCode == ERROR_INVALID_SOCIAL_TOKEN -> AuthRepository.FailureReason.INVALID_SOCIAL_TOKEN
             errorCode == ERROR_INVALID_CREDENTIALS || httpStatus == HTTP_UNAUTHORIZED ->
                 AuthRepository.FailureReason.INVALID_CREDENTIALS
             errorCode == ERROR_TOO_MANY_REQUESTS || httpStatus == HTTP_TOO_MANY_REQUESTS ->
@@ -164,6 +178,7 @@ class BackendAuthRepository(
 
     private companion object {
         const val ERROR_INVALID_CREDENTIALS = "INVALID_CREDENTIALS"
+        const val ERROR_INVALID_SOCIAL_TOKEN = "INVALID_SOCIAL_TOKEN"
         const val ERROR_UNAUTHENTICATED = "UNAUTHENTICATED"
         const val ERROR_EMAIL_ALREADY_USED = "EMAIL_ALREADY_USED"
         const val ERROR_USERNAME_ALREADY_USED = "USERNAME_ALREADY_USED"

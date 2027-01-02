@@ -139,6 +139,34 @@ class BackendAuthRepositoryTest {
         assertNull(tokenStore.token)
     }
 
+    @Test
+    fun `social login persists the session for an account without personal details`() {
+        val facebookUser = user.copy(id = 9L, birthDate = null, phoneNumber = null, email = null)
+        gateway.loginResult = AuthGatewayResult.Success(AuthSession("social-token", facebookUser))
+
+        var result: AuthRepository.SignInResult? = null
+        repository.signInWithProvider(SocialProvider.FACEBOOK, "facebook-token") { result = it }
+
+        assertEquals(AuthRepository.SignInResult.Success, result)
+        assertEquals("social-token", tokenStore.token)
+        assertEquals(9L, tokenStore.accountId)
+        assertEquals(SocialProvider.FACEBOOK to "facebook-token", gateway.lastSocialLogin)
+    }
+
+    @Test
+    fun `rejected provider token is not reported as a wrong password`() {
+        gateway.loginResult = AuthGatewayResult.Failure(errorCode = "INVALID_SOCIAL_TOKEN", httpStatus = 401)
+
+        var result: AuthRepository.SignInResult? = null
+        repository.signInWithProvider(SocialProvider.GOOGLE, "expired") { result = it }
+
+        assertEquals(
+            AuthRepository.SignInResult.Failure(AuthRepository.FailureReason.INVALID_SOCIAL_TOKEN),
+            result,
+        )
+        assertNull(tokenStore.token)
+    }
+
     private fun validRegistrationRequest(): RegistrationRequest =
         RegistrationRequest(
             fullName = "Nguyen Van An",

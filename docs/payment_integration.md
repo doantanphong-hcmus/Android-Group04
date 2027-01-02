@@ -50,6 +50,10 @@ the API: the app only sends what to buy or which listed top-up amount to use.
 - One `request_id` (UUID) is generated per purchase and kept in `SavedStateHandle`. An uncertain failure (network
   or 5xx) offers a retry with the same `request_id`, so the server charges at most once. The ID is cleared after a
   definite answer.
+- A promo code can be entered for books. Applying it sends `promo_code` with the quote, and the purchase sends the
+  applied code. Confirming with a typed but unapplied code checks it first. When the server rejects a code, the book is
+  priced again without it and nothing is bought until the reader confirms. An uncertain purchase keeps its code for
+  the retry. The gateway rejects a quote that ignores the code it was sent.
 - The gateway accepts a purchase response only when it is `paid` and matches the requested product.
 - `BOOK_ALREADY_OWNED` links to owned books. After success the wallet is reloaded and the book can be opened.
 - A paid purchase can be exported as an invoice: local HTML in a WebView with JavaScript, file access, and network

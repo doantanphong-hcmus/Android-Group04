@@ -183,6 +183,72 @@ class PaymentViewModelTest {
         assertEquals(1, repository.requestIds.distinct().size)
     }
 
+    @Test fun `confirming checks a typed code first and buys only at the price shown with it`() {
+        val repository = FakePaymentRepository()
+        val model = PaymentViewModel(repository, SavedStateHandle())
+        model.start("quote", PaymentSelection(bookId = 12), null)
+        model.discountCode = " DOCGIAMOI "
+        model.purchase()
+        assertEquals(0, repository.creates)
+        assertEquals(listOf(null, "DOCGIAMOI"), repository.quoteCodes)
+        model.purchase()
+        assertEquals(listOf<String?>("DOCGIAMOI"), repository.purchaseCodes)
+    }
+
+    @Test fun `a code rejected while buying prices the book again and never buys without asking`() {
+        val repository = FakePaymentRepository()
+        val model = PaymentViewModel(repository, SavedStateHandle())
+        model.start("quote", PaymentSelection(bookId = 12), null)
+        model.discountCode = "DOCGIAMOI"
+        model.applyDiscountCode()
+        model.purchase()
+        repository.promoError = PaymentResult.Failure("PROMO_CODE_EXPIRED")
+        repository.createDone?.invoke(PaymentResult.Failure("PROMO_CODE_EXPIRED"))
+        assertEquals(null, model.appliedCode)
+        assertEquals(listOf(null, "DOCGIAMOI", null), repository.quoteCodes)
+        assertEquals(
+            "PROMO_CODE_EXPIRED",
+            model.state.value.promoError
+                ?.code,
+        )
+        assertFalse(model.state.value.isLoading)
+        model.purchase()
+        assertEquals(1, repository.creates)
+        model.discountCode = ""
+        model.purchase()
+        assertEquals(listOf("DOCGIAMOI", null), repository.purchaseCodes)
+        assertEquals(2, repository.requestIds.distinct().size)
+    }
+
+    @Test fun `an uncertain purchase is retried with its code even after the code expires`() {
+        val repository = FakePaymentRepository()
+        val saved = SavedStateHandle()
+        val model = PaymentViewModel(repository, saved)
+        model.start("quote", PaymentSelection(bookId = 12), null)
+        model.discountCode = "DOCGIAMOI"
+        model.applyDiscountCode()
+        model.purchase()
+        repository.createDone?.invoke(PaymentResult.Failure("NETWORK"))
+        repository.promoError = PaymentResult.Failure("PROMO_CODE_EXPIRED")
+        val restored = PaymentViewModel(repository, saved)
+        restored.start("quote", PaymentSelection(bookId = 12), null)
+        restored.purchase()
+        assertEquals(listOf<String?>("DOCGIAMOI", "DOCGIAMOI"), repository.purchaseCodes)
+        assertEquals(1, repository.requestIds.distinct().size)
+    }
+
+    @Test fun `removing a code goes back to the price without it`() {
+        val repository = FakePaymentRepository()
+        val model = PaymentViewModel(repository, SavedStateHandle())
+        model.start("quote", PaymentSelection(bookId = 12), null)
+        model.discountCode = "DOCGIAMOI"
+        model.applyDiscountCode()
+        model.removeDiscountCode()
+        assertEquals("", model.discountCode)
+        model.purchase()
+        assertEquals(listOf<String?>(null), repository.purchaseCodes)
+    }
+
     @Test fun `duplicate purchase taps create one order and persist its reference`() {
         val repository = FakePaymentRepository()
         val saved = SavedStateHandle()

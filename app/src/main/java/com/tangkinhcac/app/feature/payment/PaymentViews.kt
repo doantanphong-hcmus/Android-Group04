@@ -130,6 +130,12 @@ internal fun Context.paymentError(error: PaymentResult.Failure): String {
                 "CHECKOUT_DISABLED" -> R.string.payment_error_disabled
                 "BOOK_ALREADY_OWNED" -> R.string.payment_error_owned
                 "BOOK_NOT_PURCHASABLE" -> R.string.payment_error_not_for_sale
+                "PROMO_CODE_INVALID" -> R.string.payment_error_promo_invalid
+                "PROMO_CODE_EXPIRED" -> R.string.payment_error_promo_expired
+                "PROMO_CODE_NOT_APPLICABLE" -> R.string.payment_error_promo_not_applicable
+                "PROMO_CODE_ALREADY_USED" -> R.string.payment_error_promo_already_used
+                "PROMO_CODE_NOT_ELIGIBLE" -> R.string.payment_error_promo_not_eligible
+                "PROMO_CODE_USED_UP" -> R.string.payment_error_promo_used_up
                 "ORDER_NOT_CANCELLABLE" -> R.string.payment_error_cancel
                 "TOO_MANY_PENDING_ORDERS" -> R.string.payment_error_pending_limit
                 "TOO_MANY_REQUESTS" -> R.string.payment_error_rate

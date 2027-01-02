@@ -22,6 +22,7 @@ data class PaymentState(
     val isLoading: Boolean = false,
     val error: PaymentResult.Failure? = null,
     val quote: PaymentQuote? = null,
+    val promoError: PaymentResult.Failure? = null,
     val order: PaymentOrder? = null,
     val packages: List<VipPackage> = emptyList(),
     val membership: Membership? = null,
@@ -48,6 +49,18 @@ class PaymentViewModel(
     val state = _state.asStateFlow()
     private var mode = ""
     val currentMode: String get() = mode
+    var discountCode: String
+        get() = savedState.get<String>("payment_discount_code").orEmpty()
+        set(value) {
+            savedState["payment_discount_code"] = value
+        }
+
+    /** The code behind the price on screen; purchases send this one, not the text still being typed. */
+    var appliedCode: String?
+        get() = savedState["payment_applied_code"]
+        private set(value) {
+            savedState["payment_applied_code"] = value
+        }
     private var selection: PaymentSelection? = null
     private var cleared = false
     private var retryAt = 0L
@@ -98,11 +111,7 @@ class PaymentViewModel(
         val page = if (more) _state.value.page + 1 else 1
         when (mode) {
             "wallet" -> repository.wallet { result -> finish(result) { copy(wallet = it) } }
-            "quote" ->
-                repository.quote(requireNotNull(selection), null) { result ->
-                    finish(result) { copy(quote = it) }
-                    if (result is PaymentResult.Success) loadWallet()
-                }
+            "quote" -> loadQuote(appliedCode)
             "vip" ->
                 repository.membership { result ->
                     if (cleared) return@membership
@@ -144,6 +153,41 @@ class PaymentViewModel(
         }
     }
 
+    fun applyDiscountCode() {
+        val code = discountCode.trim()
+        if (code.isNotEmpty() && begin()) loadQuote(code)
+    }
+
+    fun removeDiscountCode() {
+        if (!begin()) return
+        discountCode = ""
+        loadQuote(null)
+    }
+
+    private fun loadQuote(code: String?) {
+        repository.quote(requireNotNull(selection), code) { result ->
+            if (cleared) return@quote
+            if (result is PaymentResult.Failure && result.code.startsWith("PROMO_CODE_")) {
+                rejectCode(result)
+                return@quote
+            }
+            if (result is PaymentResult.Success) appliedCode = code
+            finish(result) { copy(quote = it) }
+            if (result is PaymentResult.Success) loadWallet()
+        }
+    }
+
+    private fun rejectCode(error: PaymentResult.Failure) {
+        // An uncertain purchase must be retried with the code it was sent with.
+        if (appliedCode == null || _state.value.creationUncertain) {
+            _state.value = _state.value.copy(isLoading = false, promoError = error)
+            return
+        }
+        appliedCode = null
+        _state.value = _state.value.copy(quote = null, promoError = error)
+        loadQuote(null)
+    }
+
     fun loadWallet() {
         val request = ++walletRequest
         _state.value = _state.value.copy(walletLoading = true)
@@ -163,19 +207,28 @@ class PaymentViewModel(
                 ?.product
                 ?.selection ?: return
         if (_state.value.quote == null && savedState.get<String>("payment_purchase_request_id") == null) return
+        // A typed but unchecked code is checked first, so nobody pays full price by forgetting to apply it.
+        if (!_state.value.creationUncertain && appliedCode == null && discountCode.isNotBlank()) {
+            applyDiscountCode()
+            return
+        }
         if (_state.value.order != null || savedState.get<String>("payment_reference") != null || !begin()) return
         val requestId =
             savedState.get<String>("payment_purchase_request_id") ?: UUID.randomUUID().toString().also {
                 savedState["payment_purchase_request_id"] = it
             }
         savedState["payment_create_uncertain"] = true
-        repository.purchase(product, null, requestId) { result ->
+        repository.purchase(product, appliedCode, requestId) { result ->
             if (cleared) return@purchase
             val uncertain = isUncertain(result)
             savedState["payment_create_uncertain"] = uncertain
             if (!uncertain) savedState["payment_purchase_request_id"] = null
             _state.value = _state.value.copy(creationUncertain = uncertain)
-            acceptOrder(result)
+            if (result is PaymentResult.Failure && result.code.startsWith("PROMO_CODE_")) {
+                rejectCode(result)
+            } else {
+                acceptOrder(result)
+            }
         }
     }
 
@@ -239,7 +292,7 @@ class PaymentViewModel(
 
     private fun begin(): Boolean {
         if (cleared || _state.value.isLoading || System.currentTimeMillis() < retryAt) return false
-        _state.value = _state.value.copy(isLoading = true, error = null)
+        _state.value = _state.value.copy(isLoading = true, error = null, promoError = null)
         return true
     }
 

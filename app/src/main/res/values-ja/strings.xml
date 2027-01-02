@@ -587,8 +587,17 @@
     <string name="payment_purchase_success_hint">書籍をコレクションに追加しました。</string>
     <string name="payment_price_label">定価</string>
     <string name="payment_discount_label">割引</string>
+    <string name="payment_discount_code_hint">割引コードを入力</string>
+    <string name="payment_discount_rejected">%1$s上記の価格で購入する場合は、コードを消してください。</string>
     <string name="payment_discount_vip">VIP割引 %1$d%%</string>
     <string name="payment_discount_promo">コード %1$s %2$d%%</string>
+    <string name="payment_discount_remove">コードを外す</string>
+    <string name="payment_error_promo_invalid">割引コードが正しくないか、まだ利用できません。</string>
+    <string name="payment_error_promo_expired">割引コードの有効期限が切れています。</string>
+    <string name="payment_error_promo_not_applicable">このコードは購入中の本には使えません。</string>
+    <string name="payment_error_promo_already_used">このコードはすでに使用済みです。</string>
+    <string name="payment_error_promo_not_eligible">このコードは本を購入したことがない方専用です。</string>
+    <string name="payment_error_promo_used_up">割引コードの利用回数が上限に達しました。</string>
     <string name="payment_total_label">お支払い</string>
     <string name="payment_balance_label">現在の残高</string>
     <string name="payment_balance_after">お支払い後の残高</string>

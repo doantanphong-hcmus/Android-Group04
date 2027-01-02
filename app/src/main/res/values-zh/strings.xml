@@ -587,8 +587,17 @@
     <string name="payment_purchase_success_hint">书籍已加入您的收藏书架。</string>
     <string name="payment_price_label">原价</string>
     <string name="payment_discount_label">优惠</string>
+    <string name="payment_discount_code_hint">输入优惠码</string>
+    <string name="payment_discount_rejected">%1$s如仍想按上述价格购买，请清除优惠码。</string>
     <string name="payment_discount_vip">VIP 优惠 %1$d%%</string>
     <string name="payment_discount_promo">优惠码 %1$s %2$d%%</string>
+    <string name="payment_discount_remove">移除</string>
+    <string name="payment_error_promo_invalid">优惠码不正确或尚未生效。</string>
+    <string name="payment_error_promo_expired">优惠码已过期。</string>
+    <string name="payment_error_promo_not_applicable">此优惠码不适用于您要购买的书。</string>
+    <string name="payment_error_promo_already_used">您已使用过此优惠码。</string>
+    <string name="payment_error_promo_not_eligible">此优惠码仅限从未购买过书籍的读者使用。</string>
+    <string name="payment_error_promo_used_up">优惠码已被用完。</string>
     <string name="payment_total_label">支付金额</string>
     <string name="payment_balance_label">当前余额</string>
     <string name="payment_balance_after">支付后余额</string>

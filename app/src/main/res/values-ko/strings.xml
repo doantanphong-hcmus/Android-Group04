@@ -587,8 +587,17 @@
     <string name="payment_purchase_success_hint">도서가 컬렉션에 추가되었습니다.</string>
     <string name="payment_price_label">정가</string>
     <string name="payment_discount_label">할인</string>
+    <string name="payment_discount_code_hint">할인 코드 입력</string>
+    <string name="payment_discount_rejected">%1$s 위 가격으로 구매하려면 코드를 지워 주세요.</string>
     <string name="payment_discount_vip">VIP 할인 %1$d%%</string>
     <string name="payment_discount_promo">코드 %1$s %2$d%%</string>
+    <string name="payment_discount_remove">코드 제거</string>
+    <string name="payment_error_promo_invalid">할인 코드가 올바르지 않거나 아직 사용할 수 없습니다.</string>
+    <string name="payment_error_promo_expired">할인 코드가 만료되었습니다.</string>
+    <string name="payment_error_promo_not_applicable">구매하려는 책에는 이 코드를 사용할 수 없습니다.</string>
+    <string name="payment_error_promo_already_used">이미 사용한 코드입니다.</string>
+    <string name="payment_error_promo_not_eligible">책을 구매한 적이 없는 분만 사용할 수 있는 코드입니다.</string>
+    <string name="payment_error_promo_used_up">할인 코드의 사용 횟수가 모두 소진되었습니다.</string>
     <string name="payment_total_label">결제 금액</string>
     <string name="payment_balance_label">현재 잔액</string>
     <string name="payment_balance_after">결제 후 잔액</string>

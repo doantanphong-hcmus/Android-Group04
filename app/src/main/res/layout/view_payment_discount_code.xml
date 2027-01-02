@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="12dp"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:baselineAligned="false"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <EditText
+            android:id="@+id/payment_discount_code"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_book_review_input"
+            android:drawableStart="@drawable/ic_promotion"
+            android:drawablePadding="10dp"
+            android:hint="@string/payment_discount_code_hint"
+            android:imeOptions="actionDone"
+            android:importantForAutofill="no"
+            android:inputType="textCapCharacters|textNoSuggestions"
+            android:maxLength="32"
+            android:minHeight="52dp"
+            android:paddingHorizontal="14dp"
+            android:textColor="@color/profile_text"
+            android:textColorHint="@color/profile_muted"
+            android:textSize="16sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/payment_discount_apply"
+            style="@style/Widget.TangKinhCac.Action.Outline"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="52dp"
+            android:text="@string/profile_ap_dung" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/payment_discount_message"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:accessibilityLiveRegion="polite"
+        android:paddingVertical="6dp"
+        android:textColor="@color/profile_accent"
+        android:textSize="14sp"
+        android:visibility="gone" />
+</LinearLayout>

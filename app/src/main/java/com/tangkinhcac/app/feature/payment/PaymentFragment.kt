@@ -9,6 +9,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
+import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -16,6 +17,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
+import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -382,6 +384,7 @@ class PaymentFragment : BottomSheetDialogFragment() {
             )
             card.addView(context.paymentText(getString(R.string.payment_no_auto_renew)).apply { textSize = 13f })
         }
+        if (quote.product.type == "book") addDiscountCode(body, state)
         val wallet = state.wallet
         wallet?.let {
             body.paymentLine(getString(R.string.payment_balance_label), vnd(it.balanceVnd))
@@ -404,6 +407,40 @@ class PaymentFragment : BottomSheetDialogFragment() {
             alpha = if (isEnabled) 1f else 0.45f
         }
         body.addView(actions)
+    }
+
+    private fun addDiscountCode(
+        body: LinearLayout,
+        state: PaymentState,
+    ) {
+        val row = layoutInflater.inflate(R.layout.view_payment_discount_code, body, false)
+        val input = row.findViewById<EditText>(R.id.payment_discount_code)
+        val apply = row.findViewById<Button>(R.id.payment_discount_apply)
+        val message = row.findViewById<TextView>(R.id.payment_discount_message)
+        input.doAfterTextChanged {
+            viewModel.discountCode = it.toString()
+            apply.isEnabled = !it.isNullOrBlank() && !state.isLoading
+            apply.alpha = if (apply.isEnabled) 1f else 0.45f
+            message.isVisible = false
+        }
+        // Every state change rebuilds this screen, so the typed code is put back here.
+        input.setText(viewModel.discountCode)
+        input.setOnEditorActionListener { _, _, _ ->
+            if (apply.isEnabled) apply.performClick()
+            false
+        }
+        val applied = viewModel.appliedCode != null
+        input.isEnabled = !applied
+        if (applied) apply.setText(R.string.payment_discount_remove)
+        apply.setOnClickListener {
+            if (applied) viewModel.removeDiscountCode() else viewModel.applyDiscountCode()
+        }
+        state.promoError?.let {
+            val reason = requireContext().paymentError(it.copy(requestId = null))
+            message.text = getString(R.string.payment_discount_rejected, reason)
+            message.isVisible = true
+        }
+        body.addView(row)
     }
 
     private fun renderVip(

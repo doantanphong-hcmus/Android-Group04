@@ -14,7 +14,6 @@ import com.tangkinhcac.app.data.model.CommunityPostInput
 import com.tangkinhcac.app.data.model.CommunityProfile
 import com.tangkinhcac.app.data.model.CommunityTopic
 import com.tangkinhcac.app.data.model.CommunityUpload
-import com.tangkinhcac.app.data.repository.CommunityError
 import com.tangkinhcac.app.data.repository.CommunityFeed
 import com.tangkinhcac.app.data.repository.CommunityReaction
 import com.tangkinhcac.app.data.repository.CommunityResult
@@ -26,9 +25,6 @@ import okhttp3.MultipartBody
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
-import retrofit2.Call
-import retrofit2.Callback
-import retrofit2.Response
 import retrofit2.Retrofit
 import java.io.ByteArrayOutputStream
 import java.io.IOException
@@ -37,9 +33,10 @@ import java.util.Locale
 internal class RetrofitCommunityGateway(
     retrofit: Retrofit,
     client: OkHttpClient,
-    private val tokenStore: AuthTokenStore,
+    tokenStore: AuthTokenStore,
     private val gson: Gson,
-) : CommunityGateway {
+) : CommunityCalls(tokenStore, gson),
+    CommunityGateway {
     private val api = retrofit.create(CommunityApi::class.java)
     private val origin = retrofit.baseUrl()
 
@@ -224,95 +221,6 @@ internal class RetrofitCommunityGateway(
                 output.toByteArray()
             }
         }
-
-    private fun <T, R> Call<T>.mapped(
-        done: (CommunityResult<R>) -> Unit,
-        map: (T) -> R,
-    ) {
-        enqueue(
-            object : Callback<T> {
-                override fun onResponse(
-                    call: Call<T>,
-                    response: Response<T>,
-                ) {
-                    if (!response.isSuccessful) {
-                        done(failure(response))
-                        return
-                    }
-                    val result =
-                        try {
-                            CommunityResult.Success(map(requireNotNull(response.body())))
-                        } catch (_: RuntimeException) {
-                            CommunityResult.Failure(CommunityError.SERVER)
-                        }
-                    done(result)
-                }
-
-                override fun onFailure(
-                    call: Call<T>,
-                    error: Throwable,
-                ) {
-                    done(
-                        CommunityResult.Failure(
-                            if (error is IOException) CommunityError.NETWORK else CommunityError.SERVER,
-                        ),
-                    )
-                }
-            },
-        )
-    }
-
-    private fun Call<Unit>.empty(done: (CommunityResult<Unit>) -> Unit) {
-        enqueue(
-            object : Callback<Unit> {
-                override fun onResponse(
-                    call: Call<Unit>,
-                    response: Response<Unit>,
-                ) {
-                    done(if (response.isSuccessful) CommunityResult.Success(Unit) else failure(response))
-                }
-
-                override fun onFailure(
-                    call: Call<Unit>,
-                    error: Throwable,
-                ) {
-                    done(
-                        CommunityResult.Failure(
-                            if (error is IOException) CommunityError.NETWORK else CommunityError.SERVER,
-                        ),
-                    )
-                }
-            },
-        )
-    }
-
-    private fun failure(response: Response<*>): CommunityResult.Failure {
-        val error =
-            response.errorBody()?.use { body ->
-                runCatching {
-                    gson
-                        .fromJson(
-                            body.charStream(),
-                            JsonObject::class.java,
-                        )?.getAsJsonObject("error")
-                }.getOrNull()
-            }
-        if (response.code() == 401) tokenStore.clear()
-        return CommunityResult.Failure(
-            reason =
-                when (response.code()) {
-                    401 -> CommunityError.SIGN_IN
-                    403 -> CommunityError.FORBIDDEN
-                    404 -> CommunityError.NOT_FOUND
-                    409 -> CommunityError.CONFLICT
-                    422 -> CommunityError.VALIDATION
-                    429 -> CommunityError.RATE_LIMIT
-                    else -> CommunityError.SERVER
-                },
-            fields = runCatching { error?.getAsJsonObject("fields")?.keySet().orEmpty() }.getOrDefault(emptySet()),
-            retryAfterSeconds = response.headers()["Retry-After"]?.toLongOrNull()?.coerceAtLeast(1) ?: 60,
-        )
-    }
 
     companion object {
         private const val MAX_IMAGE_BYTES = 8 * 1024 * 1024

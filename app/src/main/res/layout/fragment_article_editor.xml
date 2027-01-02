@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/article_editor_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -28,7 +29,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:ellipsize="end"
-            android:maxLines="1"
+            android:maxLines="2"
             android:textColor="@color/library_text_secondary"
             android:textSize="13sp" />
 
@@ -88,6 +89,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
+                android:gravity="center_vertical"
                 android:orientation="horizontal">
 
                 <TextView
@@ -113,6 +115,24 @@
                     android:text="@string/article_editor_remove_cover"
                     android:textColor="@color/library_text_secondary"
                     android:textSize="14sp" />
+
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:layout_weight="1" />
+
+                <TextView
+                    android:id="@+id/article_editor_audience"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_library_chip"
+                    android:drawablePadding="6dp"
+                    android:gravity="center_vertical"
+                    android:minHeight="48dp"
+                    android:textColor="@color/library_text_primary"
+                    android:textSize="13sp"
+                    app:drawableTint="@color/library_text_primary" />
             </LinearLayout>
 
             <EditText
@@ -164,7 +184,7 @@
                 android:hint="@string/article_editor_body_hint"
                 android:importantForAutofill="no"
                 android:inputType="textCapSentences|textMultiLine"
-                android:lineSpacingMultiplier="1.45"
+                android:lineSpacingExtra="9sp"
                 android:minHeight="320dp"
                 android:textColor="@color/library_text_primary"
                 android:textColorHint="@color/library_text_secondary"

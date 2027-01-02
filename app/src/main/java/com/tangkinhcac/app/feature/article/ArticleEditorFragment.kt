@@ -37,8 +37,8 @@ import androidx.navigation.NavOptions
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.tangkinhcac.app.R
-import com.tangkinhcac.app.TangKinhCacApplication
 import com.tangkinhcac.app.feature.community.communityConfirm
+import com.tangkinhcac.app.feature.community.communityRecover
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -47,11 +47,10 @@ import java.io.IOException
 import java.util.Date
 
 class ArticleEditorFragment : Fragment(R.layout.fragment_article_editor) {
+    /** The published article to change, null to write a new one. */
+    private val articleId get() = arguments?.getLong(ArticleReaderFragment.ARG_ARTICLE_ID)?.takeIf { it > 0 }
     private val viewModel: ArticleEditorViewModel by viewModels {
-        ArticleEditorViewModel.factory(
-            articleRepository,
-            (requireActivity().application as TangKinhCacApplication).authRepository,
-        )
+        ArticleEditorViewModel.factory(articleRepository, articleId)
     }
     private val pickCover =
         registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
@@ -77,6 +76,7 @@ class ArticleEditorFragment : Fragment(R.layout.fragment_article_editor) {
     // shortcut: thumbnails decode on the main thread once per picture; move to a background loader if bodies get many.
     private val thumbnails = mutableMapOf<String, Bitmap?>()
     private var shownCover: String? = null
+    private var filled = false
     private lateinit var body: EditText
 
     override fun onViewCreated(
@@ -85,6 +85,7 @@ class ArticleEditorFragment : Fragment(R.layout.fragment_article_editor) {
     ) {
         super.onViewCreated(view, savedInstanceState)
         shownCover = null
+        filled = false
         // The toolbar must stay above the keyboard, which applySystemBarPadding does not account for.
         ViewCompat.setOnApplyWindowInsetsListener(view) { target, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -95,11 +96,7 @@ class ArticleEditorFragment : Fragment(R.layout.fragment_article_editor) {
         val title = view.findViewById<EditText>(R.id.article_editor_title)
         val subtitle = view.findViewById<EditText>(R.id.article_editor_subtitle)
         body = view.findViewById(R.id.article_editor_body)
-        val draft = viewModel.state.value.draft
-        title.setText(draft.title)
-        subtitle.setText(draft.subtitle)
-        body.setText(draft.body)
-        style(body.text)
+        fill(view, viewModel.state.value)
         title.doAfterTextChanged { viewModel.title(it.toString()) }
         subtitle.doAfterTextChanged { viewModel.subtitle(it.toString()) }
         body.doAfterTextChanged {
@@ -109,9 +106,10 @@ class ArticleEditorFragment : Fragment(R.layout.fragment_article_editor) {
 
         view.findViewById<View>(R.id.article_editor_back).setOnClickListener { leave() }
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner) { leave() }
-        view.findViewById<View>(R.id.article_editor_publish).setOnClickListener {
-            viewModel.publish(getString(R.string.article_default_author))
+        view.findViewById<View>(R.id.article_editor_status).setOnClickListener {
+            communityRecover(viewModel.state.value.loadFailure, viewModel::retryLoad)
         }
+        view.findViewById<View>(R.id.article_editor_publish).setOnClickListener { viewModel.publish() }
         view.findViewById<View>(R.id.article_editor_discard).setOnClickListener {
             communityConfirm(R.string.article_editor_discard_confirm) {
                 viewModel.discard()
@@ -122,11 +120,33 @@ class ArticleEditorFragment : Fragment(R.layout.fragment_article_editor) {
         }
         view.findViewById<View>(R.id.article_editor_add_cover).setOnClickListener { pickCover.launch("image/*") }
         view.findViewById<View>(R.id.article_editor_remove_cover).setOnClickListener { viewModel.cover(null) }
+        view.findViewById<View>(R.id.article_editor_audience).setOnClickListener {
+            showArticleAudience(viewModel.state.value.draft.isPrivate, viewModel::setPrivate)
+        }
         bindToolbar(view)
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.state.collect(::render)
+            }
+        }
+    }
+
+    // shortcut: edits to a published article live in memory only, store them if losing them to a killed app matters.
+    private fun fill(
+        view: View,
+        state: ArticleEditorUiState,
+    ) {
+        if (filled || !state.ready) return
+        filled = true
+        view.findViewById<EditText>(R.id.article_editor_title).setText(state.draft.title)
+        view.findViewById<EditText>(R.id.article_editor_subtitle).setText(state.draft.subtitle)
+        body.setText(state.draft.body)
+        style(body.text)
+        state.original?.images?.forEach { (name, url) ->
+            viewLifecycleOwner.lifecycleScope.launch {
+                thumbnails[name] = loadPicture(url) ?: return@launch
+                style(body.text)
             }
         }
     }
@@ -137,13 +157,28 @@ class ArticleEditorFragment : Fragment(R.layout.fragment_article_editor) {
             findNavController().navigate(
                 R.id.articleReaderFragment,
                 bundleOf(ArticleReaderFragment.ARG_ARTICLE_ID to id),
-                NavOptions.Builder().setPopUpTo(R.id.articleEditorFragment, true).build(),
+                // After an edit the reader below still shows the old text, so it goes too.
+                NavOptions
+                    .Builder()
+                    .setPopUpTo(if (articleId == null) R.id.articleEditorFragment else R.id.articleReaderFragment, true)
+                    .build(),
             )
             return
         }
+        fill(view, state)
         val draft = state.draft
-        view.findViewById<TextView>(R.id.article_editor_status).text =
-            if (draft.savedAt > 0) {
+        val status = view.findViewById<TextView>(R.id.article_editor_status)
+        status.isClickable = state.loadFailure != null
+        status.text =
+            if (state.loadFailure != null) {
+                articleErrorText(state.loadFailure)
+            } else if (!state.ready) {
+                getString(R.string.social_loading)
+            } else if (state.publishing) {
+                getString(if (state.editing) R.string.article_editor_saving else R.string.article_editor_publishing)
+            } else if (state.editing) {
+                getString(R.string.article_editor_editing)
+            } else if (draft.savedAt > 0) {
                 getString(
                     R.string.article_editor_saved,
                     DateFormat.getTimeFormat(requireContext()).format(Date(draft.savedAt)),
@@ -151,15 +186,38 @@ class ArticleEditorFragment : Fragment(R.layout.fragment_article_editor) {
             } else {
                 getString(R.string.article_editor_new)
             }
-        view.findViewById<View>(R.id.article_editor_discard).isVisible = !draft.isEmpty
+        listOf(
+            R.id.article_editor_title,
+            R.id.article_editor_subtitle,
+            R.id.article_editor_body,
+            R.id.article_editor_add_cover,
+            R.id.article_editor_remove_cover,
+            R.id.article_editor_discard,
+            R.id.article_editor_audience,
+        ).forEach { view.findViewById<View>(it).isEnabled = state.ready && !state.publishing }
+        view.findViewById<TextView>(R.id.article_editor_publish).apply {
+            setText(if (state.editing) R.string.article_editor_save else R.string.article_editor_publish)
+            isEnabled = !state.publishing && (!state.editing || state.changed)
+            alpha = if (isEnabled) 1f else 0.4f
+        }
+        view.findViewById<TextView>(R.id.article_editor_audience).apply {
+            // A published article changes it from its own page, without saving the text again.
+            isVisible = !state.editing
+            showAudience(draft.isPrivate)
+        }
+        view.findViewById<View>(R.id.article_editor_discard).isVisible = !state.editing && !draft.isEmpty
         view.findViewById<View>(R.id.article_editor_remove_cover).isVisible = draft.coverFile != null
         view.findViewById<TextView>(R.id.article_editor_add_cover).isVisible = draft.coverFile == null
         if (shownCover != draft.coverFile || draft.coverFile == null) {
             shownCover = draft.coverFile
             val cover = view.findViewById<ImageView>(R.id.article_editor_cover)
-            val bitmap = draft.coverFile?.let { articleRepository.bitmap(requireContext(), it, COVER_MAX_SIDE) }
-            cover.setImageBitmap(bitmap)
-            cover.isVisible = bitmap != null
+            val published = state.pictures[draft.coverFile]
+            showPicture(cover, published)
+            if (published == null) {
+                val bitmap = draft.coverFile?.let { articleRepository.bitmap(it, COVER_MAX_SIDE) }
+                cover.setImageBitmap(bitmap)
+                cover.isVisible = bitmap != null
+            }
         }
         state.error?.let { error ->
             val message =
@@ -168,16 +226,29 @@ class ArticleEditorFragment : Fragment(R.layout.fragment_article_editor) {
                         getString(R.string.article_editor_error_title, ArticleEditorViewModel.MIN_TITLE_LENGTH)
                     ArticleEditorUiState.Error.BODY_TOO_SHORT ->
                         getString(R.string.article_editor_error_body, ArticleEditorViewModel.MIN_BODY_WORDS)
+                    ArticleEditorUiState.Error.BODY_TOO_LONG ->
+                        getString(R.string.article_editor_error_body_long, ArticleEditorViewModel.MAX_BODY_LENGTH)
+                    ArticleEditorUiState.Error.TOO_MANY_IMAGES ->
+                        getString(R.string.article_editor_error_image_count, ArticleEditorViewModel.MAX_BODY_IMAGES)
                     ArticleEditorUiState.Error.IMAGE -> getString(R.string.article_editor_error_image)
                 }
             Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show()
             viewModel.clearError()
         }
+        state.notice?.let {
+            viewModel.clearError()
+            showArticleFailure(it)
+        }
     }
 
     private fun leave() {
-        // Every keystroke is already saved, so leaving never loses text.
-        if (!viewModel.state.value.draft.isEmpty) {
+        val state = viewModel.state.value
+        if (state.changed) {
+            communityConfirm(R.string.article_editor_leave_confirm) { findNavController().navigateUp() }
+            return
+        }
+        // Every keystroke of a new article is already saved, so leaving never loses text.
+        if (!state.editing && !state.draft.isEmpty) {
             Toast.makeText(requireContext(), R.string.article_editor_kept, Toast.LENGTH_SHORT).show()
         }
         findNavController().navigateUp()
@@ -207,6 +278,7 @@ class ArticleEditorFragment : Fragment(R.layout.fragment_article_editor) {
     }
 
     private fun edit(change: (String, Int, Int) -> MarkupEdit) {
+        if (viewModel.state.value.publishing || !viewModel.state.value.ready) return
         body.requestFocus()
         val text = body.text.toString()
         val start = body.selectionStart.coerceIn(0, text.length)
@@ -349,7 +421,7 @@ class ArticleEditorFragment : Fragment(R.layout.fragment_article_editor) {
 
     private fun thumbnail(name: String): BitmapDrawable? {
         val bitmap =
-            thumbnails.getOrPut(name) { articleRepository.bitmap(requireContext(), name, THUMBNAIL_SIDE) }
+            thumbnails.getOrPut(name) { articleRepository.bitmap(name, THUMBNAIL_SIDE) }
                 ?: return null
         val width = (THUMBNAIL_WIDTH_DP * resources.displayMetrics.density).toInt()
         return bitmap.toDrawable(resources).apply {

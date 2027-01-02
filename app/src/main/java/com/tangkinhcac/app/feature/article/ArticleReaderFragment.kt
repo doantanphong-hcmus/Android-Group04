@@ -24,6 +24,7 @@ import android.widget.Toast
 import androidx.activity.addCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
+import androidx.core.os.bundleOf
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -44,17 +45,26 @@ import com.tangkinhcac.app.R
 import com.tangkinhcac.app.data.model.Article
 import com.tangkinhcac.app.data.model.ArticleComment
 import com.tangkinhcac.app.data.model.CommentReportReason
-import kotlinx.coroutines.Dispatchers
+import com.tangkinhcac.app.data.repository.CommunityError
+import com.tangkinhcac.app.feature.community.communityApp
+import com.tangkinhcac.app.feature.community.communityRecover
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.text.NumberFormat
 
 class ArticleReaderFragment : Fragment(R.layout.fragment_article_reader) {
     private val viewModel: ArticleReaderViewModel by viewModels {
-        ArticleReaderViewModel.factory(articleRepository, requireArguments().getString(ARG_ARTICLE_ID).orEmpty())
+        ArticleReaderViewModel.factory(
+            articleRepository,
+            communityApp.authRepository,
+            requireArguments().getLong(ARG_ARTICLE_ID),
+        )
     }
     private var renderedSize = 0
     private var restored = false
+
+    /** Where the earlier position was put back, null once nothing may move the page any more. */
+    private var restoredY: Int? = null
+    private var renderedComments: List<ArticleComment>? = null
     private val headingViews = mutableMapOf<ArticleBlock.Heading, View>()
 
     override fun onViewCreated(
@@ -71,12 +81,15 @@ class ArticleReaderFragment : Fragment(R.layout.fragment_article_reader) {
         }
         renderedSize = 0
         restored = false
+        restoredY = null
+        renderedComments = null
         val scroll = view.findViewById<NestedScrollView>(R.id.article_scroll)
         val bar = view.findViewById<View>(R.id.article_top_bar)
         val progress = view.findViewById<LinearProgressIndicator>(R.id.article_progress)
         view.findViewById<View>(R.id.article_back).setOnClickListener { findNavController().navigateUp() }
         view.findViewById<View>(R.id.article_text_size).setOnClickListener { viewModel.cycleTextSize() }
         view.findViewById<View>(R.id.article_follow).setOnClickListener { viewModel.toggleFollow() }
+        view.findViewById<View>(R.id.article_manage).setOnClickListener { manage() }
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner) { findNavController().navigateUp() }
 
         view.findViewById<View>(R.id.article_comments_button).setOnClickListener {
@@ -84,19 +97,14 @@ class ArticleReaderFragment : Fragment(R.layout.fragment_article_reader) {
         }
         val input = view.findViewById<EditText>(R.id.article_comment_input)
         val send = view.findViewById<View>(R.id.article_comment_send)
-        val me = getString(R.string.article_default_author)
-        view.findViewById<TextView>(R.id.article_comment_avatar).showAvatar(me)
-        send.alpha = DISABLED_ALPHA
-        input.doAfterTextChanged {
-            send.isEnabled = !it.isNullOrBlank()
-            send.alpha = if (send.isEnabled) 1f else DISABLED_ALPHA
+        input.doAfterTextChanged { showSend(viewModel.state.value) }
+        send.setOnClickListener { viewModel.comment(input.text.toString()) }
+        view.findViewById<View>(R.id.article_comments_status).setOnClickListener {
+            val failure = viewModel.state.value.commentsFailure
+            communityRecover(failure, viewModel::moreComments)
         }
-        send.setOnClickListener {
-            if (viewModel.comment(me, input.text.toString())) {
-                input.text = null
-                input.clearFocus()
-                WindowCompat.getInsetsController(requireActivity().window, input).hide(WindowInsetsCompat.Type.ime())
-            }
+        view.findViewById<View>(R.id.article_status).setOnClickListener {
+            communityRecover(viewModel.state.value.failure, viewModel::retry)
         }
 
         scroll.setOnScrollChangeListener { v: NestedScrollView, _, y, _, oldY ->
@@ -125,41 +133,133 @@ class ArticleReaderFragment : Fragment(R.layout.fragment_article_reader) {
     }
 
     private fun render(state: ArticleReaderUiState) {
-        val view = requireView()
-        val article = state.article
-        if (article == null) {
-            Toast.makeText(requireContext(), R.string.article_not_found, Toast.LENGTH_SHORT).show()
+        if (state.deleted) {
+            Toast.makeText(requireContext(), R.string.article_deleted, Toast.LENGTH_SHORT).show()
             findNavController().navigateUp()
             return
         }
-        renderComments(view, article, state.comments)
+        val view = requireView()
+        val article = state.article
+        view.findViewById<View>(R.id.article_manage).isVisible = article?.mine == true
+        listOf(
+            R.id.article_scroll,
+            R.id.article_progress,
+            R.id.article_comments_button,
+            R.id.article_text_size,
+        ).forEach { view.findViewById<View>(it).isVisible = article != null }
+        view.findViewById<TextView>(R.id.article_status).apply {
+            isVisible = article == null
+            text =
+                when (state.failure?.reason) {
+                    null -> getString(R.string.social_loading)
+                    CommunityError.NOT_FOUND -> getString(R.string.article_not_found)
+                    else -> articleErrorText(state.failure)
+                }
+            isClickable = state.failure != null
+        }
+        if (article == null) return
+        view
+            .findViewById<TextView>(R.id.article_comment_avatar)
+            .showAvatar(state.me ?: getString(R.string.article_default_author))
+        showSend(state)
+        renderComments(view, article, state)
+        state.notice?.let(::show)
         view.findViewById<TextView>(R.id.article_follow).apply {
             // Following yourself means nothing, so your own posts show no button.
             isVisible = !article.mine
-            showFollow(article.author, state.following)
+            showFollow(article.author.name, article.author.following)
+        }
+        view.findViewById<TextView>(R.id.article_audience).apply {
+            isVisible = article.mine
+            showAudience(article.isPrivate)
+            setOnClickListener { showArticleAudience(article.isPrivate, viewModel::setPrivate) }
         }
         if (renderedSize == state.textSize) return
         renderedSize = state.textSize
-        view.findViewById<ImageView>(R.id.article_cover).showCover(articleRepository, article)
+        val cover = view.findViewById<ImageView>(R.id.article_cover)
+        showPicture(cover, article.coverUrl) {
+            cover.isVisible = it
+            keepPosition()
+        }
         view.findViewById<TextView>(R.id.article_title).text = article.title
         view.findViewById<TextView>(R.id.article_subtitle).apply {
             text = article.subtitle
             isVisible = article.subtitle.isNotBlank()
         }
-        view.findViewById<TextView>(R.id.article_byline_avatar).showAvatar(article.author)
-        view.findViewById<TextView>(R.id.article_byline_author).text = article.author
-        view.findViewById<TextView>(R.id.article_meta).text = requireContext().articleMeta(article, state.minutes)
-        view.findViewById<TextView>(R.id.article_author_avatar).showAvatar(article.author)
-        view.findViewById<TextView>(R.id.article_author).text = article.author
+        view.findViewById<TextView>(R.id.article_byline_avatar).showAvatar(article.author.name)
+        view.findViewById<TextView>(R.id.article_byline_author).text = article.author.name
+        view.findViewById<TextView>(R.id.article_meta).text = requireContext().articleMeta(article)
+        view.findViewById<TextView>(R.id.article_author_avatar).showAvatar(article.author.name)
+        view.findViewById<TextView>(R.id.article_author).text = article.author.name
         view.findViewById<TextView>(R.id.article_author_count).text =
-            resources.getQuantityString(R.plurals.article_author_articles, state.authorArticles, state.authorArticles)
-        renderBody(view.findViewById(R.id.article_body), state.blocks, state.textSize)
+            resources.getQuantityString(
+                R.plurals.article_author_articles,
+                article.author.articles,
+                article.author.articles,
+            )
+        renderBody(view.findViewById(R.id.article_body), state.blocks, article.images, state.textSize)
         renderTableOfContents(view.findViewById(R.id.article_toc), state.tableOfContents)
         if (!restored) {
             val scroll = view.findViewById<NestedScrollView>(R.id.article_scroll)
             scroll.post {
-                if (state.progress in 1 until READ_PERCENT) scroll.scrollTo(0, readRange() * state.progress / 100)
+                if (article.progress in 1 until READ_PERCENT) scrollToProgress(article.progress)
                 restored = true
+            }
+        }
+    }
+
+    private fun manage() {
+        showArticleOptions(
+            viewModel.state.value.article ?: return,
+            edit = {
+                findNavController().navigate(
+                    R.id.articleEditorFragment,
+                    bundleOf(ARG_ARTICLE_ID to requireArguments().getLong(ARG_ARTICLE_ID)),
+                )
+            },
+            setPrivate = viewModel::setPrivate,
+            delete = viewModel::delete,
+        )
+    }
+
+    private fun scrollToProgress(percent: Int) {
+        val scroll = requireView().findViewById<NestedScrollView>(R.id.article_scroll)
+        scroll.scrollTo(0, readRange() * percent / 100)
+        restoredY = scroll.scrollY
+    }
+
+    /** Pictures above change the height as they arrive; stay at the earlier position until the reader scrolls. */
+    private fun keepPosition() {
+        val scroll = view?.findViewById<NestedScrollView>(R.id.article_scroll) ?: return
+        scroll.post {
+            val percent =
+                viewModel.state.value.article
+                    ?.progress ?: return@post
+            if (view != null && restoredY != null && scroll.scrollY == restoredY) scrollToProgress(percent)
+        }
+    }
+
+    private fun showSend(state: ArticleReaderUiState) {
+        val view = requireView()
+        view.findViewById<View>(R.id.article_comment_send).apply {
+            isEnabled = !state.sending && view.findViewById<EditText>(R.id.article_comment_input).text.isNotBlank()
+            alpha = if (isEnabled) 1f else DISABLED_ALPHA
+        }
+    }
+
+    private fun show(notice: ArticleNotice) {
+        viewModel.noticeShown()
+        when (notice) {
+            is ArticleNotice.Failed -> showArticleFailure(notice)
+            ArticleNotice.Reported ->
+                Toast.makeText(requireContext(), R.string.article_report_sent, Toast.LENGTH_SHORT).show()
+            ArticleNotice.AudienceChanged ->
+                Toast.makeText(requireContext(), R.string.article_audience_changed, Toast.LENGTH_SHORT).show()
+            ArticleNotice.CommentSent -> {
+                val input = requireView().findViewById<EditText>(R.id.article_comment_input)
+                input.text = null
+                input.clearFocus()
+                WindowCompat.getInsetsController(requireActivity().window, input).hide(WindowInsetsCompat.Type.ime())
             }
         }
     }
@@ -167,27 +267,42 @@ class ArticleReaderFragment : Fragment(R.layout.fragment_article_reader) {
     private fun renderComments(
         view: View,
         article: Article,
-        comments: List<ArticleComment>,
+        state: ArticleReaderUiState,
     ) {
-        val count = NumberFormat.getIntegerInstance().format(comments.size)
+        val comments = state.comments
+        val count = NumberFormat.getIntegerInstance().format(article.comments)
         view.findViewById<TextView>(R.id.article_comments_count).text = count
         view.findViewById<View>(R.id.article_comments_button).contentDescription =
             getString(R.string.article_comments_open) + ", " +
-            resources.getQuantityString(R.plurals.article_comment_count, comments.size, comments.size)
+            resources.getQuantityString(R.plurals.article_comment_count, article.comments, article.comments)
         view.findViewById<TextView>(R.id.article_comments_title).apply {
-            text = getString(R.string.article_comments_title, comments.size)
+            text = getString(R.string.article_comments_title, article.comments)
             ViewCompat.setAccessibilityHeading(this, true)
         }
-        view.findViewById<View>(R.id.article_comments_empty).isVisible = comments.isEmpty()
+        view.findViewById<View>(R.id.article_comments_empty).isVisible =
+            comments.isEmpty() &&
+            !state.hasMoreComments
+        view.findViewById<TextView>(R.id.article_comments_status).apply {
+            isVisible = state.hasMoreComments
+            text =
+                when {
+                    state.commentsLoading -> getString(R.string.social_loading)
+                    state.commentsFailure != null -> articleErrorText(state.commentsFailure)
+                    else -> getString(R.string.article_comments_more)
+                }
+        }
+        if (renderedComments === comments) return
+        renderedComments = comments
         val list = view.findViewById<LinearLayout>(R.id.article_comments)
         list.removeAllViews()
         val inflater = LayoutInflater.from(list.context)
         val now = System.currentTimeMillis()
         comments.forEach { comment ->
             val row = inflater.inflate(R.layout.item_article_comment, list, false)
-            row.findViewById<TextView>(R.id.article_comment_avatar).showAvatar(comment.author)
-            row.findViewById<TextView>(R.id.article_comment_author).text = comment.author
-            row.findViewById<View>(R.id.article_comment_badge).isVisible = comment.author == article.author
+            val name = comment.author?.fullName ?: getString(R.string.social_deleted_user)
+            row.findViewById<TextView>(R.id.article_comment_avatar).showAvatar(name)
+            row.findViewById<TextView>(R.id.article_comment_author).text = name
+            row.findViewById<View>(R.id.article_comment_badge).isVisible = comment.author?.id == article.author.id
             row.findViewById<TextView>(R.id.article_comment_time).text =
                 if (now - comment.createdAt < DateUtils.MINUTE_IN_MILLIS) {
                     getString(R.string.article_comment_just_now)
@@ -247,9 +362,7 @@ class ArticleReaderFragment : Fragment(R.layout.fragment_article_reader) {
                 .setView(content)
                 .setNegativeButton(R.string.social_cancel, null)
                 .setPositiveButton(R.string.article_report_send) { _, _ ->
-                    if (viewModel.report(comment, reason(), detail.text.toString())) {
-                        Toast.makeText(requireContext(), R.string.article_report_sent, Toast.LENGTH_SHORT).show()
-                    }
+                    reason()?.let { viewModel.report(comment, it, detail.text.toString()) }
                 }.show()
         val send = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
         val update = { send.isEnabled = canReport(reason(), detail.text.toString()) }
@@ -304,6 +417,7 @@ class ArticleReaderFragment : Fragment(R.layout.fragment_article_reader) {
     private fun renderBody(
         body: LinearLayout,
         blocks: List<ArticleBlock>,
+        images: Map<String, String>,
         size: Int,
     ) {
         body.removeAllViews()
@@ -334,7 +448,7 @@ class ArticleReaderFragment : Fragment(R.layout.fragment_article_reader) {
                             setTextColor(ContextCompat.getColor(context, R.color.library_text_secondary))
                             margins(top = 12, bottom = 26)
                         }
-                    is ArticleBlock.Image -> image(block)
+                    is ArticleBlock.Image -> image(block, images[block.file])
                 }
             body.addView(child)
         }
@@ -380,7 +494,10 @@ class ArticleReaderFragment : Fragment(R.layout.fragment_article_reader) {
             }
         }
 
-    private fun image(block: ArticleBlock.Image): View =
+    private fun image(
+        block: ArticleBlock.Image,
+        url: String?,
+    ): View =
         LinearLayout(requireContext()).apply {
             orientation = LinearLayout.VERTICAL
             margins(top = 6, bottom = 20)
@@ -404,16 +521,10 @@ class ArticleReaderFragment : Fragment(R.layout.fragment_article_reader) {
                     },
                 )
             }
-            val repository = articleRepository
-            val appContext = requireContext().applicationContext
-            viewLifecycleOwner.lifecycleScope.launch {
-                val bitmap = withContext(Dispatchers.IO) { repository.bitmap(appContext, block.file, COVER_MAX_SIDE) }
-                if (bitmap == null) {
-                    isVisible = false
-                } else {
-                    picture.updateLayoutParams { height = LinearLayout.LayoutParams.WRAP_CONTENT }
-                    picture.setImageBitmap(bitmap)
-                }
+            showPicture(picture, url) { shown ->
+                isVisible = shown
+                if (shown) picture.updateLayoutParams { height = LinearLayout.LayoutParams.WRAP_CONTENT }
+                keepPosition()
             }
         }
 

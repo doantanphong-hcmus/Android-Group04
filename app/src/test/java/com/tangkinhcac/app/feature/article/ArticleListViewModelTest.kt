@@ -1,155 +1,128 @@
 package com.tangkinhcac.app.feature.article
 
-import com.tangkinhcac.app.data.model.Article
-import com.tangkinhcac.app.data.model.ArticleComment
-import com.tangkinhcac.app.data.model.ArticleDraft
-import com.tangkinhcac.app.data.model.CommentReportReason
-import com.tangkinhcac.app.data.repository.ArticleRepository
+import com.tangkinhcac.app.data.model.ArticleAuthor
+import com.tangkinhcac.app.data.repository.ArticleSource
+import com.tangkinhcac.app.data.repository.CommunityError
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ArticleListViewModelTest {
     private val repository =
-        FakeArticleRepository(
-            listOf(
-                article("hero", author = "Lâm Khê", featured = true),
-                article("plain", author = "Lâm Khê", title = "Tây Du Ký và đường thỉnh kinh"),
-                article("other", author = "Hạ Vũ"),
-                article("own", author = "Tôi", mine = true),
-            ),
-            progress = linkedMapOf("plain" to 40),
-        )
+        FakeArticleRepository().apply {
+            pages[ArticleSource.LATEST] =
+                listOf(listOf(testArticle(1), testArticle(2)), listOf(testArticle(2), testArticle(3)))
+            featured = listOf(testArticle(1))
+            writers = listOf(ArticleAuthor(7, "W", 1, false))
+        }
+    private val viewModel = ArticleListViewModel(repository, CoroutineScope(Dispatchers.Unconfined))
+    private val state get() = viewModel.state.value
+    private val items get() = state.rows.filterIsInstance<ArticleRow.Item>().map { it.article.id }
 
     @Test
-    fun `explore leads with featured, then the rest`() {
-        val rows =
-            ArticleListViewModel(repository)
-                .apply { refresh() }
-                .state.value.rows
-
-        assertEquals(listOf("hero"), (rows[0] as ArticleRow.Hero).items.map { it.article.id })
-        assertEquals(ArticleRow.Section(ArticleSection.LATEST), rows[1])
-        assertEquals(listOf("plain", "other", "own"), rows.drop(2).map { (it as ArticleRow.Item).summary.article.id })
-        assertEquals(1, (rows[2] as ArticleRow.Item).summary.comments)
-        assertEquals(40, (rows[2] as ArticleRow.Item).summary.progress)
+    fun `explore leads with featured and does not repeat them`() {
+        viewModel.refresh()
+        assertEquals(ArticleRow.Hero(listOf(testArticle(1))), state.rows[0])
+        assertEquals(ArticleRow.Section(ArticleSection.LATEST), state.rows[1])
+        assertEquals(listOf(2L), items)
+        assertFalse(state.loading)
     }
 
     @Test
-    fun `following shows followed writers' articles and suggests the others, never yourself`() {
-        val viewModel = ArticleListViewModel(repository).apply { feed(ArticleFeed.FOLLOWING) }
-        assertEquals(
-            listOf(ArticleRow.Section(ArticleSection.SUGGESTED)) +
-                listOf(ArticleWriter("Lâm Khê", 2, false), ArticleWriter("Hạ Vũ", 1, false)).map(ArticleRow::Writer),
-            viewModel.state.value.rows,
-        )
-
-        viewModel.follow("Hạ Vũ", true)
-        val rows = viewModel.state.value.rows
-        assertEquals(ArticleRow.Section(ArticleSection.FOLLOWING), rows[0])
-        assertEquals("other", (rows[1] as ArticleRow.Item).summary.article.id)
-        assertEquals(
-            listOf(ArticleRow.Section(ArticleSection.SUGGESTED), ArticleRow.Writer(ArticleWriter("Lâm Khê", 2, false))),
-            rows.drop(2),
-        )
+    fun `next page is appended once, without duplicates, and stays after a refresh`() {
+        viewModel.refresh()
+        viewModel.prefetch(0, 100)
+        assertEquals(listOf(2L), items)
+        viewModel.prefetch(2, 3)
+        assertEquals(listOf(2L, 3L), items)
+        val calls = repository.asked.size
+        viewModel.prefetch(3, 4)
+        assertEquals(calls, repository.asked.size)
+        viewModel.refresh()
+        assertEquals(listOf(2L, 3L), items)
     }
 
     @Test
-    fun `search ignores accents and matches writers by name and articles by text`() {
-        val viewModel = ArticleListViewModel(repository)
-        viewModel.search("lam khe")
-        val rows = viewModel.state.value.rows
-        assertEquals(ArticleRow.Section(ArticleSection.WRITERS), rows[0])
-        assertEquals(ArticleWriter("Lâm Khê", 2, false), (rows[1] as ArticleRow.Writer).writer)
-        assertEquals(ArticleRow.Section(ArticleSection.RESULTS), rows[2])
-        assertEquals(listOf("hero", "plain"), rows.drop(3).map { (it as ArticleRow.Item).summary.article.id })
-
-        viewModel.search("  DUONG THINH ")
-        assertEquals(
-            listOf(ArticleRow.Section(ArticleSection.RESULTS), "plain"),
-            viewModel.state.value.rows
-                .map { (it as? ArticleRow.Item)?.summary?.article?.id ?: it },
-        )
-
-        viewModel.search("không có")
-        assertEquals(emptyList<ArticleRow>(), viewModel.state.value.rows)
+    fun `later pages are dropped once an article was edited or deleted`() {
+        viewModel.refresh()
+        viewModel.prefetch(2, 3)
+        assertEquals(listOf(2L, 3L), items)
+        repository.changes++
+        viewModel.refresh()
+        assertEquals(listOf(2L), items)
     }
 
-    private fun article(
-        id: String,
-        author: String,
-        title: String = id,
-        featured: Boolean = false,
-        mine: Boolean = false,
-    ) = Article(
-        id = id,
-        title = title,
-        subtitle = "",
-        author = author,
-        publishedAt = 0,
-        body = "Một đoạn văn.",
-        featured = featured,
-        mine = mine,
-    )
-}
+    @Test
+    fun `a failed next page keeps the list and retries that page only`() {
+        viewModel.refresh()
+        repository.fail("articles", CommunityError.NETWORK)
+        viewModel.prefetch(2, 3)
+        assertEquals(listOf(2L), items)
+        assertEquals(CommunityError.NETWORK, (state.rows.last() as ArticleRow.Status).failure?.reason)
+        repository.asked.clear()
+        viewModel.retry()
+        assertEquals(listOf("articles LATEST  2"), repository.asked)
+        assertEquals(listOf(2L, 3L), items)
+        assertNull(state.failure)
+    }
 
-private class FakeArticleRepository(
-    private val articles: List<Article>,
-    private val progress: Map<String, Int>,
-) : ArticleRepository {
-    private val following = mutableSetOf<String>()
+    @Test
+    fun `a failed first load shows the failure and can be retried`() {
+        repository.fail("featured", CommunityError.NETWORK)
+        viewModel.refresh()
+        assertTrue(state.rows.isEmpty())
+        assertEquals(CommunityError.NETWORK, state.failure?.reason)
+        viewModel.retry()
+        assertEquals(listOf(2L), items)
+    }
 
-    override fun articles() = articles
+    @Test
+    fun `an answer for the tab left behind is dropped`() {
+        repository.pages[ArticleSource.FOLLOWING] = listOf(listOf(testArticle(5)))
+        repository.hold = true
+        viewModel.refresh()
+        viewModel.feed(ArticleFeed.FOLLOWING)
+        repository.release()
+        assertEquals(listOf(5L), items)
+    }
 
-    override fun article(id: String) = articles.firstOrNull { it.id == id }
+    @Test
+    fun `search waits for a pause and for two letters`() {
+        repository.pages[ArticleSource.SEARCH] = listOf(listOf(testArticle(4)))
+        viewModel.refresh()
+        repository.asked.clear()
+        viewModel.search("t")
+        assertFalse(state.searching)
+        viewModel.search("tâ")
+        viewModel.search("tây ")
+        assertTrue(state.searching && state.loading)
+        assertTrue(repository.asked.isEmpty())
+        val deadline = System.currentTimeMillis() + 5_000
+        while (state.loading && System.currentTimeMillis() < deadline) Thread.sleep(20)
+        assertEquals(listOf("articles SEARCH tây 1", "writers tây"), repository.asked)
+        assertEquals(listOf(4L), items)
+        viewModel.search("")
+        assertFalse(state.searching)
+        assertEquals(listOf(2L), items)
+    }
 
-    override fun draft() = ArticleDraft()
+    @Test
+    fun `following a writer updates the button, and a failure is reported`() {
+        viewModel.feed(ArticleFeed.FOLLOWING)
+        repository.hold = true
+        viewModel.follow(repository.writers[0])
+        viewModel.follow(repository.writers[0])
+        assertEquals(1, repository.asked.count { it == "follow 7 true" })
+        repository.writers = listOf(ArticleAuthor(7, "W", 1, true))
+        repository.release()
+        assertEquals(ArticleRow.Writer(repository.writers[0]), state.rows.last())
 
-    override fun saveDraft(draft: ArticleDraft) = Unit
-
-    override fun publish(
-        draft: ArticleDraft,
-        author: String,
-    ) = error("unused")
-
-    override fun saveImage(bytes: ByteArray) = error("unused")
-
-    override fun imageFile(name: String) = null
-
-    override var readerTextSize = 18
-
-    override fun comments(articleId: String) =
-        if (articleId == "plain") listOf(ArticleComment("c1", "Mộc Lan", "Hay.", 0)) else emptyList()
-
-    override fun addComment(
-        articleId: String,
-        author: String,
-        body: String,
-    ) = error("unused")
-
-    override fun vote(
-        commentId: String,
-        vote: Int,
-    ) = Unit
-
-    override fun report(
-        commentId: String,
-        reason: CommentReportReason,
-        detail: String,
-    ) = Unit
-
-    override fun readingProgress() = progress
-
-    override fun saveProgress(
-        articleId: String,
-        percent: Int,
-    ) = Unit
-
-    override fun followedAuthors() = following.toSet()
-
-    override fun setFollowing(
-        author: String,
-        following: Boolean,
-    ) {
-        if (following) this.following += author else this.following -= author
+        repository.fail("follow", CommunityError.NETWORK)
+        viewModel.follow(repository.writers[0])
+        assertTrue(state.notice is ArticleNotice.Failed)
     }
 }

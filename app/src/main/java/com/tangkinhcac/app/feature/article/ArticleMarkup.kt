@@ -1,7 +1,5 @@
 package com.tangkinhcac.app.feature.article
 
-import kotlin.math.ceil
-
 /**
  * Article bodies are stored as line-based markup: every line is one block, and the editor toolbar writes the
  * markers so nobody has to type them on a phone keyboard.
@@ -50,7 +48,6 @@ internal data class MarkupEdit(
 )
 
 internal object ArticleMarkup {
-    const val WORDS_PER_MINUTE = 200
     const val TABLE_OF_CONTENTS_MIN_WORDS = 1000
 
     private val numbered = Regex("""^\d+\.\s+""")
@@ -139,13 +136,20 @@ internal object ArticleMarkup {
 
     fun wordCount(blocks: List<ArticleBlock>): Int = plainText(blocks).split(Regex("""\s+""")).count(String::isNotBlank)
 
-    fun readingMinutes(blocks: List<ArticleBlock>): Int =
-        maxOf(1, ceil(wordCount(blocks) / WORDS_PER_MINUTE.toDouble()).toInt())
+    /** The pictures of the body, in order and without repeats. */
+    fun imageNames(body: String): List<String> =
+        body.lines().mapNotNull { imagePattern.matchEntire(it.trim())?.groupValues?.get(2) }.distinct()
 
-    fun excerpt(blocks: List<ArticleBlock>): String =
-        blocks
-            .firstNotNullOfOrNull { (it as? ArticleBlock.Paragraph)?.let { paragraph -> plain(paragraph.text) } }
-            .orEmpty()
+    /** Points picture lines at new file names; names missing from [names] stay. */
+    fun renameImages(
+        body: String,
+        names: Map<String, String>,
+    ): String =
+        body.lines().joinToString("\n") { line ->
+            val image = imagePattern.matchEntire(line.trim()) ?: return@joinToString line
+            val (caption, file) = image.destructured
+            "![$caption](${names[file] ?: file})"
+        }
 
     /** Long articles get a table of contents (NN/g treats 1,000+ words as long-form). */
     fun tableOfContents(blocks: List<ArticleBlock>): List<ArticleBlock.Heading> {

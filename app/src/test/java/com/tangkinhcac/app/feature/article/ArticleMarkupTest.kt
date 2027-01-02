@@ -1,11 +1,8 @@
 package com.tangkinhcac.app.feature.article
 
-import com.google.gson.JsonParser
-import com.tangkinhcac.app.feature.library.LibrarySearchCatalog
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
 
 class ArticleMarkupTest {
     @Test
@@ -74,32 +71,20 @@ class ArticleMarkupTest {
     }
 
     @Test
-    fun `reading time and table of contents follow word count`() {
+    fun `table of contents follows word count`() {
         val short = ArticleMarkup.parse("## A\nmột hai\n## B\nba")
-        assertEquals(1, ArticleMarkup.readingMinutes(short))
         assertTrue(ArticleMarkup.tableOfContents(short).isEmpty())
         val long = ArticleMarkup.parse("## A\n" + "chữ ".repeat(600) + "\n## B\n" + "chữ ".repeat(600))
-        assertEquals(7, ArticleMarkup.readingMinutes(long))
         assertEquals(2, ArticleMarkup.tableOfContents(long).size)
     }
 
     @Test
-    fun `seed articles are unique, reference known pictures, and several get a table of contents`() {
-        val seed = JsonParser.parseString(File("src/main/res/raw/articles_seed.json").readText()).asJsonArray
-        val articles = seed.map { it.asJsonObject }
-        val ids = articles.map { it["id"].asString }
-        assertEquals(ids.size, ids.toSet().size)
-        assertTrue(articles.size >= 12)
-        val books = LibrarySearchCatalog.books.map { it.id }.toSet()
-        var withContents = 0
-        articles.forEach { article ->
-            val blocks = ArticleMarkup.parse(article["body"].asString)
-            blocks.filterIsInstance<ArticleBlock.Image>().forEach { image ->
-                assertTrue(image.file, image.file.removeSuffix(".jpg") in books)
-            }
-            article["cover_file"]?.asString?.let { assertTrue(it, it.removeSuffix(".jpg") in books) }
-            if (ArticleMarkup.tableOfContents(blocks).isNotEmpty()) withContents++
-        }
-        assertTrue("articles with a table of contents: $withContents", withContents >= 3)
+    fun `pictures are found and renamed only on their own line`() {
+        val body = "Xem ![](a.jpg) nhé\n  ![Bìa](b.png)\n![](c.webp)\n![](b.png)"
+        assertEquals(listOf("b.png", "c.webp"), ArticleMarkup.imageNames(body))
+        assertEquals(
+            "Xem ![](a.jpg) nhé\n![Bìa](x.png)\n![](c.webp)\n![](x.png)",
+            ArticleMarkup.renameImages(body, mapOf("a.jpg" to "y.jpg", "b.png" to "x.png")),
+        )
     }
 }

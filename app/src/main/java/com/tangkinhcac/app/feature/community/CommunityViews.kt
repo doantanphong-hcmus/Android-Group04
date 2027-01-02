@@ -32,7 +32,7 @@ import kotlinx.coroutines.withContext
 import java.time.Instant
 
 internal val Fragment.communityApp get() = requireActivity().application as TangKinhCacApplication
-private val communityImagePermits = Semaphore(3)
+internal val communityImagePermits = Semaphore(3)
 
 internal fun View.dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
@@ -151,6 +151,37 @@ internal fun Fragment.openCommunityCollection(feed: String) {
     )
 }
 
+internal fun Fragment.communityErrorText(failure: CommunityResult.Failure): String =
+    when (failure.reason) {
+        CommunityError.NETWORK -> getString(R.string.social_error_network)
+        CommunityError.SIGN_IN -> getString(R.string.social_error_sign_in)
+        CommunityError.NOT_FOUND -> getString(R.string.social_error_missing)
+        CommunityError.FORBIDDEN -> getString(R.string.social_error_forbidden)
+        CommunityError.VALIDATION ->
+            getString(
+                if ("image" in failure.fields) R.string.social_error_image else R.string.social_error_validation,
+            )
+        CommunityError.CONFLICT -> getString(R.string.social_error_conflict)
+        CommunityError.RATE_LIMIT -> getString(R.string.social_error_rate, failure.retryAfterSeconds.toString())
+        CommunityError.SERVER -> getString(R.string.social_error_server)
+    }
+
+/** What tapping a failed screen does: sign in again when the session ended, [retry] otherwise. */
+internal fun Fragment.communityRecover(
+    failure: CommunityResult.Failure?,
+    retry: () -> Unit,
+) {
+    if (failure?.reason == CommunityError.SIGN_IN) {
+        requireActivity().findNavController(R.id.main_nav_host).navigate(
+            R.id.loginFragment,
+            null,
+            NavOptions.Builder().setPopUpTo(R.id.nav_main, true).build(),
+        )
+    } else {
+        retry()
+    }
+}
+
 internal fun Fragment.communityStatus(
     root: View,
     failure: CommunityResult.Failure?,
@@ -159,38 +190,8 @@ internal fun Fragment.communityStatus(
 ) {
     val status = root.findViewById<TextView>(R.id.community_screen_status)
     status.isVisible = failure != null || empty
-    status.text =
-        when (failure?.reason) {
-            null -> getString(R.string.social_empty)
-            CommunityError.NETWORK -> getString(R.string.social_error_network)
-            CommunityError.SIGN_IN -> getString(R.string.social_error_sign_in)
-            CommunityError.NOT_FOUND -> getString(R.string.social_error_missing)
-            CommunityError.FORBIDDEN -> getString(R.string.social_error_forbidden)
-            CommunityError.VALIDATION ->
-                getString(
-                    if ("image" in
-                        failure.fields
-                    ) {
-                        R.string.social_error_image
-                    } else {
-                        R.string.social_error_validation
-                    },
-                )
-            CommunityError.CONFLICT -> getString(R.string.social_error_conflict)
-            CommunityError.RATE_LIMIT -> getString(R.string.social_error_rate, failure.retryAfterSeconds.toString())
-            CommunityError.SERVER -> getString(R.string.social_error_server)
-        }
-    status.setOnClickListener {
-        if (failure?.reason == CommunityError.SIGN_IN) {
-            requireActivity().findNavController(R.id.main_nav_host).navigate(
-                R.id.loginFragment,
-                null,
-                NavOptions.Builder().setPopUpTo(R.id.nav_main, true).build(),
-            )
-        } else {
-            retry()
-        }
-    }
+    status.text = failure?.let(::communityErrorText) ?: getString(R.string.social_empty)
+    status.setOnClickListener { communityRecover(failure, retry) }
     status.contentDescription = status.text
 }
 

@@ -571,7 +571,6 @@
     <string name="wallet_title">账户余额</string>
     <string name="wallet_top_up">充值</string>
     <string name="wallet_available">可用余额：%1$s</string>
-    <string name="wallet_purchase_note">使用账户余额支付，确认购买后才会扣款。</string>
     <string name="wallet_purchase_uncertain">暂时无法确认购买结果。请重试同一笔交易或查看交易记录。</string>
     <string name="wallet_retry_purchase">重试交易</string>
     <string name="wallet_top_up_title">账户充值</string>

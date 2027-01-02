@@ -571,7 +571,6 @@
     <string name="wallet_title">アカウント残高</string>
     <string name="wallet_top_up">チャージ</string>
     <string name="wallet_available">利用可能残高：%1$s</string>
-    <string name="wallet_purchase_note">残高から支払います。購入を確定すると引き落とされます。</string>
     <string name="wallet_purchase_uncertain">購入結果を確認できません。同じ取引を再試行するか、取引履歴を確認してください。</string>
     <string name="wallet_retry_purchase">取引を再試行</string>
     <string name="wallet_top_up_title">残高へのチャージ</string>

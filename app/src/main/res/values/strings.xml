@@ -600,7 +600,6 @@
     <string name="wallet_title">Số dư tài khoản</string>
     <string name="wallet_top_up">Nạp tiền</string>
     <string name="wallet_available">Số dư khả dụng: %1$s</string>
-    <string name="wallet_purchase_note">Thanh toán bằng số dư tài khoản. Tiền chỉ được trừ khi bạn xác nhận mua.</string>
     <string name="wallet_purchase_uncertain">Chưa xác nhận được kết quả mua. Thử lại giao dịch này để kiểm tra kết quả, hoặc xem lịch sử giao dịch.</string>
     <string name="wallet_retry_purchase">Thử lại giao dịch</string>
     <string name="wallet_top_up_title">Nạp tiền vào tài khoản</string>

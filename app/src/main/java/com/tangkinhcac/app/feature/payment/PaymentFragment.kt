@@ -357,7 +357,9 @@ class PaymentFragment : BottomSheetDialogFragment() {
             card.paymentLine(getString(R.string.payment_discount_label), vnd(quote.discountVnd))
         }
         card.paymentLine(getString(R.string.payment_total_label), vnd(quote.amountVnd), emphasized = true)
-        card.addView(context.paymentText(quote.benefits).apply { textSize = 13f })
+        if (quote.product.type == "vip_package") {
+            card.addView(context.paymentText(quote.benefits).apply { textSize = 13f })
+        }
         quote.durationDays?.let {
             card.addView(context.paymentText(getString(R.string.payment_days, it)).apply { textSize = 13f })
         }
@@ -381,7 +383,6 @@ class PaymentFragment : BottomSheetDialogFragment() {
                 body.paymentLine(getString(R.string.payment_balance_after), vnd(it.balanceVnd - quote.amountVnd))
             }
         }
-        body.addView(context.paymentText(getString(R.string.wallet_purchase_note)).apply { textSize = 12f })
         val actions = layoutInflater.inflate(R.layout.view_payment_quote_actions, body, false)
         actions.findViewById<View>(R.id.payment_quote_cancel).setOnClickListener {
             if (showsDialog) dismiss() else parentFragmentManager.popBackStack()

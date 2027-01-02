@@ -733,8 +733,13 @@
     <string name="article_manage_edit_hint">Tiêu đề, nội dung, ảnh</string>
     <string name="article_manage_delete">Xóa bài viết</string>
     <string name="article_manage_delete_hint">Xóa vĩnh viễn, không khôi phục được</string>
+    <string name="article_audience_message">Chọn người có thể đọc bài viết này.</string>
+    <string name="article_audience_public_hint">Mọi người dùng đều có thể tìm và đọc bài này.</string>
+    <string name="article_audience_private_hint">Ẩn bài với người khác, bình luận vẫn được giữ.</string>
+    <string name="article_audience_changed">Đã đổi người có thể xem bài viết.</string>
     <string name="article_delete_title">Xóa bài viết này?</string>
     <string name="article_delete_message">“%1$s” cùng toàn bộ bình luận và ảnh sẽ bị xóa vĩnh viễn.</string>
+    <string name="article_delete_hide_hint">Nếu chỉ muốn tạm ẩn bài, hãy đổi “Ai có thể xem” sang “Chỉ mình tôi”.</string>
     <string name="article_deleted">Đã xóa bài viết.</string>
     <string name="article_editor_editing">Đang sửa bài viết</string>
     <string name="article_editor_save">Lưu</string>

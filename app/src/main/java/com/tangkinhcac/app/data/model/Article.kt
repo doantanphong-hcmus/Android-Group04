@@ -23,6 +23,8 @@ data class Article(
     /** Picture name in [body] to the address it loads from. */
     val images: Map<String, String> = emptyMap(),
     val mine: Boolean = false,
+    /** Only its author can see it. */
+    val isPrivate: Boolean = false,
     val comments: Int = 0,
     /** Percent read, 0 when never opened. */
     val progress: Int = 0,
@@ -34,6 +36,8 @@ data class ArticleDraft(
     val subtitle: String = "",
     val body: String = "",
     val coverFile: String? = null,
+    /** Only its author will see it once published. */
+    val isPrivate: Boolean = false,
     val savedAt: Long = 0,
     /** Sent with every attempt to publish this exact text, so a retry cannot publish it twice. */
     val publishKey: String? = null,
@@ -49,6 +53,8 @@ data class ArticleInput(
     val subtitle: String,
     val body: String,
     val coverImage: String?,
+    /** Only for a new article; a published one changes through its own call. */
+    val isPrivate: Boolean = false,
 )
 
 data class ArticleComment(

@@ -169,6 +169,11 @@ class ArticleReaderFragment : Fragment(R.layout.fragment_article_reader) {
             isVisible = !article.mine
             showFollow(article.author.name, article.author.following)
         }
+        view.findViewById<TextView>(R.id.article_audience).apply {
+            isVisible = article.mine
+            showAudience(article.isPrivate)
+            setOnClickListener { showArticleAudience(article.isPrivate, viewModel::setPrivate) }
+        }
         if (renderedSize == state.textSize) return
         renderedSize = state.textSize
         val cover = view.findViewById<ImageView>(R.id.article_cover)
@@ -212,6 +217,7 @@ class ArticleReaderFragment : Fragment(R.layout.fragment_article_reader) {
                     bundleOf(ARG_ARTICLE_ID to requireArguments().getLong(ARG_ARTICLE_ID)),
                 )
             },
+            setPrivate = viewModel::setPrivate,
             delete = viewModel::delete,
         )
     }
@@ -247,6 +253,8 @@ class ArticleReaderFragment : Fragment(R.layout.fragment_article_reader) {
             is ArticleNotice.Failed -> showArticleFailure(notice)
             ArticleNotice.Reported ->
                 Toast.makeText(requireContext(), R.string.article_report_sent, Toast.LENGTH_SHORT).show()
+            ArticleNotice.AudienceChanged ->
+                Toast.makeText(requireContext(), R.string.article_audience_changed, Toast.LENGTH_SHORT).show()
             ArticleNotice.CommentSent -> {
                 val input = requireView().findViewById<EditText>(R.id.article_comment_input)
                 input.text = null

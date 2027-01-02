@@ -34,6 +34,7 @@ internal data class ArticleApiModel(
     @SerializedName("cover_image") val coverImage: ArticleImageApiModel?,
     val images: List<ArticleImageApiModel>?,
     val author: ArticleAuthorApiModel,
+    val visibility: String,
     @SerializedName("is_mine") val isMine: Boolean,
     @SerializedName("comment_count") val commentCount: Int,
     @SerializedName("progress_percent") val progressPercent: Int,
@@ -54,6 +55,7 @@ internal data class ArticleApiModel(
             body = body.orEmpty(),
             images = images.orEmpty().associate { it.name to it.url },
             mine = isMine,
+            isPrivate = visibility == "private",
             comments = commentCount,
             progress = progressPercent,
         )

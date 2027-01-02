@@ -110,6 +110,27 @@ class ArticleReaderViewModelTest {
     }
 
     @Test
+    fun `only the author can change who sees it, and a failure changes nothing`() {
+        open().setPrivate(true)
+        assertTrue(repository.asked.none { it.startsWith("setPrivate") })
+        repository.pages[ArticleSource.LATEST] = listOf(listOf(testArticle(1).copy(mine = true)))
+        val viewModel = open()
+        repository.fail("setPrivate", CommunityError.NETWORK)
+        viewModel.setPrivate(true)
+        assertEquals(
+            false,
+            viewModel.state.value.article
+                ?.isPrivate,
+        )
+        (viewModel.state.value.notice as ArticleNotice.Failed).retry()
+        assertEquals(
+            true,
+            viewModel.state.value.article
+                ?.isPrivate,
+        )
+    }
+
+    @Test
     fun `only the author can delete, and a failure keeps the article open`() {
         open().delete()
         assertTrue(repository.asked.none { it.startsWith("delete") })

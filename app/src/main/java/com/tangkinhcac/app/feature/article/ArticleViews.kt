@@ -154,6 +154,8 @@ internal sealed interface ArticleNotice {
     data object Reported : ArticleNotice
 
     data object CommentSent : ArticleNotice
+
+    data object AudienceChanged : ArticleNotice
 }
 
 internal fun Fragment.articleErrorText(failure: CommunityResult.Failure): String =

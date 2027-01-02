@@ -703,8 +703,13 @@
     <string name="article_manage_edit_hint">标题、正文、图片</string>
     <string name="article_manage_delete">删除文章</string>
     <string name="article_manage_delete_hint">永久删除，无法恢复</string>
+    <string name="article_audience_message">选择谁可以阅读这篇文章。</string>
+    <string name="article_audience_public_hint">所有用户都可以找到并阅读这篇文章。</string>
+    <string name="article_audience_private_hint">对其他人隐藏，评论会保留。</string>
+    <string name="article_audience_changed">已更改谁可以查看这篇文章。</string>
     <string name="article_delete_title">删除这篇文章？</string>
     <string name="article_delete_message">“%1$s”及其全部评论和图片将被永久删除。</string>
+    <string name="article_delete_hide_hint">如果只想暂时隐藏，请将“谁可以查看”改为“仅自己”。</string>
     <string name="article_deleted">文章已删除。</string>
     <string name="article_editor_editing">正在编辑文章</string>
     <string name="article_editor_save">保存</string>

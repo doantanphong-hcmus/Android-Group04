@@ -48,6 +48,20 @@ class ArticleEditorViewModelTest {
     }
 
     @Test
+    fun `the chosen audience is kept in the draft, sent, and starts over afterwards`() {
+        write()
+        viewModel.setPrivate(true)
+        assertTrue(repository.draft().isPrivate)
+        viewModel.publish()
+        assertTrue(
+            repository.inputs
+                .single()
+                .second.isPrivate,
+        )
+        assertFalse(repository.draft().isPrivate)
+    }
+
+    @Test
     fun `changed text gets a new key`() {
         write()
         repository.fail("publish", CommunityError.NETWORK)

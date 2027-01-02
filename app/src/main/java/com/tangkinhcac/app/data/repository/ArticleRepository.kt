@@ -55,6 +55,13 @@ interface ArticleService {
         done: (CommunityResult<Article>) -> Unit,
     )
 
+    /** Hides the reader's own article from everyone else, or shows it again. */
+    fun setPrivate(
+        id: Long,
+        private: Boolean,
+        done: (CommunityResult<Article>) -> Unit,
+    )
+
     /** Deletes the reader's own article. */
     fun delete(
         id: Long,
@@ -97,7 +104,7 @@ interface ArticleService {
 
 /** Articles from the server, plus the draft and reading preferences kept on this device. */
 interface ArticleRepository : ArticleService {
-    /** Grows when the reader edits or deletes an article, so lists loaded before know they are out of date. */
+    /** Grows when the reader edits, hides or deletes an article, so lists loaded before know they are out of date. */
     val changes: Int
 
     fun follow(

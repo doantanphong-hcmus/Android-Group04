@@ -137,6 +137,12 @@ internal class FakeArticleRepository : ArticleRepository {
         answer("update", id, done) { testArticle(id) }
     }
 
+    override fun setPrivate(
+        id: Long,
+        private: Boolean,
+        done: (CommunityResult<Article>) -> Unit,
+    ) = answer("setPrivate", "$id $private", done) { testArticle(id).copy(isPrivate = private) }
+
     override fun delete(
         id: Long,
         done: (CommunityResult<Unit>) -> Unit,

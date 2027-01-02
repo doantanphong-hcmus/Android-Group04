@@ -703,8 +703,13 @@
     <string name="article_manage_edit_hint">タイトル、本文、画像</string>
     <string name="article_manage_delete">記事を削除</string>
     <string name="article_manage_delete_hint">完全に削除され、元に戻せません</string>
+    <string name="article_audience_message">この記事を読める人を選んでください。</string>
+    <string name="article_audience_public_hint">すべてのユーザーがこの記事を見つけて読めます。</string>
+    <string name="article_audience_private_hint">他の人には表示されません。コメントは残ります。</string>
+    <string name="article_audience_changed">記事の公開範囲を変更しました。</string>
     <string name="article_delete_title">この記事を削除しますか？</string>
     <string name="article_delete_message">「%1$s」とすべてのコメントおよび画像が完全に削除されます。</string>
+    <string name="article_delete_hide_hint">一時的に隠すだけなら、「公開範囲」を「自分のみ」に変更してください。</string>
     <string name="article_deleted">記事を削除しました。</string>
     <string name="article_editor_editing">記事を編集中</string>
     <string name="article_editor_save">保存</string>

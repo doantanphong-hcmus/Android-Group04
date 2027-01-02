@@ -249,7 +249,11 @@ private class ArticleRowsAdapter(
         view.findViewById<ImageView>(R.id.article_cover).let { fragment.showPicture(it, article.coverUrl) }
         view.findViewById<TextView>(R.id.article_avatar).showAvatar(article.author.name)
         view.findViewById<TextView>(R.id.article_author).text = article.author.name
-        view.findViewById<TextView>(R.id.article_meta).text = context.articleMeta(article)
+        view.findViewById<TextView>(R.id.article_meta).text =
+            listOfNotNull(
+                context.articleMeta(article),
+                context.getString(audienceLabel(true)).takeIf { article.isPrivate },
+            ).joinToString(" · ")
         view.findViewById<TextView>(R.id.article_state).apply {
             text =
                 if (article.progress >= READ_PERCENT) {

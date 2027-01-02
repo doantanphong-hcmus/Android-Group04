@@ -195,6 +195,25 @@ internal class ArticleReaderViewModel(
     }
 
     /** Only the author's own article; the server has the final say. */
+    fun setPrivate(private: Boolean) {
+        if (_state.value.article?.mine != true || !busy.add(MANAGE)) return
+        repository.setPrivate(articleId, private) { result ->
+            busy -= MANAGE
+            val state = _state.value
+            _state.value =
+                when (result) {
+                    is CommunityResult.Success ->
+                        state.copy(
+                            article = state.article?.copy(isPrivate = result.value.isPrivate),
+                            notice = ArticleNotice.AudienceChanged,
+                        )
+                    is CommunityResult.Failure ->
+                        state.copy(notice = ArticleNotice.Failed(result) { setPrivate(private) })
+                }
+        }
+    }
+
+    /** Only the author's own article; the server has the final say. */
     fun delete() {
         if (_state.value.article?.mine != true || !busy.add(MANAGE)) return
         repository.delete(articleId) { result ->

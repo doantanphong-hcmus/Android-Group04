@@ -13,6 +13,7 @@ import com.tangkinhcac.app.data.repository.CommunityError
 import com.tangkinhcac.app.data.repository.CommunityResult
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -109,6 +110,27 @@ class RetrofitArticleGatewayTest {
         assertEquals("POST articles", request)
         assertEquals("key-1", key)
         assertEquals("c.jpg", JsonParser.parseString(sent).asJsonObject["cover_image"].asString)
+    }
+
+    @Test fun `visibility is sent only when publishing privately and has its own route afterwards`() {
+        status = 201
+        response = """{"data":$ARTICLE}"""
+        value<Article> { gateway.publish(ArticleInput("T", "", "B", null), "key-1", it) }
+        assertEquals("""{"title":"T","subtitle":"","body":"B"}""", sent)
+        response = """{"data":${ARTICLE.replace("\"public\"", "\"private\"")}}"""
+        assertTrue(
+            value<Article> {
+                gateway.publish(ArticleInput("T", "", "B", null, isPrivate = true), "key-2", it)
+            }.isPrivate,
+        )
+        assertEquals("""{"title":"T","subtitle":"","body":"B","visibility":"private"}""", sent)
+        status = 200
+        assertTrue(value<Article> { gateway.setPrivate(3, true, it) }.isPrivate)
+        assertEquals("PUT articles/3/visibility", request)
+        assertEquals("""{"visibility":"private"}""", sent)
+        response = """{"data":$ARTICLE}"""
+        assertFalse(value<Article> { gateway.setPrivate(3, false, it) }.isPrivate)
+        assertEquals("""{"visibility":"public"}""", sent)
     }
 
     @Test fun `editing sends the whole article and deleting expects no body`() {

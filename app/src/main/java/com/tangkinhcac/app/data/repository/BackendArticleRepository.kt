@@ -34,6 +34,15 @@ internal class BackendArticleRepository(
         done(result)
     }
 
+    override fun setPrivate(
+        id: Long,
+        private: Boolean,
+        done: (CommunityResult<Article>) -> Unit,
+    ) = service.setPrivate(id, private) { result ->
+        if (result is CommunityResult.Success) changes++
+        done(result)
+    }
+
     override fun delete(
         id: Long,
         done: (CommunityResult<Unit>) -> Unit,
@@ -73,6 +82,7 @@ internal class BackendArticleRepository(
             subtitle = json.optString("subtitle"),
             body = json.optString("body"),
             coverFile = json.optString("cover_file").ifEmpty { null },
+            isPrivate = json.optBoolean("private"),
             savedAt = json.optLong("saved_at"),
             publishKey = json.optString("publish_key").ifEmpty { null },
             uploads = uploads.keys().asSequence().associateWith(uploads::getString),
@@ -86,6 +96,7 @@ internal class BackendArticleRepository(
                 .put("subtitle", draft.subtitle)
                 .put("body", draft.body)
                 .put("cover_file", draft.coverFile.orEmpty())
+                .put("private", draft.isPrivate)
                 .put("saved_at", draft.savedAt)
                 .put("publish_key", draft.publishKey.orEmpty())
                 .put("uploads", JSONObject(draft.uploads))

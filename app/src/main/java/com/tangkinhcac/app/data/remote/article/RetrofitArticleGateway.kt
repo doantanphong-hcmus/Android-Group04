@@ -68,13 +68,25 @@ internal class RetrofitArticleGateway(
         input: ArticleInput,
         key: String,
         done: (CommunityResult<Article>) -> Unit,
-    ) = api.publish(key, input.json()).mapped(done) { it.data.domain() }
+    ) {
+        val json = input.json()
+        if (input.isPrivate) json.addProperty("visibility", "private")
+        api.publish(key, json).mapped(done) { it.data.domain() }
+    }
 
     override fun update(
         id: Long,
         input: ArticleInput,
         done: (CommunityResult<Article>) -> Unit,
     ) = api.update(id, input.json()).mapped(done) { it.data.domain() }
+
+    override fun setPrivate(
+        id: Long,
+        private: Boolean,
+        done: (CommunityResult<Article>) -> Unit,
+    ) = api
+        .setVisibility(id, JsonObject().apply { addProperty("visibility", if (private) "private" else "public") })
+        .mapped(done) { it.data.domain() }
 
     override fun delete(
         id: Long,

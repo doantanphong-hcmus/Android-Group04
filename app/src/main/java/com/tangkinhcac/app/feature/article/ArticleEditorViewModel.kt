@@ -109,6 +109,8 @@ internal class ArticleEditorViewModel(
 
     fun body(value: String) = edit { it.copy(body = value) }
 
+    fun setPrivate(private: Boolean) = edit { it.copy(isPrivate = private) }
+
     fun cover(file: String?) = edit { it.copy(coverFile = file) }
 
     fun imageFailed() {
@@ -189,6 +191,7 @@ internal class ArticleEditorViewModel(
                 subtitle = draft.subtitle.trim(),
                 body = ArticleMarkup.renameImages(draft.body, draft.uploads).trim(),
                 coverImage = draft.coverFile?.let(draft.uploads::getValue),
+                isPrivate = draft.isPrivate,
             )
         val done = { result: CommunityResult<Article> ->
             when (result) {

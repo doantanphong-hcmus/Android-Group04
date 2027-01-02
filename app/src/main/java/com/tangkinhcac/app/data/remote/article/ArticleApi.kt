@@ -67,6 +67,12 @@ internal interface ArticleApi {
         @Body input: JsonObject,
     ): Call<CommunityEnvelope<ArticleApiModel>>
 
+    @PUT("articles/{id}/visibility")
+    fun setVisibility(
+        @Path("id") id: Long,
+        @Body input: JsonObject,
+    ): Call<CommunityEnvelope<ArticleApiModel>>
+
     @DELETE("articles/{id}")
     fun delete(
         @Path("id") id: Long,

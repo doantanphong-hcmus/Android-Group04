@@ -120,6 +120,9 @@ class ArticleEditorFragment : Fragment(R.layout.fragment_article_editor) {
         }
         view.findViewById<View>(R.id.article_editor_add_cover).setOnClickListener { pickCover.launch("image/*") }
         view.findViewById<View>(R.id.article_editor_remove_cover).setOnClickListener { viewModel.cover(null) }
+        view.findViewById<View>(R.id.article_editor_audience).setOnClickListener {
+            showArticleAudience(viewModel.state.value.draft.isPrivate, viewModel::setPrivate)
+        }
         bindToolbar(view)
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -190,11 +193,17 @@ class ArticleEditorFragment : Fragment(R.layout.fragment_article_editor) {
             R.id.article_editor_add_cover,
             R.id.article_editor_remove_cover,
             R.id.article_editor_discard,
+            R.id.article_editor_audience,
         ).forEach { view.findViewById<View>(it).isEnabled = state.ready && !state.publishing }
         view.findViewById<TextView>(R.id.article_editor_publish).apply {
             setText(if (state.editing) R.string.article_editor_save else R.string.article_editor_publish)
             isEnabled = !state.publishing && (!state.editing || state.changed)
             alpha = if (isEnabled) 1f else 0.4f
+        }
+        view.findViewById<TextView>(R.id.article_editor_audience).apply {
+            // A published article changes it from its own page, without saving the text again.
+            isVisible = !state.editing
+            showAudience(draft.isPrivate)
         }
         view.findViewById<View>(R.id.article_editor_discard).isVisible = !state.editing && !draft.isEmpty
         view.findViewById<View>(R.id.article_editor_remove_cover).isVisible = draft.coverFile != null

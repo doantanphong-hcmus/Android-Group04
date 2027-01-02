@@ -703,8 +703,13 @@
     <string name="article_manage_edit_hint">제목, 본문, 이미지</string>
     <string name="article_manage_delete">글 삭제</string>
     <string name="article_manage_delete_hint">영구 삭제되며 복구할 수 없습니다</string>
+    <string name="article_audience_message">이 글을 읽을 수 있는 사람을 선택하세요.</string>
+    <string name="article_audience_public_hint">모든 사용자가 이 글을 찾아 읽을 수 있습니다.</string>
+    <string name="article_audience_private_hint">다른 사람에게 숨기며 댓글은 유지됩니다.</string>
+    <string name="article_audience_changed">글의 공개 대상을 변경했습니다.</string>
     <string name="article_delete_title">이 글을 삭제할까요?</string>
     <string name="article_delete_message">“%1$s”과(와) 모든 댓글 및 이미지가 영구 삭제됩니다.</string>
+    <string name="article_delete_hide_hint">잠시 숨기려면 ‘공개 대상’을 ‘나만 보기’로 바꾸세요.</string>
     <string name="article_deleted">글을 삭제했습니다.</string>
     <string name="article_editor_editing">글 수정 중</string>
     <string name="article_editor_save">저장</string>

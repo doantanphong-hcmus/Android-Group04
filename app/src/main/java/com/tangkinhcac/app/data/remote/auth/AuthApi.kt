@@ -20,6 +20,12 @@ internal interface AuthApi {
         @Body request: LoginApiRequest,
     ): Call<LoginApiResponse>
 
+    @POST("auth/social/{provider}")
+    fun socialLogin(
+        @Path("provider") provider: String,
+        @Body request: SocialLoginApiRequest,
+    ): Call<LoginApiResponse>
+
     @GET("auth/me")
     fun getCurrentUser(): Call<CurrentUserApiResponse>
 

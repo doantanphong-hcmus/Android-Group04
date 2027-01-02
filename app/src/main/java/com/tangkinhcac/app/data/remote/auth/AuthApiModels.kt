@@ -18,6 +18,11 @@ internal data class LoginApiRequest(
     @SerializedName("device_name") val deviceName: String,
 )
 
+internal data class SocialLoginApiRequest(
+    val token: String,
+    @SerializedName("device_name") val deviceName: String,
+)
+
 internal data class RegisterApiResponse(
     val data: RegisterApiData,
 )

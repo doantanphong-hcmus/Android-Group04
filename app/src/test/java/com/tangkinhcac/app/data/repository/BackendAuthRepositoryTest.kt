@@ -2,6 +2,7 @@ package com.tangkinhcac.app.data.repository
 
 import com.tangkinhcac.app.data.local.auth.AuthTokenStore
 import com.tangkinhcac.app.data.model.RegistrationRequest
+import com.tangkinhcac.app.data.model.SocialProvider
 import com.tangkinhcac.app.data.model.UserAccount
 import com.tangkinhcac.app.data.remote.auth.AuthGateway
 import com.tangkinhcac.app.data.remote.auth.AuthGatewayResult
@@ -174,6 +175,8 @@ class BackendAuthRepositoryTest {
         var logoutResult: AuthGatewayResult<Unit> = AuthGatewayResult.Success(Unit)
         var lastDeviceName: String? = null
             private set
+        var lastSocialLogin: Pair<SocialProvider, String>? = null
+            private set
         var delayCurrentUser = false
         var pendingCurrentUser: ((AuthGatewayResult<UserAccount>) -> Unit)? = null
 
@@ -191,6 +194,16 @@ class BackendAuthRepositoryTest {
             onResult: (AuthGatewayResult<AuthSession>) -> Unit,
         ) {
             lastDeviceName = deviceName
+            onResult(loginResult)
+        }
+
+        override fun socialLogin(
+            provider: SocialProvider,
+            providerToken: String,
+            deviceName: String,
+            onResult: (AuthGatewayResult<AuthSession>) -> Unit,
+        ) {
+            lastSocialLogin = provider to providerToken
             onResult(loginResult)
         }
 
